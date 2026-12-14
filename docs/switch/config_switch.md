@@ -151,6 +151,7 @@ policy service r_kerberos source udp port 88
 policy service r_ntp source udp port 123
 policy service r_ldap source udp port 389
 policy service r_kpasswd source udp port 464
+policy service r_relais source udp port 67
 policy service t_ipp destination tcp port 631
 policy service t_raw destination tcp port 9100
 policy service t_ftp destination tcp port 21
@@ -174,6 +175,8 @@ policy condition c_retour_tcp source network group INTERNE destination network g
 policy condition c_retour_ad source ip 10.20.20.10 destination network group INTERNE service group AD_RETOUR
 policy condition c_gestion destination network group PASSERELLES service group GESTION
 policy condition c_ping_gw source network group INTERNE destination network group PASSERELLES ip protocol 1
+policy condition c_sw_ping source network group PASSERELLES destination network group INTERNE ip protocol 1
+policy condition c_sw_dhcp source network group PASSERELLES destination network group INTERNE service r_relais
 policy condition c_vlan10 source ip 10.20.10.0 mask 255.255.255.0 destination ip 10.20.10.0 mask 255.255.255.0
 policy condition c_postes_adt source network group POSTES destination ip 10.20.20.10 service group AD_TCP
 policy condition c_postes_adu source network group POSTES destination ip 10.20.20.10 service group AD_UDP
@@ -197,6 +200,8 @@ policy rule r_ping_admin precedence 995 condition c_ping_admin action autorise
 policy rule r_retour_tcp precedence 990 condition c_retour_tcp action autorise
 policy rule r_retour_ad precedence 985 condition c_retour_ad action autorise
 policy rule r_gestion precedence 980 condition c_gestion action bloque
+policy rule r_sw_ping precedence 978 condition c_sw_ping action autorise
+policy rule r_sw_dhcp precedence 977 condition c_sw_dhcp action autorise
 policy rule r_ping_gw precedence 970 condition c_ping_gw action autorise
 policy rule r_vlan10 precedence 960 condition c_vlan10 action autorise
 policy rule r_postes_adt precedence 900 condition c_postes_adt action autorise
@@ -216,19 +221,27 @@ En cas de blocage imprévu, désactiver les ACL depuis la console : `qos disable
 
 ### Tests
 
-| Depuis | Vers | Attendu |
-|---|---|---|
-| Accueil | Intranet, 10.20.30.20 (443) | OK |
-| Accueil | Imprimante | OK |
-| Accueil | Serveur Linux (3306) | Bloqué |
-| PC-CLIENT | Extranet, 10.20.30.10 (443) | OK |
-| PC-CLIENT | Intranet, 10.20.30.20 (443) | Bloqué |
-| PC-CLIENT | SRV-AD (53 et 445) | Bloqué |
-| PC-CLIENT | SSH sur 10.20.80.1 | Bloqué |
-| Serveur Linux | SRV-AD en LDAPS (636) | OK |
-| Serveur Linux | SRV-AD en SMB (445) | Bloqué |
-| PC-ADMIN | SSH sur 10.20.10.1 | OK |
-| Tous les postes | Renouvellement DHCP | OK |
+Résultats du 14 décembre 2026, ACL actives. « À tester » : le serveur Linux ou l'imprimante n'est pas encore branché.
+
+| Depuis | Vers | Attendu | Résultat |
+|---|---|---|---|
+| Accueil | Passerelle 10.20.40.1 (ping) | OK | Conforme |
+| Accueil | SRV-AD (53, 88, 389, 445) | OK | Conforme |
+| Accueil | SSH sur 10.20.40.1 | Bloqué | Conforme |
+| Accueil | Intranet, 10.20.30.20 (443) | OK | À tester |
+| Accueil | Imprimante | OK | À tester |
+| Accueil | Serveur Linux (3306) | Bloqué | À tester |
+| PC-CLIENT | Passerelle 10.20.80.1 (ping) | OK | Conforme |
+| PC-CLIENT | Extranet, 10.20.30.10 (443) | OK | À tester |
+| PC-CLIENT | Intranet, 10.20.30.20 (443) | Bloqué | À tester |
+| PC-CLIENT | SRV-AD (53 et 445) | Bloqué | Conforme |
+| PC-CLIENT | SSH sur 10.20.80.1 | Bloqué | Conforme |
+| Serveur Linux | SRV-AD en LDAPS (636) | OK | À tester |
+| Serveur Linux | SRV-AD en SMB (445) | Bloqué | À tester |
+| PC-ADMIN | SSH sur 10.20.10.1 | OK | Conforme |
+| PC-ADMIN | SRV-AD (ping, 53, 389, 445) | OK | Conforme |
+| Postes (VLAN 40) | Renouvellement DHCP | OK | Conforme |
+| Postes (VLAN 50 et 60) | Renouvellement DHCP | OK | À refaire avec les ACL |
 
 Quand tout est validé :
 
@@ -241,4 +254,5 @@ copy working certified
 ## Limites connues
 
 - Le réseau n'a pas de sortie Internet. L'accès depuis l'extérieur est simulé par le VLAN 80.
+- Les ACL filtrent aussi les paquets envoyés par le switch lui-même. Les règles `r_sw_ping` et `r_sw_dhcp` autorisent ses réponses au ping et son relais DHCP.
 - Le switch ne suit pas les connexions. Le retour TCP est reconnu par `established` (drapeaux ACK ou RST), et le retour UDP par le port source du serveur AD.

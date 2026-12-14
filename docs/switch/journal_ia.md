@@ -2019,6 +2019,665 @@ le mot de passe c'est le nouveau qui a ete mis
 <details>
 <summary>Réponse de l'IA</summary>
 
-*Réponse en cours.*
+Parfait, c'était le dernier point. Je ferme la #10.
+
+**L'issue #10 est terminée.** L'US est à **6 tâches sur 9**, et tout est publié.
+
+# Étape suivante : les ACL (#11)
+
+**Le principe :** aujourd'hui, tous les VLAN peuvent se parler. Les ACL ouvrent seulement les flux utiles, puis la dernière règle bloque le reste.
+
+| Depuis | Autorisé vers |
+|---|---|
+| PC d'administration (`10.20.10.50`) | Tout |
+| Accueil, Assemblage, Réserve | Windows Server, intranet, imprimantes |
+| Partenaires externes (VLAN 80) | Extranet uniquement |
+| Serveur Linux | Windows Server (DNS, heure, LDAPS) |
+| Tout le reste | Bloqué |
+
+**C'est l'étape la plus délicate**, avec environ 75 lignes. Elles sont dans l'[étape 7 de `config_switch.md`](https://github.com/XELAEYORVED/G4_projetinter/blob/feature/config-switch/docs/switch/config_switch.md), en 4 blocs : groupes, services, conditions, règles.
+
+**C'est aussi sans grand risque :**
+- Rien n'est actif avant la dernière ligne, `qos apply`.
+- Si quelque chose bloque, `qos disable` dans la console coupe tout de suite les ACL.
+- On n'enregistre qu'après les tests : en attendant, un redémarrage ramène à la version actuelle, qui marche.
+
+**Ce qu'on peut tester sans le serveur Linux**, qui n'est pas encore prêt :
+- DHCP et accès au Windows Server depuis un poste ;
+- blocage du Windows Server et de SSH depuis le VLAN 80 ;
+- SSH et accès complet depuis votre Mac sur le port 3.
+
+Les règles de l'intranet et de l'extranet seront à valider plus tard.
+
+Pour la suite, reconnectez-vous à la **console** (`screen`, pas SSH) et laissez votre Mac sur le **port 3**. Vous pouvez coller les blocs vous-même, 5 à 10 lignes à la fois, ou me laisser les entrer. Dans ce cas, je vérifie chaque ligne, je fais `qos apply`, puis les tests, sans enregistrer avant votre accord. Vous devrez quand même savoir expliquer la logique demain, et je peux vous faire un résumé pour ça.
+
+Voulez-vous que j'entre les ACL sur le switch par votre console et que je les active avec `qos apply`, sans les enregistrer ?
+
+</details>
+
+## Prompt 42 : 14/12/2026 à 15:57
+
+````text
+Ce qu'on peut tester sans le serveur Linux, qui n'est pas encore prêt :
+  - DHCP et accès au Windows Server depuis un poste ;
+  - blocage du Windows Server et de SSH depuis le VLAN 80 ;
+  - SSH et accès complet depuis votre Mac sur le port 3.
+
+
+ ca on a fait sauf le 2.
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le point 2 ne peut marcher que si les ACL sont actives. Je regarde si elles le sont déjà sur le switch, en lecture seule.
+
+**C'est logique que le 2 manque : il ne peut pas marcher avant les ACL.** Sans elles, le switch laisse passer tout le monde, y compris le VLAN 80.
+
+Si vous n'avez pas encore entré les ACL, vos tests 1 et 3 prouvent que le réseau fonctionne **sans filtrage**. C'est une bonne base, mais il faudra les refaire après, pour vérifier que les ACL ne bloquent rien d'utile.
+
+**Je n'ai pas pu voir l'état des ACL :** la console s'est déconnectée et attend un login. De plus, le Windows Server ne répond plus au ping (0 sur 2), alors qu'il répondait tout à l'heure. Vérifiez qu'il est toujours allumé et branché sur le port 1.
+
+## L'ordre à suivre
+
+1. **Reconnectez-vous à la console** avec `screen`, login `admin` et votre nouveau mot de passe.
+2. **Entrez les ACL**, puis `qos apply`.
+3. **Refaites les tests 1 et 3** : ils doivent toujours passer.
+4. **Faites le test 2** : branchez votre Mac sur le **port 47** (VLAN 80) et réglez-le ainsi :
+   ```
+   sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.80.50 255.255.255.0 10.20.80.1
+   sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.80.1
+   ```
+
+| Test depuis le port 47 | Attendu |
+|---|---|
+| `ping 10.20.80.1` | Répond |
+| `ping 10.20.20.10` | **Bloqué** |
+| `nc -vz -G 3 10.20.20.10 445` | **Bloqué** |
+| `nc -vz -G 3 10.20.80.1 22` | **Bloqué** |
+
+**Pour une démonstration parlante demain**, faites d'abord le test 2 **sans** les ACL : `nc` vers le port 22 du switch doit réussir. Refaites-le ensuite avec les ACL : il doit échouer. On voit alors clairement que ce sont elles qui bloquent.
+
+Dès que vous êtes reconnecté à la console, voulez-vous que j'entre les ACL et que je les active avec `qos apply`, sans les enregistrer ?
+
+</details>
+
+## Prompt 43 : 14/12/2026 à 15:58
+
+````text
+oui mais je veux dire que les deux autres point on les a deja tester avant
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Compris, ces deux points étaient déjà validés avant les ACL. Et vous me donnez le feu vert pour les entrer : je regarde si la console est prête.
+
+</details>
+
+## Prompt 44 : 14/12/2026 à 15:59
+
+````text
+avant de qos apply fais des testes et demande moi
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+D'accord : je fais les tests **avant**, et je ne lance pas `qos apply` sans votre accord. Je commence par l'état actuel, sans rien modifier.
+
+La console est connectée. `10.20.20.1` ne répond pas non plus, donc le VLAN 20 semble éteint. Je confirme sur le switch et je regarde s'il existe déjà des ACL.
+
+Aucune ACL n'existe encore, et le Windows Server est débranché (VLAN 20 `DOWN`). Je cherche dans le guide s'il est possible de **simuler** les règles avant `qos apply` : ce serait le test idéal.
+
+Le script s'est arrêté sans erreur du switch, mais avec une réponse manquante. Je regarde l'écran avant de continuer.
+
+La ligne a bien été acceptée, l'affichage était juste en retard. Je reprends à la suivante, puis je contrôle tout ce qui a été enregistré en attente.
+
+Les 71 règles et définitions sont en attente, sans erreur, et `qos apply` n'a pas été lancé. Je simule maintenant les flux du plan, un par un.
+
+**Les ACL sont entrées dans le switch, mais pas actives.** Je n'ai lancé ni `qos apply`, ni enregistrement : le réseau fonctionne comme avant.
+
+## Résultats des tests
+
+| Test | Résultat |
+|---|---|
+| Règles acceptées par le switch | 17 en attente, **0 appliquée**, aucune erreur |
+| Logique des règles, rejouée sur votre Mac | **33 flux sur 33** conformes au plan |
+| Simulateur intégré du switch | **Inutilisable** : il répond « aucune règle » pour tout tant que rien n'est appliqué |
+| Mac vers le switch | Ping OK |
+| Mac vers le Windows Server | **Échec : il est débranché** (VLAN 20 `DOWN`) |
+
+Le test sur votre Mac vérifie que les règles sont **bien pensées**, pas que le switch les applique correctement. Seuls de vrais tests après `qos apply` le prouveront.
+
+## Avant d'activer
+1. **Rebranchez le Windows Server sur le port 1.** Sans lui, je ne peux pas vérifier que le DHCP et l'AD marchent toujours.
+2. **Faites le test « avant » depuis le VLAN 80**, idéal pour votre démo. Mac sur le **port 47**, puis :
+   ```
+   sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.80.50 255.255.255.0 10.20.80.1
+   sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.80.1
+   nc -vz -G 3 10.20.20.10 445
+   nc -vz -G 3 10.20.80.1 22
+   ```
+   Sans ACL, les deux doivent **réussir**. Après activation, les deux doivent **échouer**.
+
+## Ce qui changera avec `qos apply`
+- Les postes ne pourront plus se joindre d'un VLAN à l'autre. **Le ping entre votre Mac et un poste ne marchera donc que depuis le PC d'administration** (`10.20.10.50`).
+- SSH vers le switch ne marchera que depuis `10.20.10.50`.
+- La console continue de marcher. En cas de problème, `qos disable` coupe les ACL, et rien n'est enregistré sans votre accord.
+
+D'ici là, ne tapez pas `qos apply` vous-même et ne redémarrez pas le switch : les règles en attente seraient perdues.
+
+Dites-moi quand le serveur est rebranché et le test « avant » fait. Voulez-vous alors que je lance `qos apply` sur le switch, sans enregistrer ?
+
+</details>
+
+## Prompt 45 : 14/12/2026 à 16:11
+
+````text
+~ nc -vz -G 3 10.20.20.10 445
+Connection to 10.20.20.10 port 445 [tcp/microsoft-ds] succeeded!
+➜  ~ nc -vz -G 3 10.20.80.1 22
+Connection to 10.20.80.1 port 22 [tcp/ssh] succeeded!
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie d'où partent ces tests, pour être sûr que c'est bien le « avant » du VLAN 80.
+
+**Le test « avant » est bon, et il montre bien le problème.** Votre Mac joue le partenaire externe (`10.20.80.50`, VLAN 80), et sans ACL il atteint presque tout :
+
+| Depuis le VLAN 80 | Avant | Attendu après |
+|---|---|---|
+| Ping `10.20.80.1` (sa passerelle) | OK | OK |
+| Ping Windows Server | **OK** | Bloqué |
+| DNS (53) | **Ouvert** | Bloqué |
+| Kerberos (88) | **Ouvert** | Bloqué |
+| LDAP (389) | **Ouvert** | Bloqué |
+| Partage de fichiers (445) | **Ouvert** | Bloqué |
+| SSH du switch (22) | **Ouvert** | Bloqué |
+
+Faites une capture de vos deux commandes `nc` : ce tableau avant/après sera utile pour la démo et pour l'audit de sécurité.
+
+**Tout est prêt :** le Windows Server répond, la console est connectée et les 17 règles attendent.
+
+Si vous êtes d'accord, voici ce que je ferai :
+1. Lancer `qos apply`.
+2. Vérifier que les 17 règles sont actives.
+3. Refaire tout de suite les tests ci-dessus depuis votre Mac, sans changer de port.
+4. Si quelque chose d'imprévu bloque, lancer `qos disable` pour revenir à l'état actuel.
+
+Je n'enregistrerai rien. Il faudra ensuite retester le DHCP sur le port 5 et SSH sur le port 3.
+
+Voulez-vous que je lance `qos apply` sur le switch maintenant ?
+
+</details>
+
+## Prompt 46 : 14/12/2026 à 16:12
+
+````text
+comment ca retester dhcp
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Il s'agit juste de vérifier que les ACL **ne bloquent pas le DHCP par erreur**. Vous l'avez déjà testé, mais sans filtrage. Après `qos apply`, chaque message passe par les nouvelles règles.
+
+**Ce qui pourrait casser :** une demande DHCP, c'est un aller et un retour. Le PC demande, le switch relaie vers `10.20.20.10`, puis le serveur répond. Si une règle est mauvaise dans un seul des deux sens, les postes n'ont plus d'adresse. On a prévu une règle pour chaque sens (`r_postes_adu` et `r_retour_ad`), mais il faut le confirmer en vrai.
+
+**Comment faire, en 2 minutes, après l'activation :**
+
+1. Branchez votre Mac sur le **port 5** et remettez-le en automatique :
+   ```
+   sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+   sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.40.1
+   ```
+
+2. Attendez une minute, puis :
+   ```
+   ipconfig getifaddr en5
+   ```
+   Vous devez avoir une adresse en `10.20.40.x`.
+
+3. Demandez un renouvellement, car il passe directement du Mac au serveur, sans le relais :
+   ```
+   sudo ipconfig set en5 DHCP
+   ipconfig getifaddr en5
+   ```
+
+4. Vérifiez que le poste atteint le serveur, mais pas l'administration du switch :
+   ```
+   nc -vz -G 3 10.20.20.10 445
+   nc -vz -G 3 10.20.40.1 22
+   ```
+   Le premier doit **réussir**, le second doit **échouer**.
+
+Tester **un seul** des trois départements suffit pour les règles, car les VLAN 40, 50 et 60 utilisent exactement les mêmes.
+
+Pour l'instant, restez sur le **port 47** : je ferai d'abord les tests du partenaire externe, juste après l'activation. Vous passerez sur le port 5 ensuite.
+
+Êtes-vous d'accord pour que je lance `qos apply` sur le switch maintenant, sans enregistrer ?
+
+</details>
+
+## Prompt 47 : 14/12/2026 à 16:13
+
+````text
+ipconfig getifaddr en5
+10.20.40.100
+Port 5
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Vous avez peut-être lancé `qos apply` vous-même entre-temps : je vérifie, car ça change le sens de ce test.
+
+</details>
+
+## Prompt 48 : 14/12/2026 à 16:15
+
+````text
+~ sudo ipconfig set en5 DHCP
+➜  ~ ipconfig getifaddr en5
+➜  ~ ipconfig getifaddr en5
+10.20.40.100
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le renouvellement marche : l'adresse disparaît une seconde, puis `10.20.40.100` revient. C'est le comportement normal, le temps que le Mac refasse sa demande.
+
+**Par contre, je ne sais pas encore si ce test compte comme « avant » ou « après » les ACL.** De mon côté, je n'ai **pas** lancé `qos apply`. Je suis en train de vérifier sur le switch si les règles sont actives, et la vérification n'est pas terminée.
+
+| Si les ACL sont | Ce que prouve votre test |
+|---|---|
+| Inactives | Le DHCP marche sans filtrage, comme avant. Il faudra le refaire après |
+| Actives | Les règles laissent bien passer le DHCP, c'est validé |
+
+Restez sur le port 5 et ne tapez rien dans la console en attendant le résultat.
+
+**Avez-vous tapé `qos apply` vous-même ?** Si ce n'est pas le cas, j'attends votre accord pour le lancer : un simple « oui, lance » suffit.
+
+</details>
+
+## Prompt 49 : 14/12/2026 à 16:15
+
+````text
+~ nc -vz -G 3 10.20.20.10 445
+nc: connectx to 10.20.20.10 port 445 (tcp) failed: Operation timed out
+➜  ~ nc -vz -G 3 10.20.40.1 22
+Connection to 10.20.40.1 port 22 [tcp/ssh] succeeded!
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Ces résultats sont très parlants. Je vérifie un dernier point sur votre Mac : sa route.
+
+**Tout fonctionne, et les ACL ne sont pas encore actives.** L'échec vers le port 445 vient seulement de la route de votre Mac.
+
+| Test depuis le port 5 | Résultat | Explication |
+|---|---|---|
+| Adresse DHCP et renouvellement | OK | `10.20.40.100` |
+| SSH du switch (`10.20.40.1`) | **Ouvert** | Preuve que les ACL sont inactives : elles doivent le bloquer |
+| Serveur, port 445, avec `nc` | Échec | Le Mac passait par le Wi-Fi (`10.10.63.252`) |
+| Serveur, port 445, en forçant le câble | **OK** | Le switch et le serveur vont bien |
+
+Le renouvellement DHCP a fait sauter la route, même si elle est encore dans les réglages. Remettez-la :
+
+```
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.40.1
+nc -vz -G 3 10.20.20.10 445
+```
+
+**Tous vos tests « avant » sont donc terminés.** Il ne reste qu'à activer les ACL, puis à refaire les mêmes :
+
+| Depuis le port 5, après activation | Attendu |
+|---|---|
+| Adresse DHCP | OK |
+| `nc` vers `10.20.20.10` port 445 | OK |
+| `nc` vers `10.20.40.1` port 22 | **Bloqué** |
+
+**Avant ça, reconnectez-vous à la console** avec `screen` : elle s'était déconnectée toute seule. Mes deux commandes de vérification sont donc arrivées sur l'écran de login, sans effet sur la configuration. Pour éviter que ça se répète pendant les tests, tapez une fois connecté :
+
+```
+session timeout cli 60
+```
+
+Le nouveau délai ne s'applique qu'aux **prochaines** sessions : tapez `exit`, puis reconnectez-vous.
+
+Une fois reconnecté, voulez-vous que je lance `qos apply` sur le switch, sans enregistrer ? Répondez « oui, lance » et je m'en occupe.
+
+</details>
+
+## Prompt 50 : 14/12/2026 à 16:18
+
+````text
+~ sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.40.1
+➜  ~ nc -vz -G 3 10.20.20.10 445
+nc: connectx to 10.20.20.10 port 445 (tcp) failed: Operation timed out
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Le réseau est bon : en passant par le câble, le port 445 répond.** Le problème vient de ma commande `sudo ipconfig set en5 DHCP`. Elle a contourné les réglages réseau de macOS, qui n'applique donc plus votre route, même enregistrée.
+
+**Solution immédiate**, qui ajoute la route directement :
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.40.1
+```
+
+Puis :
+
+```
+nc -vz -G 3 10.20.20.10 445
+```
+
+Cette fois, il doit réussir.
+
+**Pour remettre l'adaptateur dans son état normal** avant de changer de port :
+
+```
+sudo networksetup -setnetworkserviceenabled "USB 10/100/1000 LAN" off
+sudo networksetup -setnetworkserviceenabled "USB 10/100/1000 LAN" on
+```
+
+La commande `-setadditionalroutes` devrait alors refonctionner. Pour renouveler l'adresse à l'avenir, utilisez aussi ce `off` puis `on`, au lieu de `ipconfig set`.
+
+Ce n'est qu'un souci de votre Mac, qui a le Wi-Fi et le câble en même temps. Les postes du client n'auront pas ce problème.
+
+**Ensuite, il ne reste que l'activation des ACL :**
+1. Reconnectez-vous à la console du switch (`screen`, login `admin`).
+2. Dites-moi **« oui, lance »**.
+
+Je lancerai `qos apply` sans enregistrer, puis je referai les tests depuis le port 5.
+
+</details>
+
+## Prompt 51 : 14/12/2026 à 16:19
+
+````text
+oui lance
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+C'est parti. Je vérifie d'abord la console et les règles en attente.
+
+Tout est en place : 17 règles en attente, et l'état « avant » est confirmé. J'active.
+
+**Les ACL sont actives (17 règles sur 17)** et presque tout est conforme. Un écart : le ping vers la passerelle `10.20.40.1` devrait passer, et il est bloqué. Je regarde quelle règle l'attrape.
+
+Les compteurs du switch ne se rafraîchissent que toutes les 60 secondes. Je relance le ping plus longtemps et je relis après ce délai.
+
+</details>
+
+## Prompt 52 : 14/12/2026 à 16:23
+
+````text
+Que fais tu ?
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Je teste les ACL que vous m'avez demandé d'activer.** `qos apply` est passé et les 17 règles sont actives. Rien n'est enregistré, et je n'ai rien d'autre en cours.
+
+## Résultats depuis le port 5 (Accueil)
+
+| Test | Avant | Après | Conforme |
+|---|---|---|---|
+| Serveur : 445, 53, 88, 389 | Ouvert | Ouvert | Oui |
+| SSH du switch (`10.20.40.1`) | **Ouvert** | **Bloqué** | Oui |
+| Autres accès au switch (443 et `10.20.10.1`) | Non testé | Bloqué | Oui |
+| Bureau à distance du serveur (3389) | Sans réponse | Sans réponse | Ne prouve rien |
+| Ping de la passerelle | OK | **Bloqué** | **Non** |
+
+## Le problème trouvé
+Pendant une longue série de pings, j'ai lu les compteurs du switch :
+- `r_ping_gw` : 130 paquets. Votre demande **arrive** bien au switch.
+- `r_bloque` : 145 paquets. La **réponse du switch** est très probablement bloquée.
+
+Les ACL filtrent donc aussi ce que le switch envoie lui-même, et j'avais oublié ce cas dans les règles. Le ping seul n'est pas grave, mais **le relais DHCP pourrait être touché aussi**, car c'est le switch qui transmet la réponse aux postes.
+
+## La correction
+Ajouter deux règles précises, seulement pour ce que le switch envoie :
+
+```
+policy service r_relais source udp port 67
+policy condition c_sw_ping source network group PASSERELLES destination network group INTERNE ip protocol 1
+policy condition c_sw_dhcp source network group PASSERELLES destination network group INTERNE service r_relais
+policy rule r_sw_ping precedence 978 condition c_sw_ping action autorise
+policy rule r_sw_dhcp precedence 977 condition c_sw_dhcp action autorise
+qos apply
+```
+
+Ensuite, je referai le ping et vous renouvellerez l'adresse DHCP. Si ça ne suffit pas, `qos disable` ramène à l'état d'avant.
+
+Voulez-vous que j'ajoute ces deux règles et que je relance `qos apply`, toujours sans enregistrer ?
+
+</details>
+
+## Prompt 53 : 14/12/2026 à 16:25
+
+````text
+j'ai ajouter les commande plus qos apply retest
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Bien joué. Je vérifie que les deux règles sont actives, puis je refais tous les tests.
+
+**La correction fonctionne : le ping de la passerelle passe de nouveau (4 sur 4).** Les 19 règles sont actives, mais rien n'est encore enregistré.
+
+| Test depuis le port 5 (Accueil) | Résultat | Conforme |
+|---|---|---|
+| Ping de la passerelle `10.20.40.1` | OK | Oui |
+| Serveur : DNS, Kerberos, LDAP, partage (53, 88, 389, 445) | Ouvert | Oui |
+| Résolution de `inventaire.lan` | OK | Oui |
+| SSH du switch (`10.20.40.1` et `10.20.10.1`) | Bloqué | Oui |
+| Ping du Windows Server | Bloqué | Oui, seul le PC d'administration peut le pinger |
+
+## Il reste 3 tests avant d'enregistrer
+
+**1. DHCP, toujours sur le port 5.** Votre adresse actuelle date d'avant les ACL, il faut donc en redemander une :
+```
+sudo networksetup -setnetworkserviceenabled "USB 10/100/1000 LAN" off
+sudo networksetup -setnetworkserviceenabled "USB 10/100/1000 LAN" on
+sleep 20; ipconfig getifaddr en5
+```
+Attendu : une adresse en `10.20.40.x`. Une adresse en `169.254.x.x`, ou rien, veut dire que le DHCP est bloqué.
+
+**2. Partenaire externe, sur le port 47 :**
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.80.50 255.255.255.0 10.20.80.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.80.1
+ping -c 3 10.20.80.1
+nc -vz -G 3 10.20.20.10 445
+nc -vz -G 3 10.20.80.1 22
+```
+Attendu : le ping **répond**, les deux `nc` **échouent**. C'est votre « après » pour la démo, pensez à la capture.
+
+**3. PC d'administration, sur le port 3 :**
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.10.1
+ping -c 3 10.20.20.10
+nc -vz -G 3 10.20.10.1 22
+```
+Attendu : les deux **réussissent**.
+
+Commencez par le DHCP et envoyez-moi le résultat. Si les trois sont bons, on pourra enregistrer, puis j'ajouterai les deux nouvelles règles et ce problème à la doc et au cahier de bord.
+
+</details>
+
+## Prompt 54 : 14/12/2026 à 16:26
+
+````text
+sleep 20; ipconfig getifaddr en5
+10.20.40.100
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie que cette adresse a bien été redonnée après l'activation des ACL, et que ce n'est pas l'ancienne gardée en mémoire.
+
+**Le DHCP est validé avec les ACL actives.** Le bail date de **16:26:27**, donc après l'ajout des deux règles. Il vient du Windows Server (`10.20.20.10`) et il est bien passé par le relais du switch (`giaddr = 10.20.40.1`).
+
+La passerelle répond aussi, et le port 445 du serveur est ouvert. **Le port 5 est terminé.** Les VLAN 50 et 60 utilisent les mêmes règles, mais je ne les ai pas retestés.
+
+## Test suivant : le partenaire externe
+Branchez votre Mac sur le **port 47**, puis :
+
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.80.50 255.255.255.0 10.20.80.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.80.1
+route -n get 10.20.20.10 | grep gateway
+ping -c 3 10.20.80.1
+nc -vz -G 3 10.20.20.10 445
+nc -vz -G 3 10.20.80.1 22
+```
+
+| Commande | Attendu |
+|---|---|
+| `route` | `10.20.80.1` |
+| `ping` | Répond |
+| `nc` vers le port 445 | **Échoue** |
+| `nc` vers le port 22 | **Échoue** |
+
+Regardez bien la ligne `route` : si elle affiche `10.10.63.252`, le Mac passe par le Wi-Fi et l'échec du port 445 ne prouve rien. Dans ce cas, coupez le Wi-Fi et recommencez.
+
+Envoyez-moi le résultat. Il ne restera ensuite que le test du PC d'administration sur le port 3, puis l'enregistrement.
+
+</details>
+
+## Prompt 55 : 14/12/2026 à 16:27
+
+````text
+~  sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.80.50 255.255.255.0 10.20.80.1
+➜  ~  sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.80.1
+➜  ~ ping -c 3 10.20.80.1
+PING 10.20.80.1 (10.20.80.1): 56 data bytes
+64 bytes from 10.20.80.1: icmp_seq=0 ttl=64 time=2.855 ms
+64 bytes from 10.20.80.1: icmp_seq=1 ttl=64 time=1.998 ms
+^C
+--- 10.20.80.1 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 1.998/2.426/2.855/0.429 ms
+➜  ~ nc -vz -G 3 10.20.20.10 445
+nc: connectx to 10.20.20.10 port 445 (tcp) failed: Operation timed out
+➜  ~ nc -vz -G 3 10.20.80.1 22
+nc: connectx to 10.20.80.1 port 22 (tcp) failed: Operation timed out
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Les trois résultats sont ceux attendus. La ligne `route` manque : je la vérifie et je complète le « après » avec les mêmes ports que tout à l'heure.
+
+**Le partenaire externe est bien isolé.** La route passe par le câble (`10.20.80.1`), donc ce sont bien les ACL qui bloquent.
+
+## Votre avant/après pour la démo
+
+| Depuis le VLAN 80 | Sans ACL | Avec ACL |
+|---|---|---|
+| Ping de sa passerelle | OK | OK |
+| Ping du Windows Server | **OK** | Bloqué |
+| DNS (53) | **Ouvert** | Bloqué |
+| Kerberos (88) | **Ouvert** | Bloqué |
+| LDAP (389) | **Ouvert** | Bloqué |
+| Partage de fichiers (445) | **Ouvert** | Bloqué |
+| SSH du switch (22) | **Ouvert** | Bloqué |
+
+Son seul accès prévu, l'extranet en HTTPS, reste à tester quand le serveur Linux sera branché.
+
+## Dernier test : le PC d'administration
+Branchez votre Mac sur le **port 3**, puis :
+
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.10.1
+route -n get 10.20.20.10 | grep gateway
+ping -c 3 10.20.20.10
+nc -vz -G 3 10.20.20.10 445
+nc -vz -G 3 10.20.10.1 22
+```
+
+Attendu : la route affiche `10.20.10.1`, et **tout réussit**.
+
+Si c'est bon, il restera à enregistrer, en console :
+
+```
+write memory
+copy working certified
+```
+
+Attendez le résultat du port 3 avant de les taper. Envoyez-le-moi, et je mettrai ensuite à jour la doc, le cahier de bord et l'issue #11.
+
+</details>
+
+## Prompt 56 : 14/12/2026 à 16:28
+
+````text
+je suis sur le port 3 fais les commande
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je configure l'adaptateur pour le port 3, puis je lance les tests.
+
+**Le port 3 est validé : tout réussit avec les ACL actives.** J'ai configuré votre Mac en `10.20.10.50`, et la route passe bien par le câble.
+
+| Test depuis le PC d'administration | Résultat |
+|---|---|
+| Ping du switch et du Windows Server | OK (3 sur 3) |
+| Serveur : 53, 389, 445 | Ouvert |
+| SSH du switch (port 22) | Ouvert |
+
+## Bilan des ACL
+
+| Profil testé | Résultat |
+|---|---|
+| Poste de l'Accueil (port 5) | DHCP et serveur OK, administration du switch bloquée |
+| Partenaire externe (port 47) | Tout est bloqué, sauf le ping de sa passerelle |
+| PC d'administration (port 3) | Accès complet au switch et au serveur |
+
+**Pas encore testé :** l'intranet, l'extranet et les flux du serveur Linux (pas encore branché), les imprimantes, ainsi que les VLAN 50 et 60 depuis l'activation.
+
+## Il reste à enregistrer
+Pour l'instant, un redémarrage du switch effacerait les ACL. Si vous êtes d'accord, je ferai ceci :
+1. Taper `write memory`, puis `copy working certified` dans votre console.
+2. Vérifier que le switch affiche `CERTIFIED` et `SYNCHRONIZED`.
+3. Ajouter les deux nouvelles règles à `config_switch.md`, noter le problème du ping dans le cahier de bord et régénérer le journal IA.
+4. Publier le tout sur la branche `feature/config-switch` et mettre à jour l'issue #11.
+
+Je laisserai l'issue #11 ouverte tant que l'intranet et l'extranet ne sont pas testés.
+
+Voulez-vous que j'enregistre les ACL sur le switch avec `write memory` et `copy working certified`, puis que je publie la doc et mette à jour l'issue #11 sur GitHub ?
+
+</details>
+
+## Prompt 57 : 14/12/2026 à 16:31
+
+````text
+J'ai write memory + copy working certified
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie l'enregistrement sur le switch et je regarde les docs à mettre à jour.
+
+L'enregistrement est confirmé : les 19 règles sont dans la configuration, certifiée et synchronisée. Je mets à jour la doc, le cahier de bord, le journal et l'issue #11.
 
 </details>

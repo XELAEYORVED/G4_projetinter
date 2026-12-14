@@ -110,6 +110,7 @@ Tout ce qui n'est pas dans ce tableau est bloqué entre les VLAN.
 À savoir :
 
 - Les ACL du switch ne suivent pas les connexions : il faut aussi autoriser le trafic de retour.
+- Les ACL filtrent aussi ce que le switch envoie lui-même : ses réponses au ping et son relais DHCP sont autorisés par deux règles.
 - Le ping est autorisé vers les passerelles et depuis PC-ADMIN, pour le dépannage.
 - Le serveur Linux est dans un autre VLAN que Windows Server, car il est accessible aux partenaires. S'il est attaqué, il n'atteint que trois services de SRV-AD.
 - Limite connue : l'intranet, l'extranet et la base de données sont sur la même machine. Une attaque réussie sur l'extranet pourrait toucher les trois.

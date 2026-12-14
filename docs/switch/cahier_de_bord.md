@@ -14,7 +14,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Adresses IP et routage | Fait, testé entre les VLAN 10 et 40 |
 | Relais DHCP | Fait, testé dans les VLAN 40, 50 et 60 |
 | Accès administrateur sécurisé | Fait : mot de passe d'usine changé, SSH testé |
-| ACL | En cours |
+| ACL | Actives, enregistrées et certifiées. Reste à tester avec le serveur Linux et une imprimante |
 
 ## Lundi 14 décembre 2026
 
@@ -64,7 +64,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 
 - **Choix :** ouvrir les flux utiles, puis bloquer le reste du trafic interne avec une dernière règle.
 - **Problème :** les ACL du switch ne suivent pas les connexions. Sans règle de retour, les réponses des serveurs seraient bloquées.
-- **Résolution :** règle `established` pour le retour TCP, et règle sur les ports sources de SRV-AD pour le retour UDP. Préparé dans `config_switch.md`, pas encore testé.
+- **Résolution :** règle `established` pour le retour TCP, et règle sur les ports sources de SRV-AD pour le retour UDP. Préparé dans `config_switch.md`, testé ensuite (entrée 15).
 
 ### 9. Architecture du labo
 
@@ -109,6 +109,23 @@ Configuration enregistrée et certifiée sur le switch.
 - **Choix :** changer le mot de passe d'usine, administrer le switch en SSH et désactiver Telnet, FTP et HTTP, qui ne chiffrent pas les échanges.
 - **Problème :** la connexion depuis le Mac était coupée. Le switch (OpenSSH 5.0) ne propose qu'une clé d'hôte `ssh-dss`, une méthode trop ancienne que le client SSH du Mac ne contient plus. Après un essai, il refuse aussi les connexions suivantes pendant un moment.
 - **Résolution :** connexion avec `plink` (PuTTY), qui accepte encore cette méthode. Vérifié avec `who` : session `ssh` depuis `10.20.10.50`. Vulnérabilité à reprendre dans l'audit : la clé DSA ne fait que 512 bits. Mesures proposées : mettre à jour AOS si possible et limiter SSH au poste d'administration avec les ACL.
+
+### 15. Activation et test des ACL
+
+- **Choix :** entrer les règles sans les activer, tester l'état « avant », lancer `qos apply`, refaire les mêmes tests, et n'enregistrer qu'à la fin. Retour arrière prévu : `qos disable`.
+- **Problème :** après l'activation, la passerelle `10.20.40.1` ne répondait plus au ping depuis l'Accueil. Les compteurs de `show active policy rule` montraient que la demande était acceptée (`r_ping_gw`), mais que la dernière règle (`r_bloque`) bloquait aussi des paquets. Les ACL filtrent donc aussi les réponses envoyées par le switch, ce que les règles ne prévoyaient pas.
+- **Résolution :** ajout de `r_sw_ping` (réponses au ping) et de `r_sw_dhcp` (relais DHCP, par précaution). Le ping répond de nouveau, et un nouveau bail DHCP a été obtenu par le relais. Configuration enregistrée et certifiée, avec 19 règles.
+
+Résultats depuis le VLAN 80, qui simule un partenaire externe :
+
+| Test | Sans ACL | Avec ACL |
+|---|---|---|
+| Ping de sa passerelle `10.20.80.1` | OK | OK |
+| Ping de SRV-AD | OK | Bloqué |
+| SRV-AD : 53, 88, 389, 445 | Ouverts | Bloqués |
+| SSH du switch | Ouvert | Bloqué |
+
+Le PC d'administration (`10.20.10.50`) garde l'accès au switch et à SRV-AD. Reste à tester : intranet, extranet, flux du serveur Linux, imprimantes, et DHCP dans les VLAN 50 et 60 avec les ACL.
 
 ## Modèle d'entrée
 
