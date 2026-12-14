@@ -57,6 +57,21 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
     </div>
 <?php endif; ?>
 
+<?php if ($commande['statut'] === 'validee' && a_le_role(['ATL', 'ADM'])): ?>
+    <div class="card border-warning shadow-sm mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <h2 class="h5 mb-1">Préparation</h2>
+                <p class="small text-secondary mb-0">Les pièces sont réservées : l'atelier peut assembler les <?= e($nbBoites) ?> boîte(s).</p>
+            </div>
+            <form method="post" action="<?= e(url('commande.preparer', ['id' => $commande['id_commande']])) ?>" class="m-0">
+                <?= csrf_champ() ?>
+                <button type="submit" class="btn btn-warning">Lancer la préparation</button>
+            </form>
+        </div>
+    </div>
+<?php endif; ?>
+
 <div class="row g-4">
     <!-- Informations générales -->
     <div class="col-lg-5">

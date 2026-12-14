@@ -80,6 +80,7 @@ try {
                 'index'   => commande_index(),
                 'show'    => commande_show(),
                 'valider' => commande_valider(),   // POST
+                'preparer' => commande_preparer(), // POST
                 default => afficher_erreur(404),
             };
             break;

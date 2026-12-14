@@ -118,6 +118,30 @@ class CommandeModel extends Model
     }
 
     /**
+     * Change le statut SEULEMENT si la commande est dans un des statuts de départ attendus.
+     * Une seule requête UPDATE … WHERE statut IN (…) : vérification et modification sont atomiques,
+     * deux clics simultanés ne peuvent pas faire deux fois la transition.
+     *
+     * @param string[] $depuis statuts de départ autorisés
+     * @return bool false si la commande n'existe pas ou n'était pas dans un statut de départ
+     */
+    public function changerStatut(int $id, array $depuis, string $vers): bool
+    {
+        // Un marqueur :s0, :s1… par statut de départ (jamais de valeur concaténée dans le SQL).
+        $marqueurs = [];
+        $params = ['vers' => $vers, 'id' => $id];
+        foreach (array_values($depuis) as $i => $statut) {
+            $marqueurs[] = ":s$i";
+            $params["s$i"] = $statut;
+        }
+
+        return $this->query(
+            'UPDATE commande SET statut = :vers WHERE id_commande = :id AND statut IN (' . implode(', ', $marqueurs) . ')',
+            $params
+        )->rowCount() > 0;
+    }
+
+    /**
      * Valide une commande « demandee » et réserve ses pièces, en UNE transaction :
      * soit tout est enregistré (engagements + statut), soit rien.
      *

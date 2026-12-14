@@ -84,6 +84,41 @@ function commande_valider(): void
 }
 
 /**
+ * Commande de l'URL (?id=N) ou page 404. Utilisée par toutes les actions.
+ *
+ * @return array<string, mixed>
+ */
+function commande_charger(CommandeModel $commandes): array
+{
+    $id = saisie_id($_GET, 'id');
+    $commande = $id === null ? null : $commandes->findDetail($id);
+    if ($commande === null) {
+        afficher_erreur(404, 'Cette commande n\'existe pas.');
+    }
+
+    return $commande;
+}
+
+/** POST ?route=commande.preparer&id=N — l'atelier commence l'assemblage. Rôles : ATL, ADM. */
+function commande_preparer(): void
+{
+    exiger_post();
+    csrf_verifier();
+    require_role(['ATL', 'ADM']);
+
+    $commandes = new CommandeModel();
+    $commande = commande_charger($commandes);
+
+    if ($commandes->changerStatut($commande['id_commande'], ['validee'], 'en_preparation')) {
+        journaliser('COMMANDE_PREPARER', 'commande#' . $commande['id_commande']);
+        flash('success', "Commande {$commande['code_commande']} : préparation lancée.");
+    } else {
+        flash('warning', "La commande {$commande['code_commande']} n'est pas au statut « validée ».");
+    }
+    redirect('commande.show', ['id' => $commande['id_commande']]);
+}
+
+/**
  * Affiche la fiche (utilisée par show et, en cas d'erreur, par les actions POST
  * pour réafficher le formulaire avec le code 422, les erreurs et la saisie).
  *
