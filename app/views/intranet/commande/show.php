@@ -1,6 +1,7 @@
 <?php
 /**
- * Fiche d'une commande. Variables : $commande, $pieces, $controles.
+ * Fiche d'une commande. Variables : $commande, $pieces, $controles,
+ * $erreurs et $saisie (formulaire réaffiché après une erreur, code 422).
  */
 [$libelleStatut, $couleurStatut] = CommandeModel::STATUTS[$commande['statut']];
 // Nombre de boîtes à fabriquer : les validées si la commande est validée, sinon les demandées.
@@ -13,6 +14,48 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
     <h1 class="h3 mb-0"><?= e($commande['code_commande']) ?></h1>
     <span class="badge fs-6 text-bg-<?= e($couleurStatut) ?>"><?= e($libelleStatut) ?></span>
 </div>
+
+<?php if (!empty($erreurs['validation'])): ?>
+    <!-- Hors du formulaire : visible même si la commande n'est plus « demandée » -->
+    <div class="alert alert-danger" role="alert">
+        <strong>La commande n'a pas été validée :</strong>
+        <ul class="mb-0">
+            <?php foreach ($erreurs['validation'] as $message): ?>
+                <li><?= e($message) ?></li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+<?php endif; ?>
+
+<?php if ($commande['statut'] === 'demandee' && a_le_role(['RES', 'ADM'])): ?>
+    <!-- Validation par la réserve (le contrôleur revérifie le rôle et le statut) -->
+    <div class="card border-primary shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5">Valider la commande</h2>
+            <p class="small text-secondary">
+                Les pièces seront <strong>réservées</strong> pour le nombre de boîtes validé.
+                Vous pouvez valider moins de boîtes que demandé si le stock ne suffit pas.
+            </p>
+
+            <form method="post" action="<?= e(url('commande.valider', ['id' => $commande['id_commande']])) ?>"
+                  class="row g-2 align-items-start" novalidate>
+                <?= csrf_champ() ?>
+                <div class="col-sm-5 col-md-4">
+                    <label for="nb_boites_validees" class="form-label">Boîtes validées</label>
+                    <input type="number" class="form-control<?= f_classe($erreurs, 'nb_boites_validees') ?>"
+                           id="nb_boites_validees" name="nb_boites_validees" min="1"
+                           max="<?= e($commande['nb_boites_demandees']) ?>" required
+                           value="<?= e($saisie['nb_boites_validees'] ?? $commande['nb_boites_demandees']) ?>">
+                    <?= f_erreur($erreurs, 'nb_boites_validees') ?>
+                    <div class="form-text">sur <?= e($commande['nb_boites_demandees']) ?> demandée(s)</div>
+                </div>
+                <div class="col-sm-auto pt-sm-4 mt-sm-2">
+                    <button type="submit" class="btn btn-inventaire">Valider et réserver les pièces</button>
+                </div>
+            </form>
+        </div>
+    </div>
+<?php endif; ?>
 
 <div class="row g-4">
     <!-- Informations générales -->

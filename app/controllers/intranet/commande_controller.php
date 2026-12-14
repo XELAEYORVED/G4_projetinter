@@ -31,16 +31,80 @@ function commande_index(): void
 function commande_show(): void
 {
     $id = saisie_id($_GET, 'id');
+    commande_afficher_fiche($id ?? 0);
+}
+
+/**
+ * POST ?route=commande.valider&id=N — la réserve valide la commande (totalement ou partiellement)
+ * et réserve les pièces. Rôles : RES, ADM.
+ */
+function commande_valider(): void
+{
+    // Sécurité d'abord, dans cet ordre : méthode, jeton, droits.
+    exiger_post();
+    csrf_verifier();
+    require_role(['RES', 'ADM']);
+
+    $id = saisie_id($_GET, 'id');
     $commandes = new CommandeModel();
     $commande = $id === null ? null : $commandes->findDetail($id);
     if ($commande === null) {
         afficher_erreur(404, 'Cette commande n\'existe pas.');
     }
 
+    // Cas normal d'une commande déjà traitée (double clic, autre onglet) : message et retour à la fiche.
+    if ($commande['statut'] !== 'demandee') {
+        flash('warning', "La commande {$commande['code_commande']} n'est plus à valider.");
+        redirect('commande.show', ['id' => $id]);
+    }
+
+    // Validation côté serveur : entier entre 1 et le nombre de boîtes demandées.
+    $saisie = ['nb_boites_validees' => saisie($_POST, 'nb_boites_validees')];
+    $nbBoites = filter_var($saisie['nb_boites_validees'], FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 1, 'max_range' => $commande['nb_boites_demandees']],
+    ]);
+    if ($nbBoites === false) {
+        commande_afficher_fiche($id, [
+            'nb_boites_validees' => 'Indiquez un nombre entier entre 1 et ' . $commande['nb_boites_demandees'] . '.',
+        ], $saisie, 422);
+        return;
+    }
+
+    // Le modèle vérifie le statut et le stock, puis réserve les pièces (transaction).
+    $erreurs = $commandes->valider($id, $nbBoites, employe_connecte()['id']);
+    if ($erreurs !== []) {
+        commande_afficher_fiche($id, ['validation' => $erreurs], $saisie, 422);
+        return;
+    }
+
+    journaliser('COMMANDE_VALIDER', 'commande#' . $id,
+        "$nbBoites boîte(s) validée(s) sur {$commande['nb_boites_demandees']} demandée(s)");
+    flash('success', "Commande {$commande['code_commande']} validée : les pièces de $nbBoites boîte(s) sont réservées.");
+    redirect('commande.show', ['id' => $id]);   // Post/Redirect/Get
+}
+
+/**
+ * Affiche la fiche (utilisée par show et, en cas d'erreur, par les actions POST
+ * pour réafficher le formulaire avec le code 422, les erreurs et la saisie).
+ *
+ * @param array<string, string|string[]> $erreurs
+ * @param array<string, string>          $saisie
+ */
+function commande_afficher_fiche(int $id, array $erreurs = [], array $saisie = [], int $code = 200): void
+{
+    $commandes = new CommandeModel();
+    $commande = $commandes->findDetail($id);
+    if ($commande === null) {
+        afficher_erreur(404, 'Cette commande n\'existe pas.');
+    }
+
+    http_response_code($code);
     render('intranet/commande/show', [
         'titre'     => 'Commande ' . $commande['code_commande'],
         'commande'  => $commande,
         'pieces'    => $commandes->findPieces($id),
         'controles' => $commandes->findControles($id),
+        'erreurs'   => $erreurs,
+        'saisie'    => $saisie,
     ]);
 }
