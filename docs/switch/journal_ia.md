@@ -2680,4 +2680,55 @@ Je vérifie l'enregistrement sur le switch et je regarde les docs à mettre à j
 
 L'enregistrement est confirmé : les 19 règles sont dans la configuration, certifiée et synchronisée. Je mets à jour la doc, le cahier de bord, le journal et l'issue #11.
 
+Aucune donnée privée n'a été trouvée : c'est mon contrôle qui s'arrêtait à tort. Je le refais correctement, puis je publie.
+
+**Les ACL sont en place.** Les 19 règles sont enregistrées sur le switch, qui affiche `CERTIFIED` et `SYNCHRONIZED`. J'ai aussi comparé la doc avec la configuration du switch : services, conditions et règles sont identiques.
+
+## Ce que j'ai publié (commit `719aa33`)
+- **`config_switch.md`** : les deux nouvelles règles et les résultats des tests.
+- **`cahier_de_bord.md`** : l'entrée 15, avec le problème du ping, sa solution et votre tableau avant/après.
+- **`plan_adressage.md`** : une ligne sur le filtrage de ce que le switch envoie lui-même.
+- **`journal_ia.md`** : 57 prompts. Le script avait ajouté par erreur un résumé automatique contenant votre nom et le message à garder hors du journal. Je l'ai vu **avant** la publication, et le script est corrigé.
+
+## Ce qui reste sur l'issue #11
+Je la laisse ouverte, car il manque trois tests :
+- **Intranet, extranet et flux du serveur Linux**, quand il sera branché sur le port 2.
+- **Accès à une imprimante**, ou à un PC qui en joue le rôle.
+- **DHCP dans les VLAN 50 et 60**, ports 16 et 28. Vous pouvez le faire dès maintenant, en 2 minutes.
+
+## À savoir expliquer demain
+1. **L'ordre compte :** le switch applique la règle de plus haute priorité qui correspond. `r_bloque` (100) passe en dernier et bloque le reste.
+2. **Pas de suivi des connexions :** il faut autoriser aussi les réponses, avec `established` pour TCP et les ports sources du serveur pour UDP.
+3. **Le switch est filtré aussi :** c'est le problème rencontré aujourd'hui, et un bon exemple à raconter.
+
+**Un point à vérifier avant l'évaluation :** le switch n'a jamais été redémarré depuis sa configuration. Faites-le ce soir plutôt que demain : débranchez-le, rebranchez-le, attendez quelques minutes, puis vérifiez avec `show vlan` et `show active policy rule`.
+
+La prochaine tâche est le **schéma réseau (#12)**, à rendre vendredi. Je peux le préparer pendant que vous faites le redémarrage et le test DHCP.
+
+</details>
+
+## Prompt 58 : 14/12/2026 à 16:35
+
+````text
+Fais un petit script au cas ou on pert la config non ?
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Bonne idée. Je récupère d'abord la vraie configuration complète du switch, pour que la sauvegarde corresponde exactement à ce qui tourne.
+
+</details>
+
+## Prompt 59 : 14/12/2026 à 16:36
+
+````text
+je me suis reconnecter
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Parfait. Je lis la configuration complète, en visant bien votre session et pas mes faux switchs de test.
+
 </details>

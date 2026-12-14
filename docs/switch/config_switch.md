@@ -1,6 +1,6 @@
 # Configuration du switch : OS6450-P48L
 
-Version provisoire du 14 décembre 2026. **Pas encore testée sur le switch.**
+Version du 14 décembre 2026, appliquée sur le switch. Les tests restants sont indiqués à l'étape 7.
 Syntaxe vérifiée dans le guide CLI officiel AOS 6.7.1 (OmniSwitch 6250/6350/6450). Le switch est en AOS 6.6.5.77.R02, une version un peu plus ancienne : en cas d'erreur, vérifier la commande concernée.
 
 Se connecter par le **port console**, pas par le réseau. Appliquer une étape, la tester, puis passer à la suivante.
@@ -84,6 +84,7 @@ ip helper address 10.20.20.10 vlan 60
 password
 aaa authentication ssh local
 no ip service telnet ftp http
+no swlog output console
 ```
 
 Le nouveau mot de passe ne doit pas être écrit dans le dépôt. Le switch n'accepte pas le caractère `!`.
@@ -250,6 +251,20 @@ show active policy rule
 write memory
 copy working certified
 ```
+
+## Restaurer la configuration
+
+En cas de perte de la configuration, `restaurer_switch.py` renvoie toutes les commandes de ce document par la console.
+
+```
+python3 restaurer_switch.py
+python3 restaurer_switch.py --envoyer
+```
+
+- La première commande affiche seulement ce qui serait envoyé. Sur un PC Windows, copier ces lignes dans PuTTY, par petits blocs.
+- La deuxième les envoie (Mac ou Linux). Il faut d'abord ouvrir la console avec `screen` et s'y connecter. Le script s'arrête à la première erreur.
+- Le script ne change pas le mot de passe et n'enregistre rien. Après les tests : `password` si besoin, puis `write memory` et `copy working certified`.
+- Il est prévu pour un switch vide. Il ajoute les commandes, mais n'efface pas une autre configuration.
 
 ## Limites connues
 

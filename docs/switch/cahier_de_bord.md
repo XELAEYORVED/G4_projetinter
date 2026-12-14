@@ -127,6 +127,12 @@ Résultats depuis le VLAN 80, qui simule un partenaire externe :
 
 Le PC d'administration (`10.20.10.50`) garde l'accès au switch et à SRV-AD. Reste à tester : intranet, extranet, flux du serveur Linux, imprimantes, et DHCP dans les VLAN 50 et 60 avec les ACL.
 
+### 16. Script de restauration
+
+- **Choix :** un script, `restaurer_switch.py`, qui renvoie toute la configuration par la console si elle est perdue. Il lit les commandes dans `config_switch.md`, pour n'avoir qu'une seule version à tenir à jour.
+- **Problème :** la configuration n'existait que sur le switch. La retaper à la main prendrait du temps et risquerait d'ajouter des erreurs.
+- **Résolution :** script testé sur un faux switch : toutes les commandes arrivent dans l'ordre, et il s'arrête à la première erreur. Les commandes ont aussi été comparées à `show configuration snapshot all`. Pas encore testé sur le vrai switch remis à zéro.
+
 ## Modèle d'entrée
 
 ```
