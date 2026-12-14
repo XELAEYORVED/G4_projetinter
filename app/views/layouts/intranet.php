@@ -9,7 +9,7 @@ $moduleActif = is_string($_GET['route'] ?? null) ? explode('.', $_GET['route'])[
 // Menu : [route, libellé, rôles autorisés (null = tous)]. Ajouter ici chaque module terminé.
 $menu = [
     ['dashboard.index', 'Tableau de bord', null],
-    // ['commande.index', 'Commandes', null],
+    ['commande.index', 'Commandes', null],
     // ['modele.index', 'Modèles de boîte', null],
     // ['element.index', 'Stock des éléments', null],
     // ['journal.index', 'Journal', ['ADM']],

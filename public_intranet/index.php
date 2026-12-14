@@ -73,7 +73,16 @@ try {
             };
             break;
 
-        // --- Modules à venir : commande, controle, document, element, modele, journal
+        // --- Commandes ----------------------------------------------------
+        case 'commande':
+            require CTRL . '/commande_controller.php';
+            match ($action) {
+                'index' => commande_index(),
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Modules à venir : document, element, modele, journal
 
         default:
             afficher_erreur(404, 'Cette page n\'existe pas (ou pas encore).');
