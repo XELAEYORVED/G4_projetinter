@@ -267,6 +267,68 @@ class CommandeModel extends Model
     }
 
     /**
+     * Remet le lot au partenaire : la commande doit être « controlee » ET son dernier contrôle conforme.
+     * Les pièces réservées sortent physiquement de la réserve (unites_en_reserve diminue).
+     * Le statut passe à « remise » : ses engagements ne comptent plus dans le stock engagé.
+     *
+     * @return string|null message d'erreur, ou null si le lot est remis
+     */
+    public function remettre(int $id, int $idRemettant): ?string
+    {
+        $this->db->beginTransaction();
+        try {
+            $commande = $this->query(
+                'SELECT statut FROM commande WHERE id_commande = :id FOR UPDATE',
+                ['id' => $id]
+            )->fetch();
+            if ($commande === false || $commande['statut'] !== 'controlee') {
+                $this->db->rollBack();
+                return 'Seul un lot contrôlé peut être remis.';
+            }
+
+            // Règle du CDC : jamais de remise sans contrôle conforme (on regarde le DERNIER contrôle).
+            $dernier = $this->query(
+                'SELECT resultat FROM controle WHERE id_commande = :id ORDER BY date_controle DESC, id_controle DESC LIMIT 1',
+                ['id' => $id]
+            )->fetchColumn();
+            if ($dernier !== 'conforme') {
+                $this->db->rollBack();
+                return 'Le dernier contrôle de ce lot n\'est pas conforme : remise impossible.';
+            }
+
+            // Sortie de stock : une mise à jour par pièce engagée.
+            // La condition « >= » empêche le stock de devenir négatif (colonne UNSIGNED).
+            $engagements = $this->query(
+                'SELECT id_element, quantite_engagee FROM engagement WHERE id_commande = :id',
+                ['id' => $id]
+            )->fetchAll();
+            foreach ($engagements as $en) {
+                $ok = $this->query('
+                    UPDATE element SET unites_en_reserve = unites_en_reserve - :q
+                    WHERE id_element = :e AND unites_en_reserve >= :q2',
+                    ['q' => $en['quantite_engagee'], 'q2' => $en['quantite_engagee'], 'e' => $en['id_element']]
+                )->rowCount();
+                if ($ok === 0) {
+                    $this->db->rollBack();
+                    return 'Stock physique insuffisant pour une des pièces : vérifiez la réserve avant de remettre le lot.';
+                }
+            }
+
+            $this->query("
+                UPDATE commande SET statut = 'remise', date_remise = NOW(), id_remettant = :r
+                WHERE id_commande = :id", ['r' => $idRemettant, 'id' => $id]);
+
+            $this->db->commit();
+            return null;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
      * Contrôles qualité de la commande, du plus récent au plus ancien.
      *
      * @return array<int, array<string, mixed>>

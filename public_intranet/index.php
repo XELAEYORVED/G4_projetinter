@@ -82,6 +82,7 @@ try {
                 'valider' => commande_valider(),   // POST
                 'preparer' => commande_preparer(), // POST
                 'controler' => commande_controler(), // POST
+                'remettre' => commande_remettre(), // POST
                 default => afficher_erreur(404),
             };
             break;

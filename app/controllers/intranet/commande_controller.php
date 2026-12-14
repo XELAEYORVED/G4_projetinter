@@ -176,6 +176,27 @@ function commande_controler(): void
     redirect('commande.show', ['id' => $id]);
 }
 
+/** POST ?route=commande.remettre&id=N — l'accueil remet le lot contrôlé au partenaire. Rôles : ACC, ADM. */
+function commande_remettre(): void
+{
+    exiger_post();
+    csrf_verifier();
+    require_role(['ACC', 'ADM']);
+
+    $commandes = new CommandeModel();
+    $commande = commande_charger($commandes);
+    $id = $commande['id_commande'];
+
+    $erreur = $commandes->remettre($id, employe_connecte()['id']);
+    if ($erreur !== null) {
+        flash('warning', $erreur);
+    } else {
+        journaliser('COMMANDE_REMETTRE', 'commande#' . $id, "remise à {$commande['organisation']}");
+        flash('success', "Lot {$commande['code_commande']} remis à {$commande['organisation']}. Le stock a été mis à jour.");
+    }
+    redirect('commande.show', ['id' => $id]);
+}
+
 /**
  * Affiche la fiche (utilisée par show et, en cas d'erreur, par les actions POST
  * pour réafficher le formulaire avec le code 422, les erreurs et la saisie).

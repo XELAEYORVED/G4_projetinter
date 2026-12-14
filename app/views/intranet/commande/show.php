@@ -105,6 +105,24 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
     </div>
 <?php endif; ?>
 
+<?php if ($commande['statut'] === 'controlee' && a_le_role(['ACC', 'ADM'])): ?>
+    <div class="card border-success shadow-sm mb-4">
+        <div class="card-body d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div>
+                <h2 class="h5 mb-1">Remise du lot</h2>
+                <p class="small text-secondary mb-0">
+                    Lot contrôlé conforme. À remettre à <strong><?= e($commande['organisation']) ?></strong> :
+                    les pièces sortiront de la réserve.
+                </p>
+            </div>
+            <form method="post" action="<?= e(url('commande.remettre', ['id' => $commande['id_commande']])) ?>" class="m-0">
+                <?= csrf_champ() ?>
+                <button type="submit" class="btn btn-success">Remettre le lot</button>
+            </form>
+        </div>
+    </div>
+<?php endif; ?>
+
 <div class="row g-4">
     <!-- Informations générales -->
     <div class="col-lg-5">
