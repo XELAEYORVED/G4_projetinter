@@ -9,7 +9,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Étape | État |
 |---|---|
 | Accès console | Fait |
-| Plan d'adressage | Fait, en attente de réponses sur les portables et le matériel |
+| Plan d'adressage | Fait |
 | VLAN et ports | À appliquer et à vérifier sur le switch |
 | Adresses IP et routage | À faire |
 | Relais DHCP | À faire, dépend de SRV-AD |
@@ -65,6 +65,12 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 - **Choix :** ouvrir les flux utiles, puis bloquer le reste du trafic interne avec une dernière règle.
 - **Problème :** les ACL du switch ne suivent pas les connexions. Sans règle de retour, les réponses des serveurs seraient bloquées.
 - **Résolution :** règle `established` pour le retour TCP, et règle sur les ports sources de SRV-AD pour le retour UDP. Préparé dans `config_switch.md`, pas encore testé.
+
+### 9. Architecture du labo
+
+- **Choix :** tout brancher en câble sur le switch, en réseau local : un PC avec Windows Server en machine virtuelle, un PC avec le serveur Linux (base de données et sites web), et un PC client dans le VLAN 80 pour simuler un partenaire externe.
+- **Problème :** le premier plan prévoyait un routeur, du Wi-Fi et cinq serveurs que nous n'avons pas. De plus, l'intranet et l'extranet sont sur la même machine, donc le switch ne pouvait pas les distinguer avec une seule adresse.
+- **Résolution :** suppression du VLAN 99, de la route par défaut et des ports tagués. Le serveur Linux est dans la DMZ avec deux adresses : `10.20.30.10` pour l'extranet et `10.20.30.20` pour l'intranet. Les partenaires n'ont accès qu'à la première. À tester sur le switch.
 
 ## Modèle d'entrée
 

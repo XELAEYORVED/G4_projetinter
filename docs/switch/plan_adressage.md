@@ -13,19 +13,29 @@ Version du 14 décembre 2026, mise à jour avec `materiel.csv` et `employes.csv`
   - `.100` à `.200` : DHCP, si le VLAN l'utilise
   - `.201` à `.254` : libre
 
+## Architecture du labo
+
+Tout est branché en câble sur le switch, en réseau local, sans Wi-Fi ni routeur.
+
+| Machine | VLAN | Rôle |
+|---|---|---|
+| PC avec machine virtuelle Windows Server | 20 | Active Directory, DNS, DHCP |
+| PC avec serveur Linux | 30 | Base de données, intranet et extranet |
+| PC client | 80 | Simule un partenaire qui se connecte depuis l'extérieur |
+| PC d'administration | 10 | Gestion du switch et des serveurs, copie des sauvegardes |
+
 ## VLAN
 
 | VLAN | Nom | Réseau | Passerelle | DHCP | Usage |
 |---|---|---|---|---|---|
-| 10 | MGMT | 10.20.10.0/24 | 10.20.10.1 | Non | Administration du switch, du point d'accès et des serveurs |
-| 20 | SERVEURS | 10.20.20.0/24 | 10.20.20.1 | Non | Serveurs internes |
-| 30 | DMZ | 10.20.30.0/24 | 10.20.30.1 | Non | Extranet des partenaires |
+| 10 | MGMT | 10.20.10.0/24 | 10.20.10.1 | Non | Administration du switch et des serveurs |
+| 20 | SERVEURS | 10.20.20.0/24 | 10.20.20.1 | Non | Windows Server |
+| 30 | DMZ | 10.20.30.0/24 | 10.20.30.1 | Non | Serveur Linux |
 | 40 | ACCUEIL | 10.20.40.0/24 | 10.20.40.1 | .100 à .200 | Poste partagé, remise des lots |
 | 50 | ASSEMBLAGE | 10.20.50.0/24 | 10.20.50.1 | .100 à .200 | Postes de préparation, responsable qualité |
 | 60 | RESERVE | 10.20.60.0/24 | 10.20.60.1 | .100 à .200 | Poste de comptage, coordination |
 | 70 | IMPRIMANTES | 10.20.70.0/24 | 10.20.70.1 | Non | Imprimantes |
-| 80 | VISITEURS | 10.20.80.0/24 | 10.20.80.1 | .100 à .200 | Appareils des partenaires (Wi-Fi) |
-| 99 | TRANSIT | 10.20.99.0/30 | 10.20.99.2 | Non | Lien entre le switch et le routeur ou pare-feu |
+| 80 | EXTERNE | 10.20.80.0/24 | 10.20.80.1 | Non | Partenaires, accès depuis l'extérieur |
 | 999 | INUTILISE | aucun | aucune | Non | Ports non utilisés, désactivés |
 
 ## Matériel par département
@@ -44,14 +54,11 @@ Les 32 postes reçoivent leur adresse par DHCP. Les 7 imprimantes ont une adress
 | Équipement | VLAN | Adresse | Système | Rôle |
 |---|---|---|---|---|
 | SW-L3 | 10 | 10.20.10.1 | Alcatel | Switch, routage entre VLAN |
-| HYPERVISEUR | 10 | 10.20.10.10 | à définir | Hôte des machines virtuelles |
-| AP-01 | 10 | 10.20.10.5 | à définir | Point d'accès Wi-Fi |
-| PC-ADMIN | 10 | 10.20.10.50 | à définir | Poste d'administration |
-| SRV-AD | 20 | 10.20.20.10 | Windows Server | Active Directory, DNS, DHCP |
-| SRV-DB | 20 | 10.20.20.20 | Linux | Base de données |
-| SRV-INTRA | 20 | 10.20.20.30 | Linux | Intranet PHP |
-| SRV-BACKUP | 20 | 10.20.20.40 | Linux | Sauvegardes |
-| SRV-EXTRA | 30 | 10.20.30.10 | Linux | Extranet PHP |
+| PC-ADMIN | 10 | 10.20.10.50 | au choix | Poste d'administration |
+| SRV-AD | 20 | 10.20.20.10 | Windows Server (VM) | Active Directory, DNS, DHCP |
+| SRV-LINUX | 30 | 10.20.30.10 | Linux | Extranet PHP |
+| SRV-LINUX | 30 | 10.20.30.20 | Linux | Intranet PHP (deuxième adresse de la même carte) |
+| PC-CLIENT | 80 | 10.20.80.50 | au choix | Partenaire externe |
 | ACC-IMP-01 | 70 | 10.20.70.11 | | Imprimante réseau, Accueil |
 | ACC-IMP-02 | 70 | 10.20.70.12 | | Imprimante réseau, Accueil |
 | ACC-IMP-03 | 70 | 10.20.70.13 | | Imprimante réseau, Accueil |
@@ -59,28 +66,32 @@ Les 32 postes reçoivent leur adresse par DHCP. Les 7 imprimantes ont une adress
 | ATL-IMP-02 | 70 | 10.20.70.22 | | Imprimante réseau, Assemblage |
 | ATL-IMP-03 | 70 | 10.20.70.23 | | Imprimante réseau, Assemblage |
 | RES-IMP-01 | 70 | 10.20.70.31 | | Imprimante réseau, Réserve |
-| SW-L3 | 99 | 10.20.99.1 | Alcatel | Côté switch du lien de transit |
-| ROUTEUR | 99 | 10.20.99.2 | à définir | Sortie Internet |
 
-Route par défaut du switch : `0.0.0.0/0` vers `10.20.99.2`.
+Le serveur Linux a deux adresses pour que le switch puisse autoriser l'extranet aux partenaires sans leur ouvrir l'intranet. Dans Apache, chaque site doit répondre uniquement sur son adresse. MySQL doit écouter uniquement en local (`127.0.0.1`).
 
-Le routeur a besoin de la route retour : `10.20.0.0/16` vers `10.20.99.1`.
+Il n'y a pas de route par défaut : le réseau n'a pas de sortie Internet.
 
 ## DHCP et DNS
 
-- SRV-AD distribue les adresses des VLAN 40, 50, 60 et 80.
+- SRV-AD distribue les adresses des VLAN 40, 50 et 60.
 - Le switch relaie les demandes DHCP de ces VLAN vers `10.20.20.10`.
 
 | Option | Valeur |
 |---|---|
 | Passerelle | `.1` du VLAN |
 | DNS | 10.20.20.10 |
-| Domaine (VLAN 40, 50, 60) | inventaire.lan |
+| Domaine | inventaire.lan |
 
 | Nom DNS | Adresse |
 |---|---|
-| intranet.inventaire.lan | 10.20.20.30 |
+| intranet.inventaire.lan | 10.20.30.20 |
 | extranet.inventaire.lan | 10.20.30.10 |
+
+PC-CLIENT a une adresse fixe et n'utilise pas le DNS interne, car un partenaire externe ne doit pas accéder à SRV-AD. Il trouve l'extranet grâce à une ligne dans son fichier `hosts` :
+
+```
+10.20.30.10 extranet.inventaire.lan
+```
 
 ## Flux autorisés
 
@@ -89,24 +100,18 @@ Tout ce qui n'est pas dans ce tableau est bloqué entre les VLAN.
 | Source | Destination | Ports | Raison |
 |---|---|---|---|
 | VLAN 40, 50, 60 | SRV-AD | TCP/UDP 53, 88, 389, 464 ; UDP 67, 123 ; TCP 135, 445, 636, 3268, 49152-65535 | Connexion au domaine, DNS, DHCP |
-| VLAN 40, 50, 60 | SRV-INTRA | TCP 443 | Intranet |
+| VLAN 40, 50, 60 | Intranet (10.20.30.20) | TCP 443 | Intranet |
 | VLAN 40, 50, 60 | VLAN 70 | TCP 631, 9100 | Impression |
-| VLAN 80 | SRV-EXTRA | TCP 443 | Suivi des dossiers |
-| VLAN 80 | SRV-AD | TCP/UDP 53 ; UDP 67 | DNS et DHCP seulement |
-| SRV-INTRA | SRV-AD | TCP/UDP 53 ; TCP 636 | Connexion avec le compte Active Directory |
-| SRV-EXTRA | SRV-DB | TCP 3306 | Données des commandes (compte SQL limité) |
-| SRV-EXTRA | SRV-AD | TCP/UDP 53 | Résolution DNS |
-| SRV-BACKUP | SRV-EXTRA | TCP 22 | Sauvegarde |
-| PC-ADMIN | Tous les VLAN | Tous | Administration |
-| VLAN 20, 30, 40, 50, 60, 80 | Internet | TCP 80, 443 | Navigation et mises à jour |
-| SRV-AD | Internet | TCP/UDP 53 ; UDP 123 | Résolution DNS externe et heure |
+| VLAN 80 | Extranet (10.20.30.10) | TCP 443 | Suivi des dossiers par les partenaires |
+| SRV-LINUX | SRV-AD | TCP/UDP 53 ; UDP 123 ; TCP 636 | DNS, heure, connexion avec le compte Active Directory |
+| PC-ADMIN | Tous les VLAN | Tous | Administration et copie des sauvegardes |
 
 À savoir :
 
 - Les ACL du switch ne suivent pas les connexions : il faut aussi autoriser le trafic de retour.
 - Le ping est autorisé vers les passerelles et depuis PC-ADMIN, pour le dépannage.
-- SRV-INTRA, SRV-DB et SRV-BACKUP sont dans le même VLAN. Leurs échanges ne passent pas par les ACL entre VLAN : il faut les filtrer avec le pare-feu de chaque serveur.
-- Le switch bloque le trafic entre VLAN. Les ports autorisés vers Internet se règlent sur le routeur ou pare-feu.
+- Le serveur Linux est dans un autre VLAN que Windows Server, car il est accessible aux partenaires. S'il est attaqué, il n'atteint que trois services de SRV-AD.
+- Limite connue : l'intranet, l'extranet et la base de données sont sur la même machine. Une attaque réussie sur l'extranet pourrait toucher les trois.
 
 ## Ports du switch (OS6450-P48L)
 
@@ -114,29 +119,24 @@ Tout ce qui n'est pas dans ce tableau est bloqué entre les VLAN.
 
 | Ports | VLAN | Mode | Branchement |
 |---|---|---|---|
-| 1/1 | 99 | Non tagué | Routeur ou pare-feu |
-| 1/2 | 10 non tagué, 20 et 30 tagués | Mixte | Hôte des machines virtuelles |
-| 1/3 | 10 non tagué, 80 tagué | Mixte | Point d'accès Wi-Fi |
-| 1/4 | 10 | Non tagué | PC-ADMIN |
+| 1/1 | 20 | Non tagué | PC avec la VM Windows Server |
+| 1/2 | 30 | Non tagué | PC avec le serveur Linux |
+| 1/3 à 1/4 | 10 | Non tagué | Administration |
 | 1/5 à 1/15 | 40 | Non tagué | Accueil : 10 postes, 1 port libre |
 | 1/16 à 1/27 | 50 | Non tagué | Assemblage : 11 postes, 1 port libre |
 | 1/28 à 1/39 | 60 | Non tagué | Réserve : 11 postes, 1 port libre |
 | 1/40 à 1/46 | 70 | Non tagué | 7 imprimantes |
-| 1/47 | 20 | Non tagué | Serveur physique éventuel |
-| 1/48 | 80 | Non tagué | Test du réseau visiteurs en filaire |
+| 1/47 à 1/48 | 80 | Non tagué | Partenaires externes |
 | 1/49 à 1/50 | 999 | Désactivé | Ports SFP+ libres |
 
-Limite connue : les 48 ports cuivre sont tous attribués. Si les 8 portables passent en Wi-Fi, 8 ports se libèrent. Sinon, il faudra un deuxième switch pour s'agrandir.
+Aucun port n'est tagué : chaque machine est dans un seul VLAN. Les machines virtuelles doivent être en mode **pont (bridge)** sur la carte réseau reliée au switch.
 
-## À confirmer
+Limite connue : les 48 ports cuivre sont tous attribués. Il faudrait un deuxième switch pour s'agrandir.
 
-- [x] Nombre de postes et d'imprimantes par zone : 32 postes et 7 imprimantes
-- [ ] Portables des employés : en filaire ou en Wi-Fi ? En Wi-Fi, il faut aussi taguer les VLAN 40, 50 et 60 sur le port 1/3
-- [x] Modèle du switch : Alcatel-Lucent OS6450-P48L
-- [x] Version d'AOS du switch : 6.6.5.77.R02
-- [ ] Licence gigabit du switch
-- [x] Pas de chevauchement direct avec le réseau de l'école : le Wi-Fi est en `10.10.x.x` avec le masque `255.255.224.0`
-- [ ] Faire confirmer par le support technique que l'école n'utilise pas `10.20.x.x` ailleurs
-- [ ] Présence d'un routeur ou pare-feu et d'un point d'accès Wi-Fi
-- [ ] Nombre de machines physiques ou virtuelles disponibles
-- [ ] Accès des partenaires : sur place seulement, ou aussi depuis Internet
+## Décisions confirmées
+
+- [x] 32 postes et 7 imprimantes, tous en filaire, portables compris
+- [x] Switch Alcatel-Lucent OS6450-P48L, AOS 6.6.5.77.R02
+- [x] Réseau local isolé : pas de conflit avec le réseau de l'école
+- [x] Deux serveurs : Windows Server (VM) et Linux
+- [x] Les partenaires se connectent depuis l'extérieur, simulé par un PC dans le VLAN 80

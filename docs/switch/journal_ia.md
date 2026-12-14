@@ -34,4 +34,30 @@ ok issues #6
 
 On passe à l'issue #6. Je peux vérifier moi-même le premier point, le masque du réseau de l'école, si votre Mac y est connecté.
 
+**Le masque est vérifié : votre plan en `10.20` peut rester.** Votre Mac est sur le Wi-Fi de l'école, avec le masque `255.255.224.0`. Ce réseau va de `10.10.32.0` à `10.10.63.255`, donc il ne touche pas `10.20.x.x`.
+
+Je n'ai vu que le Wi-Fi. L'école pourrait utiliser `10.20` ailleurs, par exemple sur les prises du labo, donc faites-le confirmer.
+
+J'ai coché ce point dans l'issue #6, puis mis à jour et publié le plan, le cahier de bord et le journal IA.
+
+## Il reste 3 réponses à obtenir
+Voici deux tickets à poster sur Discord.
+
+**Ticket Support technique :**
+> Bonjour, nous sommes le groupe 4 et nous préparons le réseau sur un OmniSwitch OS6450-P48L.
+> 1. La plage 10.20.0.0/16 est-elle libre, ou utilisée ailleurs à l'école ?
+> 2. De quel matériel disposons-nous : serveurs physiques ou hôte de machines virtuelles, routeur ou pare-feu, point d'accès Wi-Fi ?
+> 3. Sur quelle prise pouvons-nous nous raccorder pour avoir Internet, et avec quelle adresse (DHCP ou fixe) ?
+
+**Ticket Client :**
+> Bonjour, votre liste de matériel comprend 8 portables. Sont-ils utilisés à un bureau avec un câble réseau, ou en Wi-Fi dans les locaux ?
+> Vos partenaires suivent-ils leur dossier seulement sur place, ou aussi depuis l'extérieur ?
+
+La question sur l'accès des partenaires n'est pas dans l'issue, mais elle est toujours ouverte et influence le réseau.
+
+## En attendant
+Ces réponses ne bloquent pas l'issue **#7 (VLAN et ports)**. Seuls les ports 1 à 3 pourraient changer, ainsi que les ports des portables.
+
+Collez-moi les réponses dès que vous les avez : je mettrai le plan à jour et l'issue #6 pourra être fermée. Si les VLAN sont déjà créés sur le switch, envoyez-moi `show vlan` et on avance sur la #7.
+
 </details>
