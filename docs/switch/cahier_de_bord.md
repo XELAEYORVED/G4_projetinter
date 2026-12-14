@@ -14,6 +14,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Adresses IP et routage | Fait, testé entre les VLAN 10 et 40 |
 | Relais DHCP | Fait, testé dans les VLAN 40, 50 et 60 |
 | Accès administrateur sécurisé | Fait : mot de passe d'usine changé, SSH testé |
+| Redémarrage | Testé, la configuration revient seule |
 | ACL | Actives, enregistrées et certifiées. Reste à tester avec le serveur Linux et une imprimante |
 
 ## Lundi 14 décembre 2026
@@ -132,6 +133,12 @@ Le PC d'administration (`10.20.10.50`) garde l'accès au switch et à SRV-AD. Re
 - **Choix :** un script, `restaurer_switch.py`, qui renvoie toute la configuration par la console si elle est perdue. Il lit les commandes dans `config_switch.md`, pour n'avoir qu'une seule version à tenir à jour.
 - **Problème :** la configuration n'existait que sur le switch. La retaper à la main prendrait du temps et risquerait d'ajouter des erreurs.
 - **Résolution :** script testé sur un faux switch : toutes les commandes arrivent dans l'ordre, et il s'arrête à la première erreur. Les commandes ont aussi été comparées à `show configuration snapshot all`. Pas encore testé sur le vrai switch remis à zéro.
+
+### 17. Test de redémarrage
+
+- **Choix :** redémarrer le switch avant l'évaluation, pour vérifier que la configuration enregistrée revient seule.
+- **Problème :** le switch n'avait jamais été redémarré depuis sa configuration. `CERTIFIED` et `SYNCHRONIZED` indiquaient que tout était enregistré, mais rien ne le prouvait. Il portait aussi encore un ancien nom.
+- **Résolution :** switch redémarré et renommé `SW-L3`. La sortie de `show configuration snapshot all` est identique avant et après, sauf le nom. Les VLAN, les 8 adresses IP, le relais DHCP et les 19 règles ACL sont actifs. Reste à corriger : l'horloge affiche le 31 décembre 2000, donc les dates des journaux du switch sont fausses.
 
 ## Modèle d'entrée
 

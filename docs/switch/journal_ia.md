@@ -2731,4 +2731,215 @@ je me suis reconnecter
 
 Parfait. Je lis la configuration complète, en visant bien votre session et pas mes faux switchs de test.
 
+Le script marche : 112 commandes envoyées à l'identique au faux switch, et arrêt immédiat à la première erreur. Je complète la doc, je la compare à la vraie configuration, puis je publie.
+
+**Le script de secours est prêt et publié** (commit `99b27f8`) : [`docs/switch/restaurer_switch.py`](https://github.com/XELAEYORVED/G4_projetinter/blob/feature/config-switch/docs/switch/restaurer_switch.py). Il renvoie toute la configuration par la console : VLAN, ports, adresses IP, DHCP, SSH et ACL, soit 113 commandes.
+
+## En cas de perte
+1. Branchez la console, ouvrez `screen` et connectez-vous. Sur un switch remis à zéro, c'est `admin` / `switch`.
+2. Laissez cette fenêtre ouverte. Dans une **autre** fenêtre, depuis le dossier du dépôt :
+   ```
+   python3 docs/switch/restaurer_switch.py --envoyer
+   ```
+3. Changez le mot de passe avec `password`, puis faites les tests.
+4. Enregistrez avec `write memory`, puis `copy working certified`.
+
+Sans `--envoyer`, il affiche seulement les commandes. Vous pouvez alors les coller à la main, par exemple dans PuTTY sur Windows.
+
+## Ce que j'ai vérifié
+- **Sur un faux switch :** toutes les commandes arrivent dans l'ordre, et le script s'arrête à la première erreur.
+- **Par rapport à votre vrai switch :** toutes les commandes de la doc y sont, sauf le nom. Le reste de sa configuration correspond à des réglages que nous n'avons jamais modifiés.
+- **Pas testé :** une vraie restauration sur un switch remis à zéro. Je ne vous conseille pas d'essayer la veille de l'évaluation.
+
+Le script lit `config_switch.md` : si vous changez la configuration, mettez la doc à jour et il suivra. Il ne contient pas le mot de passe, donc **notez-le en lieu sûr**.
+
+## Deux choses à faire ce soir
+- **Le nom du switch :** il s'appelle encore `SW-L3-Lukaku`, alors que la doc dit `SW-L3`. Pour le corriger :
+  ```
+  system name SW-L3
+  write memory
+  copy working certified
+  ```
+- **Le test de redémarrage**, une fois le nom enregistré. Si tout revient, vous n'aurez pas besoin du script.
+
+</details>
+
+## Prompt 60 : 14/12/2026 à 16:43
+
+````text
+redemarage fais redonne moi la commande pour me co avec le scree,
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+```
+screen /dev/cu.usbserial-1140 9600
+```
+
+Appuyez sur **Entrée** pour afficher `login :`, puis connectez-vous avec `admin` et votre nouveau mot de passe. N'utilisez pas Retour arrière pendant la saisie.
+
+**Si ça affiche `Resource busy` ou se ferme tout de suite**, l'ancienne session est encore ouverte. Reprenez-la avec :
+```
+screen -d -r
+```
+
+Une fois connecté, vérifiez que tout est revenu :
+```
+show running-directory
+show vlan
+show ip interface
+show active policy rule
+```
+
+| Commande | Attendu |
+|---|---|
+| `show running-directory` | `CERTIFIED` et `SYNCHRONIZED` |
+| `show vlan` | Les VLAN 10 à 80 et le 999 |
+| `show ip interface` | 8 adresses en `.1`, `UP` seulement là où une machine est branchée |
+| `show active policy rule` | Les 19 règles, de `r_admin` à `r_bloque` |
+
+Dites-moi quand vous êtes connecté, et je peux faire ces vérifications à votre place.
+
+</details>
+
+## Prompt 61 : 14/12/2026 à 16:45
+
+````text
+CONFIGURATION STATUS
+   Running CMM              : PRIMARY,
+   CMM Mode                 : MONO CMM,
+   Current CMM Slot         : 1,
+   Running configuration    : WORKING,
+   Certify/Restore Status   : CERTIFIED
+SYNCHRONIZATION STATUS
+   Running Configuration    : SYNCHRONIZED,
+
+
+ 
+
+
+show vlan
+                              stree                 mble   src        
+ vlan  type  admin   oper   1x1   flat   auth   ip   tag   lrn   name
+-----+-----+------+------+------+------+----+-----+-----+------+----------
+   1    std   on    off     on    on     off   off   off     on   VLAN 1                          
+  10    std   on     on     on    on     off    on   off     on   MGMT                            
+  20    std   on    off     on    on     off    on   off     on   SERVEURS                        
+  30    std   on    off     on    on     off    on   off     on   DMZ                             
+  40    std   on    off     on    on     off    on   off     on   ACCUEIL                         
+  50    std   on    off     on    on     off    on   off     on   ASSEMBLAGE                      
+  60    std   on    off     on    on     off    on   off     on   RESERVE                         
+  70    std   on    off     on    on     off    on   off     on   IMPRIMANTES                     
+  80    std   on    off     on    on     off    on   off     on   EXTERNE                         
+ 999    std  off    off     on    on     off   off   off     on   INUTILISE     
+
+
+ 
+
+
+show ip interface
+Total 9 interfaces
+             Name                   IP Address     Subnet Mask   Status Forward  Device
+--------------------------------+---------------+---------------+------+-------+--------
+ACCUEIL                          10.20.40.1      255.255.255.0     DOWN      NO vlan 40 
+ASSEMBLAGE                       10.20.50.1      255.255.255.0     DOWN      NO vlan 50 
+DMZ                              10.20.30.1      255.255.255.0     DOWN      NO vlan 30 
+EXTERNE                          10.20.80.1      255.255.255.0     DOWN      NO vlan 80 
+IMPRIMANTES                      10.20.70.1      255.255.255.0     DOWN      NO vlan 70 
+Loopback                         127.0.0.1       255.0.0.0           UP      NO Loopback
+MGMT                             10.20.10.1      255.255.255.0       UP     YES vlan 10 
+RESERVE                          10.20.60.1      255.255.255.0     DOWN      NO vlan 60 
+SERVEURS                         10.20.20.1      255.255.255.0     DOWN      NO vlan 20 
+
+
+ 
+
+
+show active policy rule
+             Policy               From  Prec Enab  Act Refl Log Trap Save Def Acc   Matches
+ r_admin                           cli  1000  Yes  Yes   No  No  Yes  Yes Yes  No        11
+  (L2/3):                          c_admin -> autorise
+ r_ping_admin                      cli   995  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                     c_ping_admin -> autorise
+ r_retour_tcp                      cli   990  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                     c_retour_tcp -> autorise
+ r_retour_ad                       cli   985  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                      c_retour_ad -> autorise
+ r_gestion                         cli   980  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                        c_gestion -> bloque
+ r_sw_ping                         cli   978  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                        c_sw_ping -> autorise
+ r_sw_dhcp                         cli   977  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                        c_sw_dhcp -> autorise
+ r_ping_gw                         cli   970  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                        c_ping_gw -> autorise
+ r_vlan10                          cli   960  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                         c_vlan10 -> autorise
+ r_postes_adt                      cli   900  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                     c_postes_adt -> autorise
+ r_postes_adu                      cli   895  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                     c_postes_adu -> autorise
+ r_postes_intra                    cli   890  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                   c_postes_intra -> autorise
+ r_postes_impr                     cli   885  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                    c_postes_impr -> autorise
+ r_ext_extra                       cli   800  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                      c_ext_extra -> autorise
+ r_lin_ldaps                       cli   700  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                      c_lin_ldaps -> autorise
+ r_lin_dnst                        cli   695  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                       c_lin_dnst -> autorise
+ r_lin_dnsu                        cli   690  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                       c_lin_dnsu -> autorise
+ r_lin_ntp                         cli   685  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                        c_lin_ntp -> autorise
+ r_bloque                          cli   100  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                         c_bloque -> bloque
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Tout est revenu : 19 règles, 8 adresses, les VLAN, et la configuration est certifiée. Je contrôle en lecture seule ce qui manque dans votre copie : ports, relais DHCP, services et nom.
+
+Ce « aucune différence » ne compte pas : rien n'a été envoyé, car l'écran n'affiche pas une invite vide. Je regarde pourquoi.
+
+**Le redémarrage est réussi : la configuration est bien revenue toute seule.**
+
+| Vérification | Résultat |
+|---|---|
+| Configuration | `CERTIFIED` et `SYNCHRONIZED` |
+| VLAN 10 à 80 et 999 | Tous présents, le 999 bien désactivé |
+| 8 adresses IP en `.1` | Toutes présentes |
+| ACL | **19 règles sur 19** actives |
+| Ping du Mac vers `10.20.10.1` | OK (2 sur 2) |
+
+Les `DOWN` viennent des VLAN où rien n'est actif. Seul votre Mac est vu sur le VLAN 10. **Le VLAN 20 est aussi `DOWN`** : le Windows Server est donc éteint ou débranché. Rebranchez-le sur le port 1 avant la démo.
+
+## Il reste un contrôle
+Votre copie ne montre pas les ports, le relais DHCP, les services (Telnet, FTP et HTTP coupés) ni le nom du switch. J'ai voulu les vérifier, mais une commande `show active policy rule` est tapée dans votre console sans être validée. Je n'ai donc rien envoyé.
+
+**Appuyez sur Entrée** dans la console, attendez l'invite `->` vide, puis dites-moi « ok ». Je comparerai toute la configuration avec celle d'avant le redémarrage, en lecture seule, puis je noterai le test dans le cahier de bord.
+
+**Avez-vous renommé le switch ?** Si ce n'est pas fait, vous pouvez en profiter :
+```
+system name SW-L3
+write memory
+copy working certified
+```
+
+</details>
+
+## Prompt 62 : 14/12/2026 à 16:46
+
+````text
+oui renome et ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je compare toute la configuration avec celle d'avant le redémarrage.
+
 </details>
