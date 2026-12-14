@@ -1148,6 +1148,156 @@ SYNCHRONIZATION STATUS
 <details>
 <summary>Réponse de l'IA</summary>
 
-*Réponse en cours.*
+Mon contrôle a bloqué la publication : le journal avait pris une notification automatique de l'outil pour un de vos prompts. Je la filtre.
+
+**C'est parfait : `CERTIFIED` et `SYNCHRONIZED`.** Vos VLAN, ports et adresses IP sont enregistrés partout, donc la configuration devrait survivre à un redémarrage du switch.
+
+À refaire **après chaque changement** sur le switch :
+
+```
+write memory
+copy working certified
+```
+
+J'ai noté la certification et le test du VLAN 10 dans le cahier de bord, mis à jour le journal IA et publié le tout.
+
+**Où on en est :**
+
+| Étape | État |
+|---|---|
+| VLAN et ports (#7) | Terminé |
+| Adresses IP (#8) | Faites et enregistrées |
+| Ping dans le VLAN 10 (#8) | Réussi |
+| Ping entre deux VLAN (#8) | En attente du PC 2 |
+
+**En attendant le PC 2**, vous pouvez déjà configurer le relais DHCP (issue #9). Il n'a pas besoin que le Windows Server soit prêt. Dans la console du switch :
+
+```
+ip helper per-vlan only
+ip helper address 10.20.20.10 vlan 40
+ip helper address 10.20.20.10 vlan 50
+ip helper address 10.20.20.10 vlan 60
+show ip helper
+```
+
+**À quoi ça sert :** un PC demande son adresse par un message qui ne sort pas de son VLAN. Le Windows Server est dans le VLAN 20, donc il ne l'entendrait jamais. Le switch transmet la demande à `10.20.20.10` à sa place.
+
+Envoyez-moi le résultat de `show ip helper`, ou dites-moi « PC 2 branché » s'il arrive avant.
+
+</details>
+
+## Prompt 25 : 14/12/2026 à 15:01
+
+````text
+pc deux connecter vasi test ping
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Presque tout fonctionne. Il ne reste qu'un réglage sur le PC 2**, sans doute son pare-feu.
+
+| Test depuis votre Mac | Résultat |
+|---|---|
+| `10.20.10.1` (sa passerelle) | 3 sur 3 |
+| `10.20.40.1` (passerelle du VLAN 40) | **3 sur 3**, le VLAN 40 est actif |
+| `10.20.40.50` (PC 2) | 0 sur 3 |
+
+Le switch voit bien le PC 2 sur le port 5, avec la bonne adresse. Son câble, son port et son adresse IP sont donc corrects.
+
+## À faire sur le PC 2
+**1. Coupez son Wi-Fi** et vérifiez que sa passerelle est `10.20.40.1`. Sinon, il reçoit peut-être le ping, mais sa réponse part ailleurs.
+
+**2. Testez dans l'autre sens :**
+
+```
+ping 10.20.40.1
+ping 10.20.10.1
+```
+
+**3. Autorisez le ping dans son pare-feu**, dans une invite de commandes **en administrateur** :
+
+```
+netsh advfirewall firewall add rule name="Ping test" protocol=icmpv4:8,any dir=in action=allow
+```
+
+| Résultat de l'étape 2 | Cause |
+|---|---|
+| Les deux passent | Pare-feu : l'étape 3 devrait régler le problème |
+| Seul `10.20.40.1` passe | Passerelle du PC 2, ou Wi-Fi encore allumé |
+| Aucun ne passe | Réglages de la carte Ethernet à revoir |
+
+Inutile de couper tout le pare-feu : cette règle suffit, et vous pourrez la supprimer après le test.
+
+Dites-moi quand c'est fait et je relance le ping. **S'il répond, l'issue #8 est terminée.**
+
+**À noter :** le relais DHCP n'est pas encore configuré. Il n'y a aucune adresse de serveur, donc les quatre commandes `ip helper` de mon message précédent restent à faire.
+
+</details>
+
+## Prompt 26 : 14/12/2026 à 15:03
+
+````text
+ping 10.20.40.50
+PING 10.20.40.50 (10.20.40.50): 56 data bytes
+Request timeout for icmp_seq 0
+Request timeout for icmp_seq 1
+Request timeout for icmp_seq 2
+Request timeout for icmp_seq 3
+Request timeout for icmp_seq 4
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je teste depuis le switch lui-même : il est dans le même VLAN que le PC 2, ce qui permet de séparer un problème de pare-feu d'un problème de passerelle.
+
+**Le routage entre les deux VLAN fonctionne. C'est le pare-feu du PC 2 qui bloque le ping.**
+
+| Test | Résultat | Ce que ça montre |
+|---|---|---|
+| Switch vers votre Mac | 6 pings sur 6 | Le VLAN 10 est bon |
+| Switch vers PC 2 | Aucune réponse | Le blocage ne vient pas du routage : ils sont dans le même VLAN |
+| Mac vers PC 2, port TCP 135 | **Connexion réussie** | Le trafic passe du VLAN 10 au VLAN 40, **et revient** |
+| `MGMT` et `ACCUEIL` | `UP`, `Forward YES` | Le switch route entre les deux |
+
+La connexion sur le port 135 montre aussi que l'adresse et la passerelle du PC 2 sont bonnes. Il refuse simplement de répondre au ping, ce qui est courant sur Windows.
+
+## Le plus simple : faire le ping dans l'autre sens
+Depuis le **PC 2**, sans toucher au pare-feu :
+
+```
+ping 10.20.10.50
+```
+
+Votre Mac répond aux pings, donc celui-ci devrait passer, et c'est bien un ping entre deux VLAN.
+
+## Si vous voulez aussi le ping du Mac vers le PC 2
+Sur le PC 2, ouvrez l'invite de commandes avec un clic droit et **Exécuter en tant qu'administrateur**, puis :
+
+```
+netsh advfirewall firewall add rule name="Ping test" protocol=icmpv4:8,any dir=in action=allow
+```
+
+Windows doit répondre `Ok.` S'il demande une élévation, c'est que la fenêtre n'est pas en administrateur. Si un antivirus est installé, il peut avoir son propre pare-feu.
+
+**Faites cette manipulation avant demain**, car un ping qui passe dans les deux sens est plus parlant devant le prof.
+
+Envoyez-moi le résultat du ping depuis le PC 2. S'il passe, je ferme l'issue #8.
+
+</details>
+
+## Prompt 27 : 14/12/2026 à 15:07
+
+````text
+ok c'etait bien sont parfeu et le faite que le wifi etait activer sur son pc maintenant tout marche etape suivante
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je confirme avec un dernier ping, puis je clôture la #8.
+
+Le ping ne répond pas au moment où je le lance. Avant de fermer l'issue, je regarde si le PC 2 est toujours branché.
 
 </details>

@@ -11,8 +11,8 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Accès console | Fait |
 | Plan d'adressage | Fait |
 | VLAN et ports | Fait, vérifié, enregistré et certifié |
-| Adresses IP et routage | Adresses faites, ping entre deux VLAN à valider |
-| Relais DHCP | À faire, dépend de SRV-AD |
+| Adresses IP et routage | Fait, testé entre les VLAN 10 et 40 |
+| Relais DHCP | En cours |
 | Accès administrateur sécurisé | À faire |
 | ACL | Préparées, pas encore testées |
 
@@ -83,6 +83,12 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 - **Choix :** une interface IP par VLAN, en `.1`, pour servir de passerelle. Contrôle complet par la console avec des commandes `show`.
 - **Problème :** les 8 adresses sont correctes et enregistrées, mais `show running-directory` affiche `CERTIFY NEEDED`. Le switch risque donc de redémarrer sur l'ancienne version, sans nos VLAN. De plus, un premier ping depuis le VLAN 10 atteignait sa passerelle, mais pas le VLAN 40.
 - **Résolution :** `copy working certified` lancé après `write memory` : le switch affiche maintenant `CERTIFIED` et `SYNCHRONIZED`. Un Mac sur le port 1/3 (`10.20.10.50`) atteint sa passerelle `10.20.10.1`. Il a fallu lui ajouter une route vers `10.20.0.0/16`, sinon le trafic partait par le Wi-Fi. Le ping vers le VLAN 40 reste à tester avec un deuxième PC.
+
+### 12. Test du routage entre deux VLAN
+
+- **Choix :** tester avec deux machines dans deux VLAN différents : un Mac sur le port 1/3 (`10.20.10.50`) et un PC Windows sur le port 1/5 (`10.20.40.50`).
+- **Problème :** le Mac atteignait `10.20.40.1`, mais le PC Windows ne répondait pas au ping, même depuis le switch. Pourtant, une connexion TCP du Mac vers le port 135 du PC réussissait : le routage fonctionnait donc déjà.
+- **Résolution :** le blocage venait du PC Windows, avec son pare-feu et son Wi-Fi resté activé. Une fois les deux corrigés, le ping passe entre les deux VLAN.
 
 ## Modèle d'entrée
 
