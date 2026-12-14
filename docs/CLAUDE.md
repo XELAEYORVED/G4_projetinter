@@ -122,6 +122,8 @@ Le projet MoviCity (`/Applications/MAMP/htdocs/soloprojetinter`) a exactement ce
 - `main` reçoit `develop` aux étapes stables.
 - **JAMAIS de push, de dépôt GitHub ni de pull request**, sauf si je le demande explicitement.
 - Messages de commit **en français**.
+- **Aucune signature de Claude dans les commits** : pas de ligne `Co-Authored-By: Claude …` ni d'autre mention de l'IA dans les messages. Les commits sont à mon nom uniquement.
+- **Petits commits**, un par étape logique (pas tout un module d'un coup).
 
 ## Tester avant de dire « fini »
 
