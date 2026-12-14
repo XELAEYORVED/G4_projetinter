@@ -21,3 +21,6 @@ sauvegarde_*.sql
 points-cles.md
 # Documents PDF de l'école (consignes, CDC) : gardés en local
 *.pdf
+
+# Instructions pour Claude Code : gardées en local, pas sur le dépôt
+CLAUDE.md
