@@ -1,0 +1,130 @@
+<?php
+/**
+ * L'Inventaire — Outils pour les formulaires : lecture de la saisie, affichage
+ * des valeurs et des erreurs, contrôles de format, mise en forme des dates.
+ */
+
+declare(strict_types=1);
+
+/** Valeur texte saisie (trim), '' si absente ou si ce n'est pas du texte. */
+function saisie(array $source, string $cle): string
+{
+    return is_string($source[$cle] ?? null) ? trim($source[$cle]) : '';
+}
+
+/** Entier positif saisi, ou null. */
+function saisie_id(array $source, string $cle): ?int
+{
+    $valeur = filter_var($source[$cle] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+    return $valeur === false ? null : $valeur;
+}
+
+/** Valeur d'un champ, échappée, pour l'attribut value="…". */
+function f_valeur(array $donnees, string $champ): string
+{
+    return e($donnees[$champ] ?? '');
+}
+
+/** Classe Bootstrap « is-invalid » si le champ a une erreur. */
+function f_classe(array $erreurs, string $champ): string
+{
+    return isset($erreurs[$champ]) ? ' is-invalid' : '';
+}
+
+/** Message d'erreur sous le champ. */
+function f_erreur(array $erreurs, string $champ): string
+{
+    return isset($erreurs[$champ]) ? '<div class="invalid-feedback">' . e($erreurs[$champ]) . '</div>' : '';
+}
+
+/** Attribut selected / checked. */
+function f_selected(bool $condition): string
+{
+    return $condition ? ' selected' : '';
+}
+
+function f_checked(bool $condition): string
+{
+    return $condition ? ' checked' : '';
+}
+
+/** Date au format AAAA-MM-JJ et réelle (refuse le 31/02). */
+function date_valide(string $date): bool
+{
+    $d = DateTime::createFromFormat('!Y-m-d', $date);
+
+    return $d !== false && $d->format('Y-m-d') === $date;
+}
+
+/** Heure HH:MM (ou HH:MM:SS). */
+function heure_valide(string $heure): bool
+{
+    return (bool) preg_match('/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/', $heure);
+}
+
+/** 2026-12-09 → 09/12/2026 */
+function date_fr(?string $date): string
+{
+    return $date === null || $date === '' ? '' : date('d/m/Y', strtotime($date));
+}
+
+/** 2026-12-09 14:05:00 → 09/12/2026 14:05 */
+function date_heure_fr(?string $dateHeure): string
+{
+    return $dateHeure === null || $dateHeure === '' ? '' : date('d/m/Y H:i', strtotime($dateHeure));
+}
+
+/** 13:30:00 → 13:30 */
+function heure_courte(?string $heure): string
+{
+    return $heure === null ? '' : substr($heure, 0, 5);
+}
+
+/** Jour abrégé : 2026-12-09 → « mer. 09/12 » */
+function jour_court(string $date): string
+{
+    $jours = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
+
+    return $jours[(int) date('w', strtotime($date))] . ' ' . date('d/m', strtotime($date));
+}
+
+/** Code d'erreur MySQL d'une PDOException (1062 = doublon, 1451 = bloqué par une clé étrangère). */
+function erreur_sql(PDOException $e): ?int
+{
+    return isset($e->errorInfo[1]) ? (int) $e->errorInfo[1] : null;
+}
+
+/**
+ * Bouton « Supprimer » + fenêtre de confirmation (formulaire POST avec jeton CSRF).
+ */
+function bouton_suppression(string $idModal, string $action, string $titre, string $texte, string $libelle = 'Supprimer'): string
+{
+    $idTitre = $idModal . '-titre';
+
+    return '<button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#' . e($idModal) . '">' . e($libelle) . '</button>'
+        . '<div class="modal fade" id="' . e($idModal) . '" tabindex="-1" aria-labelledby="' . e($idTitre) . '" aria-hidden="true">'
+        . '<div class="modal-dialog"><form method="post" action="' . e($action) . '" class="modal-content">'
+        . csrf_champ()
+        . '<div class="modal-header"><h2 class="modal-title h5" id="' . e($idTitre) . '">' . e($titre) . '</h2>'
+        . '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>'
+        . '<div class="modal-body">' . e($texte) . '</div>'
+        . '<div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>'
+        . '<button type="submit" class="btn btn-danger">' . e($libelle) . '</button></div>'
+        . '</form></div></div>';
+}
+
+/**
+ * Lien « Accueil › Section › Page » en haut des pages.
+ *
+ * @param array<int, array{0: string, 1: string|null}> $elements [libellé, url ou null pour la page courante]
+ */
+function fil_ariane(array $elements): string
+{
+    $morceaux = [];
+    foreach ($elements as [$libelle, $lien]) {
+        $morceaux[] = $lien === null ? e($libelle) : '<a href="' . e($lien) . '">' . e($libelle) . '</a>';
+    }
+
+    return '<nav aria-label="Fil d\'Ariane" class="small mb-2">' . implode(' › ', $morceaux) . '</nav>';
+}

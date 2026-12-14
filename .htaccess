@@ -1,0 +1,6 @@
+# L'Inventaire — en développement sous MAMP, tout le projet est dans htdocs.
+# On interdit l'accès web à TOUT (app/, database/, docs/, storage/…),
+# sauf aux dossiers public_* qui rouvrent l'accès avec leur propre .htaccess.
+# En production, le DocumentRoot du VirtualHost pointe directement sur public_intranet/ (SRV-INTRA)
+# ou public_extranet/ (SRV-EXTRA).
+Require all denied

@@ -1,0 +1,32 @@
+/* L'Inventaire — compléments à Bootstrap */
+:root {
+    --inventaire: #1f4e5f;
+    --inventaire-fonce: #143642;
+}
+
+.bg-inventaire { background-color: var(--inventaire); }
+.text-inventaire { color: var(--inventaire); }
+
+.btn-inventaire {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--inventaire);
+    --bs-btn-border-color: var(--inventaire);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--inventaire-fonce);
+    --bs-btn-hover-border-color: var(--inventaire-fonce);
+    --bs-btn-active-bg: var(--inventaire-fonce);
+}
+
+/* Page de connexion et pages d'erreur */
+.page-simple {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    background: linear-gradient(160deg, #e8f1f3 0%, #d3e3e8 100%);
+}
+.logo-texte {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--inventaire);
+    letter-spacing: -0.02em;
+}
