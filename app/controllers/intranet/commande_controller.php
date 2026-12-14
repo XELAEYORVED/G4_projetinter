@@ -79,7 +79,7 @@ function commande_valider(): void
 
     journaliser('COMMANDE_VALIDER', 'commande#' . $id,
         "$nbBoites boîte(s) validée(s) sur {$commande['nb_boites_demandees']} demandée(s)");
-    flash('success', "Commande {$commande['code_commande']} validée : les pièces de $nbBoites boîte(s) sont réservées.");
+    flash('success', "Commande {$commande['code_commande']} validée pour $nbBoites boîte(s) sur {$commande['nb_boites_demandees']} demandée(s).");
     redirect('commande.show', ['id' => $id]);   // Post/Redirect/Get
 }
 
