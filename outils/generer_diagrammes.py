@@ -161,13 +161,13 @@ def mcd():
     E = lambda *a: [(a[0], True)] + [(t, False) for t in a[1:]]
 
     # Colonnes : 140 | 470 | 1030 | 1500    Lignes : 140 | 520 | 930
-    s.boite("ROLE", 420, 140, E("code_role", "libelle"))
+    s.boite("ROLE", 420, 140, E("code_role", "libelle", "groupe_ad"))
     s.boite("CONTROLE", 1030, 140, E("id_controle", "date_controle", "nb_boites_controlees",
                                      "nb_boites_conformes", "resultat", "remarque"))
     s.boite("MODELE", 1530, 250, E("code_modele", "nom"))
-    s.boite("DEPARTEMENT", 140, 520, E("code_departement", "libelle"))
+    s.boite("DEPARTEMENT", 140, 520, E("code_departement", "libelle", "ou_ad"))
     s.boite("EMPLOYE", 470, 520, E("code_employe", "prenom", "nom", "fonction",
-                                   "identifiant", "actif"))
+                                   "identifiant", "actif", "derniere_connexion"))
     s.boite("COMMANDE", 1030, 520, E("code_commande", "nb_boites_demandees", "nb_boites_validees",
                                      "statut", "date_demande", "date_validation", "date_remise"))
     s.boite("ELEMENT", 1530, 560, E("code_element", "libelle", "unites_en_reserve"))
@@ -175,7 +175,7 @@ def mcd():
     s.boite("DOCUMENT", 1030, 930, E("id_document", "titre", "nom_original", "contenu",
                                      "type_mime", "taille", "visible_partenaire", "depose_le"))
     s.boite("PARTENAIRE", 1530, 930, E("id_partenaire", "organisation", "prenom", "nom",
-                                       "email", "mot_de_passe_hash", "telephone"))
+                                       "email", "mot_de_passe_hash", "telephone", "actif", "cree_le"))
 
     # Associations
     s.association("AVOIR", 420, 330)
@@ -263,16 +263,16 @@ def mld():
                 out.append((c, False))
         return out
 
-    s.boite("role", 420, 150, T("PK id_role", "code_role", "libelle"), "#e6f4ea")
+    s.boite("role", 420, 150, T("PK id_role", "code_role", "libelle", "groupe_ad"), "#e6f4ea")
     s.boite("controle", 1080, 150, T("PK id_controle", "date_controle", "nb_boites_controlees",
                                      "nb_boites_conformes", "resultat", "remarque",
                                      "FK id_commande", "FK id_employe"), "#e6f4ea")
     s.boite("modele", 1760, 150, T("PK id_modele", "code_modele", "nom"), "#e6f4ea")
     s.boite("composition_modele", 1760, 350, T("PK FK id_modele", "PK FK id_element",
                                                "unites_par_boite"), "#fdf0d5")
-    s.boite("departement", 140, 560, T("PK id_departement", "code_departement", "libelle"), "#e6f4ea")
+    s.boite("departement", 140, 560, T("PK id_departement", "code_departement", "libelle", "ou_ad"), "#e6f4ea")
     s.boite("employe", 480, 560, T("PK id_employe", "code_employe", "prenom", "nom", "fonction",
-                                   "identifiant", "actif", "FK id_departement", "FK id_role"), "#e6f4ea")
+                                   "identifiant", "actif", "derniere_connexion", "FK id_departement", "FK id_role"), "#e6f4ea")
     s.boite("commande", 1080, 560, T("PK id_commande", "code_commande", "nb_boites_demandees",
                                      "nb_boites_validees", "statut", "date_demande",
                                      "date_validation", "date_remise", "FK id_partenaire",
@@ -287,7 +287,7 @@ def mld():
                                       "type_mime", "taille", "visible_partenaire", "depose_le",
                                       "FK id_commande", "FK id_employe", "FK id_partenaire"), "#e6f4ea")
     s.boite("partenaire", 1760, 1010, T("PK id_partenaire", "organisation", "prenom", "nom", "email",
-                                        "mot_de_passe_hash", "telephone", "cree_le"), "#e6f4ea")
+                                        "mot_de_passe_hash", "telephone", "actif", "cree_le"), "#e6f4ea")
 
     b, ba = s.bord, s.bord_a
     L = lambda pts, c1, c2, fk: s.lien(pts, c1, c2, fk, fleche=True)

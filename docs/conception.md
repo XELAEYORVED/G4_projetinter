@@ -39,11 +39,11 @@ Règles de passage appliquées :
 
 Notation textuelle (PK en gras, FK précédée de `#`) :
 
-- **role** (**id_role** (PK), code_role, libelle)
-- **departement** (**id_departement** (PK), code_departement, libelle)
-- **employe** (**id_employe** (PK), code_employe, prenom, nom, fonction, identifiant, actif, #id_departement, #id_role)
+- **role** (**id_role** (PK), code_role, libelle, groupe_ad)
+- **departement** (**id_departement** (PK), code_departement, libelle, ou_ad)
+- **employe** (**id_employe** (PK), code_employe, prenom, nom, fonction, identifiant, actif, derniere_connexion, #id_departement, #id_role)
 - **materiel** (**id_materiel** (PK), code_materiel, type, usage, connecte_reseau, #id_departement, #id_employe)
-- **partenaire** (**id_partenaire** (PK), organisation, prenom, nom, email, mot_de_passe_hash, telephone, cree_le)
+- **partenaire** (**id_partenaire** (PK), organisation, prenom, nom, email, mot_de_passe_hash, telephone, actif, cree_le)
 - **modele** (**id_modele** (PK), code_modele, nom)
 - **element** (**id_element** (PK), code_element, libelle, unites_en_reserve)
 - **composition_modele** (**#id_modele, #id_element** (PK composée), unites_par_boite)
@@ -108,6 +108,7 @@ Méthodes métier qui répondent au CDC :
 | **Bon de retrait et fiche de fabrication générés à la volée** | Ils sont construits à partir de la base, donc n'importe quel poste peut les réimprimer si le poste de préparation tombe en panne (« continuer à travailler »). La table `document` sert aux fichiers déposés (fichiers apportés par le partenaire, pièces internes). |
 | **Fichiers stockés dans MySQL** (`document.contenu` en LONGBLOB, 10 Mo max) | L'intranet (SRV-INTRA) et l'extranet (SRV-EXTRA, en DMZ) sont deux serveurs : un dossier local ne serait visible que d'un seul. En base, le fichier est accessible des deux, sauvegardé avec le `mysqldump` et toujours hors du dossier web (servi uniquement par le contrôleur, après vérification des droits). Les listes ne chargent jamais `contenu` : seul `findContenu()` le lit, au téléchargement. |
 | **`visible_partenaire`** sur `document` | « Les fiches de fabrication restent internes » ; « le partenaire retrouve les documents de **sa propre** commande ». Le contrôleur filtre sur `id_partenaire` de la commande **et** `visible_partenaire = 1`. |
+| `role.groupe_ad` et `departement.ou_ad` | Font le lien avec l'Active Directory : à la connexion, le groupe AD de l'employé donne son rôle et son OU donne son département. Noms à confirmer avec la partie Windows Server. |
 | **ROLE séparé du DÉPARTEMENT** | « Quand une personne change d'équipe, ses accès suivent » : groupe AD → `id_role` et OU → `id_departement` sont recopiés à chaque connexion, rien à modifier à la main dans l'application. |
 | **PARTENAIRE = un compte par personne** (avec le nom de son organisation) | « Chacun doit pouvoir s'identifier avec son propre compte. » Connexion extranet par e-mail + `password_hash`. |
 | Clé technique `INT AUTO_INCREMENT` + code métier `UNIQUE` | Le `Model` générique travaille avec un id entier ; les codes du CSV (`EMP-001`, `MOD-01`…) restent uniques et affichés. |
