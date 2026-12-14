@@ -12,7 +12,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Plan d'adressage | Fait |
 | VLAN et ports | Fait, vérifié, enregistré et certifié |
 | Adresses IP et routage | Fait, testé entre les VLAN 10 et 40 |
-| Relais DHCP | En cours |
+| Relais DHCP | Fait, testé dans les VLAN 40, 50 et 60 |
 | Accès administrateur sécurisé | À faire |
 | ACL | Préparées, pas encore testées |
 
@@ -89,6 +89,20 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 - **Choix :** tester avec deux machines dans deux VLAN différents : un Mac sur le port 1/3 (`10.20.10.50`) et un PC Windows sur le port 1/5 (`10.20.40.50`).
 - **Problème :** le Mac atteignait `10.20.40.1`, mais le PC Windows ne répondait pas au ping, même depuis le switch. Pourtant, une connexion TCP du Mac vers le port 135 du PC réussissait : le routage fonctionnait donc déjà.
 - **Résolution :** le blocage venait du PC Windows, avec son pare-feu et son Wi-Fi resté activé. Une fois les deux corrigés, le ping passe entre les deux VLAN.
+
+### 13. Relais DHCP
+
+- **Choix :** relais activé seulement pour les VLAN 40, 50 et 60 (`ip helper per-vlan only`), vers le Windows Server `10.20.20.10`. Le VLAN 80 n'est pas relayé, pour que les partenaires externes n'atteignent pas ce serveur.
+- **Problème :** la VM Windows Server était sur un commutateur Hyper-V interne, donc coupée du switch. Ensuite, la VM n'arrivait pas à joindre le Mac de test.
+- **Résolution :** VM reliée à un commutateur Hyper-V externe, sur la carte Ethernet du PC branché au port 1/1. Pour le ping, le problème venait du Mac : une ancienne route permanente envoyait ses réponses vers une mauvaise passerelle. Test réussi en déplaçant le Mac d'un port à l'autre :
+
+| Port | VLAN | Adresse reçue |
+|---|---|---|
+| 1/5 | 40 | `10.20.40.100` |
+| 1/16 | 50 | `10.20.50.100` |
+| 1/28 | 60 | `10.20.60.100` |
+
+Configuration enregistrée et certifiée sur le switch.
 
 ## Modèle d'entrée
 

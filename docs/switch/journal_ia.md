@@ -1300,4 +1300,533 @@ Je confirme avec un dernier ping, puis je clôture la #8.
 
 Le ping ne répond pas au moment où je le lance. Avant de fermer l'issue, je regarde si le PC 2 est toujours branché.
 
+**L'issue #8 est terminée et fermée.** Le routage entre VLAN fonctionne, et l'US avance à 4 tâches sur 9. Le cahier de bord et le journal IA sont à jour.
+
+# Étape suivante : le relais DHCP (#9)
+
+**1. Dans la console du switch :**
+
+```
+ip helper per-vlan only
+ip helper address 10.20.20.10 vlan 40
+ip helper address 10.20.20.10 vlan 50
+ip helper address 10.20.20.10 vlan 60
+show ip helper
+```
+
+`show ip helper` doit maintenant afficher l'adresse `10.20.20.10` pour ces trois VLAN.
+
+**2. Si c'est bon, enregistrez :**
+
+```
+write memory
+copy working certified
+```
+
+**3. Vérifiez avec la personne qui gère Windows Server.** Sa tâche DHCP est marquée terminée, donc demandez-lui si elle a bien ces valeurs :
+
+| Étendue | Plage | Passerelle (option 003) | DNS (option 006) |
+|---|---|---|---|
+| VLAN 40 | 10.20.40.100 à .200 | 10.20.40.1 | 10.20.20.10 |
+| VLAN 50 | 10.20.50.100 à .200 | 10.20.50.1 | 10.20.20.10 |
+| VLAN 60 | 10.20.60.100 à .200 | 10.20.60.1 | 10.20.20.10 |
+
+Le masque est `255.255.255.0` partout, et les trois étendues doivent être **activées**.
+
+Le serveur lui-même doit avoir une adresse fixe : `10.20.20.10`, masque `255.255.255.0`, passerelle **`10.20.20.1`**. Sans cette passerelle, ses réponses ne reviendraient pas vers les autres VLAN.
+
+**4. Testez :**
+1. Branchez le PC du Windows Server sur le **port 1**, avec la VM en mode **pont** sur sa carte Ethernet.
+2. Remettez le PC 2 en **automatique** (IP et DNS) et branchez-le sur le port 5.
+3. Sur le PC 2 :
+   ```
+   ipconfig /release
+   ipconfig /renew
+   ```
+   Il doit recevoir une adresse entre `10.20.40.100` et `10.20.40.200`.
+
+Envoyez-moi `show ip helper`, et dites-moi quand le Windows Server est branché. Je vérifierai depuis votre Mac s'il répond.
+
+</details>
+
+## Prompt 28 : 14/12/2026 à 15:10
+
+````text
+ip helper per-vlan only explique cette commande $
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Cette commande choisit **comment** le switch relaie les demandes DHCP : seulement pour les VLAN que vous listez.
+
+| Mot | Sens |
+|---|---|
+| `ip helper` | Le relais DHCP du switch |
+| `per-vlan` | Réglage VLAN par VLAN |
+| `only` | Uniquement ceux qui sont configurés, pas les autres |
+
+**À la base, pourquoi un relais ?** Un PC qui démarre n'a pas d'adresse. Il crie donc à tout son VLAN : « y a-t-il un serveur DHCP ? ». Ce message ne sort pas du VLAN, alors que le serveur est dans le VLAN 20. Le switch reçoit la demande et la transmet à `10.20.20.10`. Il indique aussi de quel VLAN elle vient, ce qui permet au serveur de choisir la bonne étendue.
+
+**Les deux modes possibles :**
+
+| Mode | Commande | Effet |
+|---|---|---|
+| Standard (par défaut) | `ip helper address 10.20.20.10` | Un seul réglage global, pour tous les VLAN |
+| Par VLAN | `ip helper per-vlan only`, puis une ligne par VLAN | Relais seulement pour les VLAN choisis |
+
+Les deux modes ne peuvent pas être actifs en même temps.
+
+**Pourquoi le mode par VLAN chez vous ?** Seuls l'Accueil, l'Assemblage et la Réserve (40, 50, 60) ont besoin du DHCP. Le VLAN 80, celui des partenaires externes, ne doit pas pouvoir contacter votre Windows Server. Avec le mode global, ses demandes seraient relayées aussi.
+
+**L'ordre compte :** cette commande passe **avant** les autres. Les lignes `ip helper address ... vlan 40` ne fonctionnent que si ce mode est activé. Seule, elle ne relaie rien : elle prépare le switch, et ce sont les trois lignes suivantes qui activent le relais.
+
+**Si le prof vous pose la question :** « Le DHCP est dans un autre VLAN que les postes, donc le switch relaie leurs demandes. On l'a activé seulement pour les trois VLAN qui en ont besoin, pour que les partenaires externes n'atteignent pas notre serveur. »
+
+</details>
+
+## Prompt 29 : 14/12/2026 à 15:11
+
+````text
+-> show ip helper 
+Ip helper :
+  Forward Delay(seconds) = 3,
+  Max number of hops     = 4,
+  Relay Agent Information            =  Disabled,
+  DHCP Snooping Status               =  Disabled
+  DHCP Snooping Bypass Opt82-Check   =  Disabled,
+  DHCP Snooping Opt82 Format  =  Base MAC,
+  DHCP Snooping Opt82 String  =  e8:e7:32:ea:b3:46,
+  DHCP Snooping Binding DB Status    =  Disabled,
+  PXE support                        =  Disabled,
+  Forward option     = per-vlan only
+  Bootup Option Disable 
+      Forwarding Address :
+     Vlan Number  40
+      Forwarding Address :
+         10.20.20.10
+    Vlan Number  50
+      Forwarding Address :
+         10.20.20.10
+    Vlan Number  60
+      Forwarding Address :
+         10.20.20.10
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Le relais DHCP est bien configuré** : le mode `per-vlan only` est actif et les VLAN 40, 50 et 60 pointent tous vers `10.20.20.10`. J'ai coché ce point dans l'issue #9.
+
+Enregistrez maintenant :
+
+```
+write memory
+copy working certified
+```
+
+## Reste à faire : le test réel
+Il faut le **Windows Server sur le port 1**, avec :
+
+| Réglage | Valeur |
+|---|---|
+| Adresse | `10.20.20.10` |
+| Masque | `255.255.255.0` |
+| Passerelle | `10.20.20.1` |
+| DNS | `10.20.20.10` ou `127.0.0.1` |
+| Carte réseau de la VM | Mode **pont**, sur la carte Ethernet du PC |
+
+Le service DHCP doit être **autorisé dans Active Directory**, et les trois étendues doivent être activées.
+
+**Ensuite, dans cet ordre :**
+
+1. **Vérifiez que le serveur est joignable**, depuis votre Mac :
+   ```
+   ping 10.20.20.10
+   ```
+   S'il ne répond pas, pensez au pare-feu Windows, comme pour le PC 2.
+
+2. **Sur le PC 2** (port 5), remettez l'IP et le DNS en **automatique**, puis :
+   ```
+   ipconfig /release
+   ipconfig /renew
+   ipconfig /all
+   ```
+   Il doit recevoir une adresse entre `10.20.40.100` et `10.20.40.200`, avec `10.20.20.10` comme serveur DHCP.
+
+3. **Déplacez le PC 2** sur le port 16, puis sur le port 28, et refaites `ipconfig /renew`. Il doit recevoir une adresse en `10.20.50.x`, puis en `10.20.60.x`. C'est une très bonne démonstration pour demain.
+
+**Si l'adresse met du temps à arriver :** `Forward Delay = 3` fait que le switch ignore les demandes d'un PC pendant ses 3 premières secondes d'attente. Le premier essai peut donc échouer : relancez `ipconfig /renew`. Si ça échoue à chaque fois, on pourra réduire ce délai avec `ip helper forward delay 1`.
+
+Dites-moi **« serveur branché »** quand il est sur le port 1, et je vérifierai depuis votre Mac et le switch.
+
+**Si le serveur n'est pas encore prêt**, on peut avancer sur l'issue #10 (mot de passe et SSH), qui ne dépend de personne.
+
+</details>
+
+## Prompt 30 : 14/12/2026 à 15:17
+
+````text
+donc la vm windows serveur port 1, mon pc port 3 et c'est bon non ?
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Presque : il faut aussi **un PC client** pour tester le DHCP.
+
+| Port | Machine | Réglage IP |
+|---|---|---|
+| **1** | PC qui héberge la VM Windows Server | VM : `10.20.20.10`, passerelle `10.20.20.1` |
+| **3** | Votre Mac | Déjà bon : `10.20.10.50` |
+| **5** | PC 2, le client | **Automatique** (DHCP) |
+
+Votre Mac ne peut pas servir de client DHCP sur le port 3 : le VLAN 10 n'a volontairement pas de DHCP. Il sert à vérifier que le serveur répond et à surveiller le switch.
+
+**Sans le PC 2, on peut déjà tester la moitié :** branchez le serveur sur le port 1, et depuis votre Mac :
+
+```
+ping 10.20.20.10
+```
+
+Si ça répond, la liaison entre le switch et le serveur est bonne.
+
+**Deux pièges sur le PC de la VM :**
+- **Mode pont sur la bonne carte :** dans VMware ou VirtualBox, choisissez la carte **Ethernet** du PC, pas « Automatique », sinon la VM risque de passer par le Wi-Fi.
+- **L'adresse va dans la VM**, pas sur le PC hôte. Ne donnez pas `10.20.20.10` aux deux, cela créerait un conflit. Le PC hôte n'a pas besoin d'adresse sur cette carte.
+
+Dites-moi quand le serveur est branché sur le port 1 et je lance la vérification.
+
+</details>
+
+## Prompt 31 : 14/12/2026 à 15:17
+
+````text
+bah alors je me mets port 5 pas besoin d'etre port 3
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, bonne idée : sur le port 5, **votre Mac devient le client DHCP**, et plus besoin du PC 2. Vous gardez le câble console, donc je peux toujours surveiller le switch.
+
+Il faut juste repasser l'adaptateur en automatique, sinon il gardera `10.20.10.50`, qui ne marche pas dans le VLAN 40.
+
+**1. Dans le Terminal du Mac :**
+
+```
+sudo route -n delete -net 10.20.0.0/16
+```
+
+```
+sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+```
+
+Si la première répond `not in table`, c'est que la route avait déjà disparu : continuez.
+
+**2. Branchez :**
+- le PC de la VM Windows Server sur le **port 1** ;
+- votre Mac sur le **port 5**.
+
+**3. Attendez environ une minute**, puis regardez l'adresse reçue :
+
+```
+ipconfig getifaddr en5
+```
+
+| Résultat | Ce que ça veut dire |
+|---|---|
+| `10.20.40.100` à `.200` | **Le relais DHCP fonctionne** |
+| `169.254.x.x` ou rien | Pas de réponse du DHCP |
+
+**4. Si l'adresse est bonne**, ajoutez la route pour atteindre les autres VLAN en gardant le Wi-Fi :
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.40.1
+```
+
+Attention, la passerelle est maintenant **`10.20.40.1`**, et plus `10.20.10.1`. Vous pourrez ensuite tester `ping 10.20.20.10`.
+
+Pour tester les deux autres départements, il suffira de déplacer votre câble sur le **port 16**, puis le **port 28**. Supprimez d'abord la route de l'étape 4, car sa passerelle change avec le VLAN.
+
+Vous pourrez revenir sur le port 3 pour l'issue #10, car l'administration en SSH doit se tester depuis le VLAN 10.
+
+Dites-moi **« c'est branché »** et je vérifie l'adresse reçue et ce que voit le switch.
+
+</details>
+
+## Prompt 32 : 14/12/2026 à 15:19
+
+````text
+faut faire un truc sur la vm windows serveur, la personne a config l'ad dhcp deja sur base de notre docu
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Normalement rien à refaire**, si la config suit notre plan. Il reste surtout à vérifier le branchement, car la VM n'était sans doute pas encore reliée au switch.
+
+## Les deux réglages à contrôler
+1. **Carte réseau de la VM en mode pont (bridged)**, sur la carte **Ethernet** du PC. En mode NAT, le switch ne verra jamais la VM. C'est l'oubli le plus probable.
+2. **Adresse fixe dans la VM :** `10.20.20.10`, masque `255.255.255.0`, passerelle **`10.20.20.1`**. Sans cette passerelle, le serveur reçoit les demandes mais ses réponses ne reviennent pas.
+
+## Vérification rapide
+Dans la VM, ouvrez **PowerShell en administrateur** et collez :
+
+```
+ipconfig /all
+Get-Service DHCPServer
+Get-DhcpServerInDC
+Get-DhcpServerv4Scope
+Get-DhcpServerv4Binding
+Get-DhcpServerv4Scope | Get-DhcpServerv4OptionValue
+```
+
+| Commande | Ce qu'il faut voir |
+|---|---|
+| `ipconfig /all` | `10.20.20.10` et passerelle `10.20.20.1` |
+| `Get-Service` | `Running` |
+| `Get-DhcpServerInDC` | Le serveur est dans la liste, donc autorisé dans l'AD |
+| `Get-DhcpServerv4Scope` | 3 étendues (40, 50, 60), toutes `Active`, de `.100` à `.200` |
+| `Get-DhcpServerv4Binding` | `10.20.20.10` avec `True` |
+| Options | Passerelle (3) en `.1` de chaque VLAN, DNS (6) = `10.20.20.10` |
+
+**Si l'adresse IP du serveur a été changée après l'installation du DHCP**, redémarrez le service : `Restart-Service DHCPServer`.
+
+**Pour que je puisse tester le ping**, autorisez-le aussi dans la VM :
+
+```
+netsh advfirewall firewall add rule name="Ping test" protocol=icmpv4:8,any dir=in action=allow
+```
+
+## Test depuis la VM, une fois sur le port 1
+
+```
+ping 10.20.20.1
+```
+
+Si ça répond, la VM est bien reliée au switch. Il ne vous reste plus qu'à brancher votre Mac sur le port 5, en automatique.
+
+Envoyez-moi le résultat des commandes si quelque chose ne correspond pas au tableau.
+
+</details>
+
+## Prompt 33 : 14/12/2026 à 15:21
+
+````text
+windows serveur hyper v carte reseau en interne
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+C'est ça qu'il faut changer. En **interne**, la VM ne parle qu'à son PC hôte : elle ne sort jamais sur le câble, donc notre switch ne la verra pas. Sur Hyper-V, il faut un commutateur **externe**, l'équivalent du mode pont.
+
+## À faire sur le PC hôte (pas dans la VM)
+
+**1. Créer le commutateur externe**
+1. Branchez le PC sur le **port 1** du switch.
+2. Ouvrez le **Gestionnaire Hyper-V**, puis **Gestionnaire de commutateur virtuel** à droite.
+3. Choisissez **Externe**, puis **Créer le commutateur virtuel**.
+4. Nommez-le `LAN-Switch`.
+5. Dans **Réseau externe**, choisissez la carte **Ethernet**, surtout pas le Wi-Fi.
+6. Décochez **« Autoriser le système d'exploitation de gestion à partager cette carte réseau »**. Le PC hôte gardera Internet par son Wi-Fi, et le câble servira seulement à la VM.
+7. Ne cochez **pas** l'identification VLAN : c'est le switch Alcatel qui gère les VLAN.
+8. Validez avec **OK**.
+
+**2. Y connecter la VM**
+1. Clic droit sur la VM, puis **Paramètres**.
+2. **Carte réseau**, puis **Commutateur virtuel** : choisissez `LAN-Switch`.
+3. Validez. La VM peut rester allumée.
+
+L'ancien commutateur interne peut rester, ne le supprimez pas.
+
+## Puis dans la VM
+L'adresse fixe est normalement conservée. Vérifiez quand même :
+
+```
+ipconfig /all
+ping 10.20.20.1
+```
+
+Il faut `10.20.20.10`, passerelle `10.20.20.1`, et une réponse au ping. **Si le ping passe, le serveur est relié au switch.**
+
+| Problème | Cause probable |
+|---|---|
+| La carte Ethernet n'apparaît pas dans la liste | Adaptateur débranché ou désactivé |
+| Le ping échoue | Mauvaise carte choisie, ou câble pas sur le port 1 |
+| La VM a perdu son adresse | La remettre à la main dans la VM |
+
+Branchez ensuite votre Mac sur le **port 5** en automatique et dites-moi « c'est branché ». J'ajouterai le passage d'interne à externe dans le cahier de bord une fois le test réussi.
+
+</details>
+
+## Prompt 34 : 14/12/2026 à 15:28
+
+````text
+~ ipconfig getifaddr en5
+10.20.40.100
+Par contre la vm peut pas me ping
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Le relais DHCP fonctionne !** `10.20.40.100` est la première adresse de l'étendue du VLAN 40. Pour le ping, je regarde votre Mac.
+
+Cause trouvée côté Mac : la mauvaise route par `10.10.99.1` est revenue. Je vérifie si macOS l'a enregistrée de façon permanente.
+
+**Le DHCP est validé pour le VLAN 40, et le ping échoue à cause de votre Mac**, pas du serveur ni du switch.
+
+| Reçu par DHCP | Valeur |
+|---|---|
+| Adresse | `10.20.40.100` |
+| Passerelle | `10.20.40.1` |
+| DNS | `10.20.20.10` |
+| Domaine | `inventaire.lan` |
+| Serveur | `10.20.20.10`, via le relais `10.20.40.1` |
+
+Tout correspond au plan.
+
+## La cause du ping
+Votre Mac a deux **routes permanentes** enregistrées sur l'adaptateur Ethernet, vers `10.10.99.1` :
+
+- `10.10.2.0/24`
+- `10.20.0.0/16`
+
+Elles ne viennent pas des commandes que je vous ai données, sans doute d'un ancien réglage. macOS les remet à chaque branchement, d'où le retour de la mauvaise route. Le ping de la VM arrive probablement bien, mais la réponse de votre Mac part dans le vide.
+
+## La solution
+Cette commande remplace les deux anciennes routes par la bonne :
+
+```
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.40.1
+```
+
+**Si la route `10.10.2.0` vous sert pour un autre cours**, notez-la avant, car elle sera supprimée.
+
+Puis testez :
+
+```
+route -n get 10.20.20.10
+ping -c 3 10.20.20.10
+```
+
+`gateway` doit afficher `10.20.40.1`. Demandez aussi à la VM de refaire `ping 10.20.40.100`. Si seul votre ping vers la VM échoue, c'est son pare-feu.
+
+## Ensuite : les VLAN 50 et 60
+Branchez votre câble sur le **port 16**, puis sur le **port 28**. À chaque fois, attendez une minute et lancez :
+
+```
+ipconfig getifaddr en5
+```
+
+| Port | Adresse attendue |
+|---|---|
+| 16 | `10.20.50.100` à `.200` |
+| 28 | `10.20.60.100` à `.200` |
+
+Pour ce test, la route n'a pas d'importance. La console du switch s'est aussi déconnectée toute seule : reconnectez-vous pour faire `write memory` et `copy working certified`, si ce n'est pas encore fait depuis le relais DHCP.
+
+Envoyez-moi les deux adresses, et je clôturerai l'issue #9.
+
+</details>
+
+## Prompt 35 : 14/12/2026 à 15:31
+
+````text
+je me suis mis sur le port 16 mais de nouveau il peut plus me ping
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**C'est normal, et le VLAN 50 marche :** votre Mac a reçu `10.20.50.100`, avec la bonne passerelle, par le Windows Server. Le DHCP est donc validé pour 2 VLAN sur 3.
+
+**Pourquoi le ping échoue :** la route qu'on a ajoutée passe toujours par `10.20.40.1`, la passerelle du VLAN 40. Vous êtes maintenant dans le VLAN 50, donc elle n'est plus joignable. C'est juste votre Mac, à cause du Wi-Fi gardé allumé.
+
+Pour le port 16 :
+
+```
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.50.1
+```
+
+**La passerelle à mettre dépend du port :**
+
+| Port du Mac | VLAN | Fin de la commande |
+|---|---|---|
+| 3 ou 4 | 10 | `10.20.10.1` |
+| 5 à 15 | 40 | `10.20.40.1` |
+| 16 à 27 | 50 | `10.20.50.1` |
+| 28 à 39 | 60 | `10.20.60.1` |
+
+**Plus simple si vous changez souvent de port :** supprimez la route une fois pour toutes, et coupez le Wi-Fi pendant les pings. Le Mac utilisera alors la passerelle donnée par le DHCP, sans rien changer à la main :
+
+```
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN"
+```
+
+L'inconvénient est que couper le Wi-Fi coupe aussi notre conversation pendant le test.
+
+Les vrais postes du client n'auront pas ce problème : ils n'ont qu'une seule connexion et reçoivent la bonne passerelle par DHCP.
+
+**Dernier test :** branchez-vous sur le **port 28**, attendez une minute, puis lancez `ipconfig getifaddr en5`. Si vous avez une adresse en `10.20.60.x`, l'issue #9 est terminée.
+
+</details>
+
+## Prompt 36 : 14/12/2026 à 15:34
+
+````text
+Tout est bon
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie l'adresse du port 28, puis je clôture la #9.
+
+La configuration est bien enregistrée et certifiée sur le switch. Par contre, l'adaptateur n'a pas d'adresse en ce moment : il vient peut-être d'être rebranché. Je lui laisse le temps.
+
+**Je ne peux pas encore fermer la #9 : je n'ai pas vu d'adresse du VLAN 60.** En ce moment, votre Mac n'a plus d'adresse DHCP.
+
+| Vérification | Résultat |
+|---|---|
+| VLAN 40 (port 5) | `10.20.40.100`, vérifié |
+| VLAN 50 (port 16) | `10.20.50.100`, vérifié |
+| VLAN 60 (port 28) | **Non vérifié** : le Mac est en `169.254.140.34` |
+| `write memory` et `copy working certified` | Faits après le relais DHCP |
+
+`169.254.x.x` veut dire que le câble est bien branché, mais qu'aucun serveur DHCP n'a répondu. J'ai attendu environ une minute, sans changement.
+
+**Avez-vous vu une adresse en `10.20.60.x` avant que je regarde ?**
+
+**Si oui**, et que vous avez changé de port ou débranché le serveur depuis, c'est normal : dites-le-moi avec l'adresse reçue, et je clôture.
+
+**Si non**, vérifiez dans cet ordre :
+1. Votre Mac est bien sur un port entre **28 et 39**. Sur les ports 3 et 4, il n'y a volontairement pas de DHCP.
+2. Le Windows Server est toujours branché sur le **port 1**, VM allumée.
+3. Relancez une demande :
+   ```
+   sudo ipconfig set en5 DHCP
+   ipconfig getifaddr en5
+   ```
+   Le premier essai peut échouer à cause du délai de 3 secondes du relais : attendez un peu et réessayez.
+4. Si ça échoue toujours, regardez l'étendue du VLAN 60 sur le Windows Server. Elle doit être **active**, en `10.20.60.0`, de `.100` à `.200`. Comme les VLAN 40 et 50 marchent, une erreur dans cette étendue serait la cause la plus probable.
+
+La console du switch s'est aussi déconnectée par inactivité. Si vous vous reconnectez, je pourrai regarder directement sur quel port se trouve votre Mac.
+
+</details>
+
+## Prompt 37 : 14/12/2026 à 15:38
+
+````text
+~ ipconfig getifaddr en5
+10.20.60.100
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
+
 </details>
