@@ -19,3 +19,5 @@ sauvegarde_*.sql
 .idea/
 
 points-cles.md
+# Documents PDF de l'école (consignes, CDC) : gardés en local
+*.pdf
