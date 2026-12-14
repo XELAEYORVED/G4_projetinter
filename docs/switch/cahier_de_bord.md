@@ -10,8 +10,8 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 |---|---|
 | Accès console | Fait |
 | Plan d'adressage | Fait |
-| VLAN et ports | Fait, vérifié et enregistré |
-| Adresses IP et routage | En cours |
+| VLAN et ports | Fait, vérifié et enregistré, certification à faire |
+| Adresses IP et routage | Adresses faites, ping entre deux VLAN à valider |
 | Relais DHCP | À faire, dépend de SRV-AD |
 | Accès administrateur sécurisé | À faire |
 | ACL | Préparées, pas encore testées |
@@ -77,6 +77,12 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 - **Choix :** 9 VLAN créés, et les 50 ports répartis selon le plan. Les ports SFP+ inutilisés (1/49 et 1/50) sont dans le VLAN 999, qui est désactivé.
 - **Problème :** un port appartient toujours à un VLAN. Sans configuration, les 50 ports étaient tous dans le VLAN 1, donc dans le même réseau.
 - **Résolution :** VLAN créés puis ports attribués par la console. Vérifié avec `show vlan` et `show vlan port` : plus aucun port dans le VLAN 1. Enregistré avec `write memory`. Pas encore testé avec des machines branchées.
+
+### 11. Adresses IP et enregistrement
+
+- **Choix :** une interface IP par VLAN, en `.1`, pour servir de passerelle. Contrôle complet par la console avec des commandes `show`.
+- **Problème :** les 8 adresses sont correctes et enregistrées, mais `show running-directory` affiche `CERTIFY NEEDED`. Le switch risque donc de redémarrer sur l'ancienne version, sans nos VLAN. De plus, un premier ping depuis le VLAN 10 atteignait sa passerelle, mais pas le VLAN 40.
+- **Résolution :** lancer `copy working certified` après `write memory` (à faire). Le ping est à refaire avec les deux PC branchés et leur Wi-Fi coupé, car aucun port n'était actif pendant le contrôle.
 
 ## Modèle d'entrée
 

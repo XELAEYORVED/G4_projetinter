@@ -102,7 +102,11 @@ Un VLAN sans aucun port actif apparaît inactif : c'est normal tant que rien n'e
 
 ```
 write memory
+copy working certified
+show running-directory
 ```
+
+`write memory` enregistre dans le dossier `working`. `copy working certified` en fait aussi la version de référence. Tant que les deux dossiers sont différents, le switch risque de redémarrer sur l'ancienne version. `show running-directory` doit afficher `CERTIFIED`, et non `CERTIFY NEEDED`.
 
 ## Étape 7 : ACL
 

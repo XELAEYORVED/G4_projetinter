@@ -475,6 +475,370 @@ write memory passé sans erreur
 <details>
 <summary>Réponse de l'IA</summary>
 
-*Réponse en cours.*
+L'issue **#7 est terminée et fermée**, et l'US est à 3 tâches sur 9. Les VLAN et les ports resteront en place même si le switch redémarre. Le cahier de bord et le journal IA sont à jour.
+
+On passe à la **#8, les adresses IP**. Si ce n'est pas encore fait, collez les deux blocs `ip interface` de mon message précédent, puis envoyez-moi :
+
+```
+show ip interface
+```
+
+Je vérifierai les 8 adresses. Ensuite, branchez deux PC (ports 1/3 et 1/5) pour tester le ping entre deux VLAN. **Ce test est important pour demain** : il montre que le switch fait bien le routage, pas seulement que la configuration est écrite.
+
+Refaites `write memory` après les adresses IP : votre dernier enregistrement ne contient que ce qui était configuré à ce moment-là.
+
+</details>
+
+## Prompt 10 : 14/12/2026 à 12:20
+
+````text
+show ip interface
+Total 9 interfaces
+             Name                   IP Address     Subnet Mask   Status Forward  Device
+--------------------------------+---------------+---------------+------+-------+--------
+ACCUEIL                          10.20.40.1      255.255.255.0     DOWN      NO vlan 40 
+ASSEMBLAGE                       10.20.50.1      255.255.255.0     DOWN      NO vlan 50 
+DMZ                              10.20.30.1      255.255.255.0     DOWN      NO vlan 30 
+EXTERNE                          10.20.80.1      255.255.255.0     DOWN      NO vlan 80 
+IMPRIMANTES                      10.20.70.1      255.255.255.0     DOWN      NO vlan 70 
+Loopback                         127.0.0.1       255.0.0.0           UP      NO Loopback
+MGMT                             10.20.10.1      255.255.255.0     DOWN      NO vlan 10 
+RESERVE                          10.20.60.1      255.255.255.0     DOWN      NO vlan 60 
+SERVEURS                         10.20.20.1      255.255.255.0     DOWN      NO vlan 20
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Les 8 adresses sont correctes** : chaque VLAN a bien sa passerelle en `.1`. `Loopback` est une interface interne du switch, elle est là par défaut. J'ai coché ce point dans l'issue #8.
+
+`DOWN` et `Forward NO` sont normaux tant que rien n'est branché. Les deux devraient passer à `UP` et `YES` dès qu'un PC allumé est relié au VLAN.
+
+Enregistrez :
+
+```
+write memory
+```
+
+## Le test entre deux VLAN
+
+**1. Branchez deux PC** et donnez-leur une adresse fixe :
+
+| | PC 1 | PC 2 |
+|---|---|---|
+| Port du switch | 3 | 5 |
+| Adresse IP | 10.20.10.50 | 10.20.40.50 |
+| Masque | 255.255.255.0 | 255.255.255.0 |
+| Passerelle | 10.20.10.1 | 10.20.40.1 |
+
+Votre Mac peut servir de PC 1 avec l'adaptateur USB vers Ethernet : **Réglages Système > Réseau > USB 10/100/1000 LAN > Détails > TCP/IP > Manuellement**. Gardez le câble console branché, les deux fonctionnent en même temps.
+
+**2. Vérifiez sur le switch** que les VLAN 10 et 40 sont passés à `UP` :
+
+```
+show ip interface
+```
+
+**3. Depuis le PC 1, lancez les pings dans cet ordre :**
+
+| Commande | Ce que ça prouve |
+|---|---|
+| `ping 10.20.10.1` | Le PC atteint sa passerelle |
+| `ping 10.20.40.1` | Le switch répond sur l'autre VLAN |
+| `ping 10.20.40.50` | **Le routage entre VLAN fonctionne** |
+
+Sur Mac, arrêtez le ping avec **Ctrl+C**.
+
+**Si ça échoue :**
+- **Au premier ping :** vérifiez le port, le câble et l'adresse du PC 1.
+- **Au troisième seulement :** vérifiez la passerelle du PC 2 et son pare-feu, car Windows bloque souvent le ping.
+- **Si le Mac est aussi sur le Wi-Fi de l'école :** coupez le Wi-Fi pendant le test, sinon les pings vers `10.20.40.x` risquent de partir par là.
+
+Envoyez-moi les résultats des pings. Si vous utilisez votre Mac comme PC 1, dites-le-moi une fois branché : je pourrai lancer les tests moi-même.
+
+</details>
+
+## Prompt 11 : 14/12/2026 à 12:27
+
+````text
+ca marche mais le mac de mon pote sur le port 3 ne passait pas mais le windows sur le port 5 marche
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Bien, le port 5 (VLAN 40) fonctionne. Le port 3 est configuré comme les autres, donc **je soupçonne d'abord le Mac**, et surtout son Wi-Fi.
+
+**Cause la plus probable :** si le Wi-Fi est resté allumé, le Mac envoie par là tout ce qui sort de son propre réseau. Il peut joindre `10.20.10.1`, mais les pings vers `10.20.40.x` partent vers l'école, et ses réponses aussi.
+
+**À faire sur le Mac de votre pote :**
+
+1. Coupez le **Wi-Fi** et le VPN s'il y en a un.
+2. Vérifiez les réglages de l'adaptateur Ethernet : adresse `10.20.10.50`, masque `255.255.255.0`, passerelle **`10.20.10.1`** (et non `10.20.40.1`).
+3. Lancez ces tests :
+   ```
+   ping -c 4 10.20.10.1
+   ping -c 4 10.20.40.1
+   ping -c 4 10.20.40.50
+   ```
+
+| Résultat | Où chercher |
+|---|---|
+| Le 1er échoue | Câble, adaptateur ou adresse du Mac |
+| Le 1er passe, le 2e échoue | Passerelle du Mac ou Wi-Fi encore actif |
+| Seul le 3e échoue | Pare-feu du PC Windows |
+| Tout passe | C'est réglé |
+
+Si c'est le PC Windows qui n'arrive pas à joindre le Mac, regardez aussi **Réglages > Réseau > Coupe-feu > Options > Mode furtif** : activé, il empêche le Mac de répondre aux pings.
+
+**Pour savoir si c'est le port ou le Mac,** regardez sur le switch pendant que le Mac est branché :
+
+```
+show vlan port
+show ip interface
+```
+
+Si `1/3` reste `inactive`, le switch ne voit pas le Mac : essayez un autre câble ou le port 4, qui est dans le même VLAN. Vous pouvez aussi brancher le PC Windows sur le port 3 avec l'adresse `10.20.10.50` : s'il fonctionne, le port est bon et le problème vient du Mac.
+
+Je laisse la case « ping entre deux VLAN » ouverte, car il faut **deux machines dans deux VLAN différents** pour la valider. Dites-moi quels pings passent, et depuis quelle machine.
+
+</details>
+
+## Prompt 12 : 14/12/2026 à 14:40
+
+````text
+check pourquoi je peux plus me co
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je regarde à la fois la console du switch et le réseau de votre Mac.
+
+**J'ai trouvé : une ancienne session `screen` tourne encore en arrière-plan et bloque le port console.** Elle s'est détachée, sans doute parce que la fenêtre Terminal a été fermée. Toute nouvelle connexion est donc refusée, avec un message du genre « Resource busy ».
+
+Le câble et Internet fonctionnent, le problème ne vient pas du switch.
+
+**Pour reprendre votre session**, dans un Terminal :
+
+```
+screen -r 36104
+```
+
+Appuyez ensuite sur **Entrée** : vous devriez retrouver `->` ou `login :`.
+
+**Si ça ne marche pas**, fermez cette session et ouvrez-en une nouvelle :
+
+```
+screen -S 36104 -X quit
+screen /dev/cu.usbserial-1140 9600
+```
+
+Fermer la session ne change rien à la configuration du switch.
+
+**Pour éviter que ça se reproduise**, quittez toujours avec **Ctrl+A**, puis **K**, puis **Y**, au lieu de fermer la fenêtre. Attention à **Ctrl+A** puis **D** : cela détache la session et laisse le port occupé.
+
+**Si vous parliez de la connexion réseau au switch** (ping ou SSH) : votre adaptateur USB vers Ethernet est bien vu, mais **sans lien actif**. Aucun câble n'est détecté au bout, donc votre Mac ne peut pas joindre `10.20.10.1`. Branchez-le sur le port 3 ou 4 du switch, puis mettez l'adresse `10.20.10.50`. SSH ne marchera de toute façon qu'après l'issue #10.
+
+</details>
+
+## Prompt 13 : 14/12/2026 à 14:41
+
+````text
+Authentication failure : Server temporarily unreachable, please try later
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**C'est sans doute encore le login qui est mal passé.** Malgré son texte, ce message ne signifie pas forcément que le switch est en panne : ce matin, il a affiché exactement la même erreur quand il avait reçu un login rempli de caractères d'effacement. Reprendre la session a pu aussi laisser des caractères sur la ligne.
+
+**Réessayez proprement :**
+
+1. Appuyez sur **Entrée** jusqu'à voir une ligne `login :` vide. Si `password :` s'affiche, appuyez encore sur Entrée.
+2. Tapez `admin`, puis Entrée.
+3. Tapez `switch`, puis Entrée (rien ne s'affiche).
+
+Ne touchez pas à **Retour arrière**. Si vous vous trompez, appuyez sur Entrée et recommencez depuis `login :`.
+
+**Pour régler le problème de Retour arrière une fois pour toutes :** dans l'app Terminal, ouvrez **Réglages > Profils > Avancé** et cochez **« Supprimer envoie Contrôle-H »**. Rouvrez ensuite une fenêtre et reconnectez-vous.
+
+**Si ça échoue encore avec un login bien tapé :**
+- **Le mot de passe a-t-il été changé ?** Si quelqu'un du groupe a lancé la commande `password` (étape 5), il faut utiliser le nouveau.
+- **Attendez une minute** avant de réessayer, au cas où le switch limiterait les essais.
+- **Évitez de redémarrer le switch** pour l'instant : vous perdriez ce qui n'a pas été enregistré. Avez-vous refait `write memory` après les adresses IP ?
+
+Si ça bloque toujours, copiez-moi **tout** ce qui s'affiche autour de l'erreur, surtout la ligne qui contient `user "..."` : elle montre exactement le login reçu par le switch. Ne collez pas le mot de passe.
+
+</details>
+
+## Prompt 14 : 14/12/2026 à 14:42
+
+````text
+ok c'est bon je suis co
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Parfait. Vérifiez d'abord que les adresses IP sont toujours là, puis enregistrez-les :
+
+```
+show ip interface
+write memory
+```
+
+**Ensuite, il reste à finir l'issue #8 : le ping entre deux VLAN.** Le PC Windows marche sur le port 5. Il faut maintenant une deuxième machine dans un autre VLAN :
+
+| | Machine 1 | PC Windows |
+|---|---|---|
+| Port | 3 ou 4 | 5 |
+| Adresse | 10.20.10.50 | 10.20.40.50 |
+| Masque | 255.255.255.0 | 255.255.255.0 |
+| Passerelle | 10.20.10.1 | 10.20.40.1 |
+
+Si la machine 1 est un Mac, **coupez son Wi-Fi**. Puis lancez depuis la machine 1 :
+
+```
+ping 10.20.10.1
+ping 10.20.40.1
+ping 10.20.40.50
+```
+
+Si le troisième passe, le routage fonctionne et l'issue #8 est terminée.
+
+**Si vous testez avec votre propre Mac**, couper le Wi-Fi coupera aussi notre conversation. Pour garder les deux, laissez le Wi-Fi allumé et ajoutez une route vers le réseau du switch, une fois le câble branché et l'adresse mise :
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.10.1
+```
+
+Elle disparaît au redémarrage du Mac. C'est aussi une bonne solution pour le Mac de votre pote.
+
+Envoyez-moi le résultat des trois pings et je mettrai à jour l'issue, le cahier de bord et le journal IA.
+
+</details>
+
+## Prompt 15 : 14/12/2026 à 14:47
+
+````text
+Deux machine windows la 1 peut ping 10.20.10.1 mais les deux autres ne marche pas
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Bon indice : la machine 1 atteint sa passerelle, donc son câble, son port et son adresse sont bons. Et comme `10.20.40.1` est **le switch lui-même**, ce n'est pas le pare-feu du PC 2. Il reste deux causes probables.
+
+## 1. Le VLAN 40 est-il actif ?
+
+Sur le switch, avec les deux PC branchés et allumés :
+
+```
+show ip interface
+```
+
+`MGMT` **et** `ACCUEIL` doivent être à `UP` avec `Forward YES`. Si `ACCUEIL` est à `DOWN`, le switch ne voit pas le PC 2 : vérifiez son câble et qu'il est bien sur un port de **5 à 15**.
+
+## 2. La passerelle de la machine 1 est-elle utilisée ?
+
+Si `ACCUEIL` est à `UP`, c'est la cause la plus probable. Sur la **machine 1**, dans l'invite de commandes :
+
+```
+ipconfig
+route print -4
+```
+
+- Dans `ipconfig`, la carte **Ethernet** doit avoir la passerelle `10.20.10.1`. Si la ligne est vide, ajoutez-la.
+- Dans `route print`, regardez les lignes `0.0.0.0`. S'il y en a une vers `10.10.x.x`, le **Wi-Fi de l'école** est encore actif et peut prendre le trafic.
+
+**Le plus simple : coupez le Wi-Fi sur les deux PC**, puis refaites les pings. Pour garder le Wi-Fi, ouvrez l'invite de commandes **en administrateur** et ajoutez une route sur chaque PC :
+
+| PC | Commande |
+|---|---|
+| Machine 1 | `route add 10.20.0.0 mask 255.255.0.0 10.20.10.1` |
+| PC 2 | `route add 10.20.0.0 mask 255.255.0.0 10.20.40.1` |
+
+## 3. Refaites les tests
+
+| Depuis | Commande | Attendu |
+|---|---|---|
+| PC 2 | `ping 10.20.40.1` | OK |
+| Machine 1 | `ping 10.20.40.1` | OK |
+| Machine 1 | `ping 10.20.40.50` | OK |
+
+Si **seul le dernier** échoue, c'est le pare-feu du PC 2. Autorisez le ping sur ce PC, en administrateur :
+
+```
+netsh advfirewall firewall add rule name="Ping test" protocol=icmpv4:8,any dir=in action=allow
+```
+
+Si ça bloque toujours, envoyez-moi `show ip interface` et le `ipconfig` de la machine 1.
+
+</details>
+
+## Prompt 16 : 14/12/2026 à 14:48
+
+````text
+ACCUEIL                          10.20.40.1      255.255.255.0     DOWN      NO vlan 40 
+ASSEMBLAGE                       10.20.50.1      255.255.255.0     DOWN      NO vlan 50 
+DMZ                              10.20.30.1      255.255.255.0     DOWN      NO vlan 30 
+EXTERNE                          10.20.80.1      255.255.255.0     DOWN      NO vlan 80 
+IMPRIMANTES                      10.20.70.1      255.255.255.0     DOWN      NO vlan 70 
+Loopback                         127.0.0.1       255.0.0.0           UP      NO Loopback
+MGMT                             10.20.10.1      255.255.255.0     DOWN      NO vlan 10 
+RESERVE                          10.20.60.1      255.255.255.0     DOWN      NO vlan 60 
+SERVEURS                         10.20.20.1      255.255.255.0     DOWN      NO vlan 20 
+
+
+ du coup la j'ai retirer les deux machine donc c'est normal que c'est down
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, c'est normal : sans machine branchée, toutes les interfaces sont `DOWN`. Les 8 adresses sont toujours là, donc la configuration est bonne. Par contre, cette sortie ne nous dit pas pourquoi le ping échouait : il faut la refaire **avec les deux PC branchés**.
+
+1. Branchez la machine 1 sur le port **3** et le PC 2 sur le port **5**, puis coupez le **Wi-Fi sur les deux**.
+
+2. Attendez une trentaine de secondes, puis tapez sur le switch :
+   ```
+   show ip interface
+   ```
+
+3. Regardez les lignes `MGMT` et `ACCUEIL` :
+
+| MGMT | ACCUEIL | Conclusion |
+|---|---|---|
+| UP | UP | Le switch est prêt, passez aux pings |
+| UP | DOWN | Le PC 2 n'est pas vu : changez de câble ou essayez le port 6 |
+| DOWN | UP | La machine 1 n'est pas vue : changez de câble ou essayez le port 4 |
+
+4. Si les deux sont à `UP`, vérifiez les passerelles avec `ipconfig` :
+   - machine 1 : `10.20.10.1`
+   - PC 2 : `10.20.40.1`
+
+5. Depuis la **machine 1** :
+   ```
+   ping 10.20.40.1
+   ping 10.20.40.50
+   ```
+
+Envoyez-moi le `show ip interface` avec les PC branchés et le résultat des deux pings.
+
+</details>
+
+## Prompt 17 : 14/12/2026 à 14:48
+
+````text
+tu peux pas toi ecrire dans la console et check tout
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui. Votre session `screen` est déjà connectée au switch, donc je peux y envoyer des commandes. Je me limite aux commandes `show`, qui ne modifient rien.
+
+Tout est lu. Un point m'inquiète : `CERTIFY NEEDED`. Je vérifie dans le guide ce que ça implique en cas de redémarrage.
 
 </details>
