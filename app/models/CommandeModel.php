@@ -221,6 +221,52 @@ class CommandeModel extends Model
     }
 
     /**
+     * Enregistre le contrôle du lot complet (toutes les boîtes validées) d'une commande en préparation.
+     * Conforme (toutes les boîtes bonnes) → statut « controlee » ; sinon la commande reste en préparation.
+     * Le contrôle et le changement de statut sont dans la même transaction.
+     *
+     * @return string|null message d'erreur, ou null si le contrôle est enregistré
+     */
+    public function enregistrerControle(int $id, int $nbConformes, ?string $remarque, int $idControleur): ?string
+    {
+        $this->db->beginTransaction();
+        try {
+            $commande = $this->query(
+                'SELECT statut, nb_boites_validees FROM commande WHERE id_commande = :id FOR UPDATE',
+                ['id' => $id]
+            )->fetch();
+            if ($commande === false || $commande['statut'] !== 'en_preparation') {
+                $this->db->rollBack();
+                return 'Seule une commande en préparation peut être contrôlée.';
+            }
+
+            $conforme = $nbConformes === $commande['nb_boites_validees'];
+
+            // ControleModel utilise la même connexion (singleton Database) : il est dans la transaction.
+            (new ControleModel())->create([
+                'nb_boites_controlees' => $commande['nb_boites_validees'],
+                'nb_boites_conformes'  => $nbConformes,
+                'resultat'             => $conforme ? 'conforme' : 'non_conforme',
+                'remarque'             => $remarque,
+                'id_commande'          => $id,
+                'id_employe'           => $idControleur,
+            ]);
+
+            if ($conforme) {
+                $this->query("UPDATE commande SET statut = 'controlee' WHERE id_commande = :id", ['id' => $id]);
+            }
+
+            $this->db->commit();
+            return null;
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
      * Contrôles qualité de la commande, du plus récent au plus ancien.
      *
      * @return array<int, array<string, mixed>>

@@ -72,6 +72,39 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
     </div>
 <?php endif; ?>
 
+<?php if ($commande['statut'] === 'en_preparation' && a_le_role(['ATL', 'RES', 'ADM'])): ?>
+    <!-- Contrôle qualité du lot complet -->
+    <div class="card border-info shadow-sm mb-4">
+        <div class="card-body">
+            <h2 class="h5">Contrôle qualité</h2>
+            <p class="small text-secondary">
+                Vérifiez les <?= e($nbBoites) ?> boîte(s). Le lot est <strong>conforme</strong> seulement si toutes les boîtes le sont ;
+                sinon il reste en préparation pour être corrigé.
+            </p>
+            <form method="post" action="<?= e(url('commande.controler', ['id' => $commande['id_commande']])) ?>" class="row g-3" novalidate>
+                <?= csrf_champ() ?>
+                <div class="col-sm-5 col-md-4">
+                    <label for="nb_boites_conformes" class="form-label">Boîtes conformes</label>
+                    <input type="number" class="form-control<?= f_classe($erreurs, 'nb_boites_conformes') ?>"
+                           id="nb_boites_conformes" name="nb_boites_conformes" min="0" max="<?= e($nbBoites) ?>" required
+                           value="<?= e($saisie['nb_boites_conformes'] ?? $nbBoites) ?>">
+                    <?= f_erreur($erreurs, 'nb_boites_conformes') ?>
+                    <div class="form-text">sur <?= e($nbBoites) ?></div>
+                </div>
+                <div class="col-sm-7 col-md-8">
+                    <label for="remarque" class="form-label">Remarque <span class="text-secondary small">(obligatoire si non conforme)</span></label>
+                    <textarea class="form-control<?= f_classe($erreurs, 'remarque') ?>" id="remarque" name="remarque"
+                              rows="2" maxlength="1000"><?= e($saisie['remarque'] ?? '') ?></textarea>
+                    <?= f_erreur($erreurs, 'remarque') ?>
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-info">Enregistrer le contrôle</button>
+                </div>
+            </form>
+        </div>
+    </div>
+<?php endif; ?>
+
 <div class="row g-4">
     <!-- Informations générales -->
     <div class="col-lg-5">

@@ -119,6 +119,64 @@ function commande_preparer(): void
 }
 
 /**
+ * POST ?route=commande.controler&id=N — contrôle qualité du lot. Rôles : ATL, RES, ADM.
+ * Conforme si toutes les boîtes validées sont conformes ; sinon remarque obligatoire.
+ */
+function commande_controler(): void
+{
+    exiger_post();
+    csrf_verifier();
+    require_role(['ATL', 'RES', 'ADM']);
+
+    $commandes = new CommandeModel();
+    $commande = commande_charger($commandes);
+    $id = $commande['id_commande'];
+
+    if ($commande['statut'] !== 'en_preparation') {
+        flash('warning', "La commande {$commande['code_commande']} n'est pas en préparation.");
+        redirect('commande.show', ['id' => $id]);
+    }
+
+    $saisie = [
+        'nb_boites_conformes' => saisie($_POST, 'nb_boites_conformes'),
+        'remarque'            => saisie($_POST, 'remarque'),
+    ];
+    $erreurs = [];
+
+    $nbConformes = filter_var($saisie['nb_boites_conformes'], FILTER_VALIDATE_INT, [
+        'options' => ['min_range' => 0, 'max_range' => $commande['nb_boites_validees']],
+    ]);
+    if ($nbConformes === false) {
+        $erreurs['nb_boites_conformes'] = 'Indiquez un nombre entier entre 0 et ' . $commande['nb_boites_validees'] . '.';
+    } elseif ($nbConformes < $commande['nb_boites_validees'] && $saisie['remarque'] === '') {
+        $erreurs['remarque'] = 'Expliquez le problème : le lot n\'est pas entièrement conforme.';
+    }
+    if (mb_strlen($saisie['remarque']) > 1000) {
+        $erreurs['remarque'] = 'La remarque ne peut pas dépasser 1000 caractères.';
+    }
+
+    if ($erreurs !== []) {
+        commande_afficher_fiche($id, $erreurs, $saisie, 422);
+        return;
+    }
+
+    $erreur = $commandes->enregistrerControle($id, $nbConformes,
+        $saisie['remarque'] === '' ? null : $saisie['remarque'], employe_connecte()['id']);
+    if ($erreur !== null) {
+        flash('warning', $erreur);
+        redirect('commande.show', ['id' => $id]);
+    }
+
+    $conforme = $nbConformes === $commande['nb_boites_validees'];
+    journaliser('COMMANDE_CONTROLER', 'commande#' . $id,
+        ($conforme ? 'conforme' : 'non conforme') . " : $nbConformes / {$commande['nb_boites_validees']}");
+    $conforme
+        ? flash('success', "Lot {$commande['code_commande']} conforme : il est prêt à être remis.")
+        : flash('warning', "Lot {$commande['code_commande']} non conforme : il reste en préparation.");
+    redirect('commande.show', ['id' => $id]);
+}
+
+/**
  * Affiche la fiche (utilisée par show et, en cas d'erreur, par les actions POST
  * pour réafficher le formulaire avec le code 422, les erreurs et la saisie).
  *
