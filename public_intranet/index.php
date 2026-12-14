@@ -78,6 +78,7 @@ try {
             require CTRL . '/commande_controller.php';
             match ($action) {
                 'index' => commande_index(),
+                'show'  => commande_show(),
                 default => afficher_erreur(404),
             };
             break;

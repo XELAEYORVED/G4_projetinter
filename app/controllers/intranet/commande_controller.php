@@ -26,3 +26,21 @@ function commande_index(): void
         'statutActif'    => $statut,
     ]);
 }
+
+/** GET ?route=commande.show&id=N — fiche d'une commande. */
+function commande_show(): void
+{
+    $id = saisie_id($_GET, 'id');
+    $commandes = new CommandeModel();
+    $commande = $id === null ? null : $commandes->findDetail($id);
+    if ($commande === null) {
+        afficher_erreur(404, 'Cette commande n\'existe pas.');
+    }
+
+    render('intranet/commande/show', [
+        'titre'     => 'Commande ' . $commande['code_commande'],
+        'commande'  => $commande,
+        'pieces'    => $commandes->findPieces($id),
+        'controles' => $commandes->findControles($id),
+    ]);
+}
