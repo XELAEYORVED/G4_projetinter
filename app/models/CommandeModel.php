@@ -118,6 +118,85 @@ class CommandeModel extends Model
     }
 
     /**
+     * Valide une commande « demandee » et réserve ses pièces, en UNE transaction :
+     * soit tout est enregistré (engagements + statut), soit rien.
+     *
+     * Les lignes des éléments sont verrouillées (FOR UPDATE) : si deux personnes de la réserve
+     * valident en même temps, la seconde attend la fin de la première et voit son stock à jour.
+     * On ne peut donc jamais réserver deux fois les mêmes pièces.
+     *
+     * @return string[] messages d'erreur (pièces manquantes, statut changé) ; tableau vide = validée
+     */
+    public function valider(int $id, int $nbBoites, int $idValidateur): array
+    {
+        $this->db->beginTransaction();
+        try {
+            // 1. La commande, verrouillée : son statut ne peut pas changer pendant qu'on travaille.
+            $commande = $this->query(
+                'SELECT statut, id_modele FROM commande WHERE id_commande = :id FOR UPDATE',
+                ['id' => $id]
+            )->fetch();
+            if ($commande === false || $commande['statut'] !== 'demandee') {
+                $this->db->rollBack();
+                return ['Cette commande n\'est plus au statut « demandée » : elle a peut-être déjà été traitée.'];
+            }
+
+            // 2. Les éléments du modèle, verrouillés, avec la quantité déjà engagée ailleurs.
+            $pieces = $this->query("
+                SELECT el.id_element, el.libelle, el.unites_en_reserve, cm.unites_par_boite
+                FROM composition_modele cm
+                JOIN element el ON el.id_element = cm.id_element
+                WHERE cm.id_modele = :modele
+                FOR UPDATE", ['modele' => $commande['id_modele']])->fetchAll();
+
+            $erreurs = [];
+            foreach ($pieces as $p) {
+                $engage = (int) $this->query("
+                    SELECT COALESCE(SUM(en.quantite_engagee), 0)
+                    FROM engagement en
+                    JOIN commande c ON c.id_commande = en.id_commande
+                    WHERE en.id_element = :element
+                      AND c.statut IN ('validee', 'en_preparation', 'controlee')",
+                    ['element' => $p['id_element']])->fetchColumn();
+
+                $disponible = $p['unites_en_reserve'] - $engage;
+                $necessaire = $p['unites_par_boite'] * $nbBoites;
+                if ($necessaire > $disponible) {
+                    $erreurs[] = "{$p['libelle']} : il en faut $necessaire, il n'en reste que $disponible de disponible(s).";
+                }
+            }
+            if ($erreurs !== []) {
+                $this->db->rollBack();
+                return $erreurs;
+            }
+
+            // 3. Une ligne d'engagement par pièce : unités par boîte × boîtes validées.
+            foreach ($pieces as $p) {
+                $this->query(
+                    'INSERT INTO engagement (id_commande, id_element, quantite_engagee) VALUES (:c, :e, :q)',
+                    ['c' => $id, 'e' => $p['id_element'], 'q' => $p['unites_par_boite'] * $nbBoites]
+                );
+            }
+
+            // 4. La commande passe au statut « validee ».
+            $this->query("
+                UPDATE commande
+                SET statut = 'validee', nb_boites_validees = :nb, date_validation = NOW(), id_validateur = :v
+                WHERE id_commande = :id",
+                ['nb' => $nbBoites, 'v' => $idValidateur, 'id' => $id]);
+
+            $this->db->commit();
+            return [];
+        } catch (Throwable $e) {
+            // Erreur imprévue (SQL…) : on annule tout ce qui a été fait, puis on laisse remonter l'erreur.
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
      * Contrôles qualité de la commande, du plus récent au plus ancien.
      *
      * @return array<int, array<string, mixed>>
