@@ -24,6 +24,7 @@ show configuration snapshot
 
 ```
 system name SW-L3
+system timezone CET
 vlan 10 enable name "MGMT"
 vlan 20 enable name "SERVEURS"
 vlan 30 enable name "DMZ"
@@ -36,6 +37,8 @@ vlan 999 disable name "INUTILISE"
 ```
 
 Si un VLAN 99 a déjà été créé avec l'ancienne version du plan, le supprimer avec `no vlan 99`.
+
+Régler aussi l'horloge avec `system date mm/jj/aaaa` et `system time hh:mm:ss`. La vérifier avec `show system` après chaque coupure de courant.
 
 ## Étape 2 : ports
 
@@ -242,7 +245,7 @@ Résultats du 14 décembre 2026, ACL actives. « À tester » : le serveur Linux
 | PC-ADMIN | SSH sur 10.20.10.1 | OK | Conforme |
 | PC-ADMIN | SRV-AD (ping, 53, 389, 445) | OK | Conforme |
 | Postes (VLAN 40) | Renouvellement DHCP | OK | Conforme |
-| Postes (VLAN 50 et 60) | Renouvellement DHCP | OK | À refaire avec les ACL |
+| Postes (VLAN 50 et 60) | DHCP, puis SRV-AD (445) | OK | Conforme |
 
 Quand tout est validé :
 

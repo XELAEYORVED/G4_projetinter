@@ -2942,4 +2942,201 @@ oui renome et ok
 
 Je compare toute la configuration avec celle d'avant le redémarrage.
 
+Contrôle parfait : la seule différence est le nouveau nom, et il est bien enregistré. Je le note dans le cahier de bord et je publie.
+
+**Le switch est prêt pour demain.** Après le redémarrage, la configuration complète est identique à celle d'avant, sauf le nom : il s'appelle maintenant `SW-L3`, et c'est bien enregistré. Le test est noté dans le cahier de bord (entrée 17, commit `8e51b5b`).
+
+## Petit défaut trouvé : l'horloge
+Le switch se croit le **31 décembre 2000**. Ça ne gêne pas le réseau, mais les dates de ses journaux sont fausses, et un professeur peut le remarquer. Pour la régler, dans la console :
+
+```
+system timezone CET
+system date 12/14/2026
+system time HH:MM:00
+```
+
+Remplacez `HH:MM` par l'heure actuelle. La date est au format américain : mois/jour/année. Elle pourrait se perdre à la prochaine coupure de courant, donc revérifiez-la demain avec `show system`.
+
+## Avant l'évaluation
+- [ ] **Windows Server** allumé et rebranché sur le **port 1** (le VLAN 20 était `DOWN` tout à l'heure).
+- [ ] **DHCP dans les VLAN 50 et 60** avec les ACL : votre Mac en automatique sur les ports 16 et 28.
+- [ ] **Serveur Linux** sur le **port 2**, s'il est prêt : il permettra de tester l'intranet et l'extranet.
+- [ ] **Vos captures** du test avant/après depuis le port 47.
+
+## La suite
+L'US est toujours à **6 tâches sur 9** : #11 attend surtout le serveur Linux, #13 continue jusqu'à la fin du projet, et il reste le **schéma réseau (#12)**, à rendre vendredi.
+
+Je vous propose de commencer le schéma maintenant, avec les VLAN, les adresses, les ports et les flux autorisés. Il vous servira aussi de support demain pour expliquer l'architecture. Dites « ok schéma » et je m'y mets.
+
+</details>
+
+## Prompt 63 : 14/12/2026 à 16:50
+
+````text
+show system
+System:
+  Description:  Alcatel-Lucent OS6450-P48L 6.6.5.77.R02 Service Release, April 20, 2015.,
+  Object ID:    1.3.6.1.4.1.6486.800.1.1.2.1.12.1.13,
+  Up Time:      0 days 0 hours 8 minutes and 59 seconds,
+  Contact:      Alcatel-Lucent, http://alcatel-lucent.com/wps/portal/enterprise,
+  Name:         SW-L3,
+  Location:     Unknown,
+  Services:     72,
+  Date & Time:  MON DEC 14 2026  16:50:14 (CET)
+
+Flash Space:
+    Primary CMM:
+      Available (bytes):  55652352,
+      Comments         :  None
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**L'horloge est bonne :** lundi 14 décembre 2026, 16:50 (CET), et le nom `SW-L3` est bien affiché.
+
+Le fuseau horaire fait partie de la configuration, donc enregistrez une dernière fois :
+
+```
+write memory
+copy working certified
+```
+
+La date et l'heure, elles, ne sont pas dans cette sauvegarde. Si le switch est débranché d'ici demain, vérifiez-les avec `show system` avant l'évaluation.
+
+Le cahier de bord indique encore que l'horloge est à corriger. Je le mettrai à jour à la prochaine publication, et j'ajouterai le fuseau horaire à `config_switch.md` pour que le script de restauration le reprenne aussi.
+
+**Côté switch, il ne reste que les tests qui dépendent d'autres machines :** le DHCP dans les VLAN 50 et 60 (Windows Server), l'intranet et l'extranet (serveur Linux), et une imprimante.
+
+La suite est le **schéma réseau (#12)**. Dites « ok schéma » et je le commence.
+
+</details>
+
+## Prompt 64 : 14/12/2026 à 16:53
+
+````text
+Vasi liste moi tout les testes encore a faire
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+# Tests restants
+
+## 1. Faisables dès que le Windows Server est sur le port 1
+
+| # | Test | Votre Mac | Attendu |
+|---|---|---|---|
+| 1 | DHCP Assemblage avec ACL | Port 16, en automatique | Adresse `10.20.50.x` |
+| 2 | DHCP Réserve avec ACL | Port 28, en automatique | Adresse `10.20.60.x` |
+| 3 | Serveur joignable après le redémarrage | Ports 16 et 28 | `nc -vz -G 3 10.20.20.10 445` réussit |
+
+Pour le port 16 (sur le port 28, remplacez `50.1` par `60.1`) :
+```
+sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.50.1
+ipconfig getifaddr en5
+nc -vz -G 3 10.20.20.10 445
+```
+
+## 2. Avec un deuxième PC
+
+| # | Test | Montage | Attendu |
+|---|---|---|---|
+| 4 | Isolement entre départements | Mac port 5, PC Windows port 16 : `nc` vers le port 135 du PC | **Bloqué** |
+| 5 | Même test depuis l'administration | Mac port 3, en `10.20.10.50` | Réussit |
+| 6 | Impression | Mac port 5, imprimante ou PC en `10.20.70.11` sur le port 40 : `nc` vers le port 9100 | Réussit |
+
+Le test 5 prouve que c'est bien l'ACL qui bloque le 4, et pas le pare-feu du PC. Pour le 6, quelque chose doit écouter sur le port 9100.
+
+## 3. Avec le serveur Linux sur le port 2
+Il lui faut les adresses `10.20.30.10` et `10.20.30.20`, la passerelle `10.20.30.1`, et les deux sites en HTTPS.
+
+| # | Depuis | Vers | Attendu |
+|---|---|---|---|
+| 7 | Accueil (port 5) | Intranet, `10.20.30.20:443` | Réussit |
+| 8 | Accueil (port 5) | Extranet, `10.20.30.10:443` | **Bloqué** |
+| 9 | Externe (port 47) | Extranet, `10.20.30.10:443` | Réussit |
+| 10 | Externe (port 47) | Intranet, `10.20.30.20:443` | **Bloqué** |
+| 11 | Administration (port 3) | SSH, `10.20.30.10:22` | Réussit |
+| 12 | Accueil (port 5) | MySQL, `10.20.30.20:3306` | **Bloqué** |
+| 13 | Serveur Linux | Windows Server : 53 et 636 | Réussit |
+| 14 | Serveur Linux | Windows Server : 445 | **Bloqué** |
+
+- **Les 9 et 10 sont les plus importants** pour la démo : le partenaire voit l'extranet, mais pas l'intranet.
+- **Le 12 échouera de toute façon**, car MySQL n'écoute que sur le serveur lui-même. Il ne prouve donc rien sur l'ACL.
+- **Le 13 sur le port 636** demande un certificat LDAPS sur le Windows Server.
+
+## Par où commencer
+Ce soir : **1, 2 et 3**, puis **4 et 5** si un camarade a son PC. Les tests 7 à 14 dépendent de l'issue #15, donc demandez où elle en est.
+
+Avant chaque test, vérifiez la route : `route -n get 10.20.20.10 | grep interface` doit afficher `en5`. Sinon, coupez le Wi-Fi.
+
+Envoyez-moi les résultats au fur et à mesure, et je mettrai à jour la doc et l'issue #11.
+
+</details>
+
+## Prompt 65 : 14/12/2026 à 16:57
+
+````text
+~ sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.50.1 
+➜  ~ ipconfig getifaddr en5
+10.20.50.100
+➜  ~ nc -vz -G 3 10.20.20.10 445
+Connection to 10.20.20.10 port 445 [tcp/microsoft-ds] succeeded!
+
+
+ 
+
+
+➜  ~ sudo networksetup -setdhcp "USB 10/100/1000 LAN"                                             
+➜  ~ sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.50.1
+➜  ~ ipconfig getifaddr en5
+10.20.60.100
+➜  ~  nc -vz -G 3 10.20.20.10 445
+nc: connectx to 10.20.20.10 port 445 (tcp) failed: Network is unreachable
+➜  ~ nc -vz -G 3 10.20.20.10 445 
+nc: connectx to 10.20.20.10 port 445 (tcp) failed: Network is unreachable
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le port 16 est bon. Sur le port 28, la route pointe encore vers `10.20.50.1`, la passerelle de l'autre VLAN. Je vérifie que c'est bien la seule cause, et que le bail est récent.
+
+**Les deux tests DHCP sont validés avec les ACL.** Sur le port 28, il reste une petite erreur de route sur votre Mac ; rien n'indique un problème côté switch.
+
+| Test | Résultat |
+|---|---|
+| 1. DHCP Assemblage (port 16) | OK : `10.20.50.100` |
+| 2. DHCP Réserve (port 28) | OK : `10.20.60.100`, bail de 16:56:21 donné par le Windows Server via le relais |
+| 3. Serveur depuis le port 16 | OK : 445 ouvert |
+| 3. Serveur depuis le port 28 | **À refaire** |
+
+**La cause :** vous avez gardé `10.20.50.1` dans la commande de route. C'est la passerelle de l'Assemblage, que votre Mac ne peut pas atteindre depuis la Réserve, d'où `Network is unreachable`. Il faut `10.20.60.1`, qui répond bien au ping :
+
+```
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.60.1
+nc -vz -G 3 10.20.20.10 445
+```
+
+Attendu : `succeeded`.
+
+Au passage, SSH vers le switch (`10.20.60.1`) ne répond pas depuis la Réserve : c'est ce que les ACL doivent faire.
+
+**Ensuite, si un camarade a son PC Windows**, enchaînez avec les tests 4 et 5. Il se branche sur le **port 16** en automatique, et vous sur le **port 5**. Envoyez-moi l'adresse qu'il reçoit, et je vous donnerai les commandes exactes.
+
+</details>
+
+## Prompt 66 : 14/12/2026 à 16:57
+
+````text
+c'est bon j'avais oublie de changer le 50 en 60
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Parfait. Je confirme de mon côté, puis je note les tests et l'horloge dans la doc.
+
 </details>

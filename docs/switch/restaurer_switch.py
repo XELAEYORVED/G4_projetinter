@@ -19,7 +19,7 @@ import time
 
 DOC = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'config_switch.md')
 # Seules ces commandes sont reprises : ni show, ni password, ni enregistrement
-PREFIXES = ('system name ', 'vlan ', 'interfaces ', 'ip interface ', 'ip helper ',
+PREFIXES = ('system name ', 'system timezone ', 'vlan ', 'interfaces ', 'ip interface ', 'ip helper ',
             'aaa authentication ', 'no ip service ', 'no swlog ', 'policy ', 'qos apply')
 DELAI = 45  # secondes d'attente maximum par commande
 

@@ -126,7 +126,7 @@ Résultats depuis le VLAN 80, qui simule un partenaire externe :
 | SRV-AD : 53, 88, 389, 445 | Ouverts | Bloqués |
 | SSH du switch | Ouvert | Bloqué |
 
-Le PC d'administration (`10.20.10.50`) garde l'accès au switch et à SRV-AD. Reste à tester : intranet, extranet, flux du serveur Linux, imprimantes, et DHCP dans les VLAN 50 et 60 avec les ACL.
+Le PC d'administration (`10.20.10.50`) garde l'accès au switch et à SRV-AD. Reste à tester : intranet, extranet, flux du serveur Linux, imprimantes. Le DHCP et l'accès à SRV-AD ont ensuite été validés dans les VLAN 50 et 60 avec les ACL.
 
 ### 16. Script de restauration
 
@@ -138,7 +138,7 @@ Le PC d'administration (`10.20.10.50`) garde l'accès au switch et à SRV-AD. Re
 
 - **Choix :** redémarrer le switch avant l'évaluation, pour vérifier que la configuration enregistrée revient seule.
 - **Problème :** le switch n'avait jamais été redémarré depuis sa configuration. `CERTIFIED` et `SYNCHRONIZED` indiquaient que tout était enregistré, mais rien ne le prouvait. Il portait aussi encore un ancien nom.
-- **Résolution :** switch redémarré et renommé `SW-L3`. La sortie de `show configuration snapshot all` est identique avant et après, sauf le nom. Les VLAN, les 8 adresses IP, le relais DHCP et les 19 règles ACL sont actifs. Reste à corriger : l'horloge affiche le 31 décembre 2000, donc les dates des journaux du switch sont fausses.
+- **Résolution :** switch redémarré et renommé `SW-L3`. La sortie de `show configuration snapshot all` est identique avant et après, sauf le nom. Les VLAN, les 8 adresses IP, le relais DHCP et les 19 règles ACL sont actifs. L'horloge affichait le 31 décembre 2000, ce qui faussait les dates des journaux du switch : elle a été réglée à la main, avec le fuseau CET. À revérifier après chaque coupure de courant.
 
 ## Modèle d'entrée
 
