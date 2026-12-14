@@ -83,7 +83,12 @@ ip helper address 10.20.20.10 vlan 60
 ```
 password
 aaa authentication ssh local
+no ip service telnet ftp http
 ```
+
+Le nouveau mot de passe ne doit pas être écrit dans le dépôt. Le switch n'accepte pas le caractère `!`.
+
+Le switch propose seulement une clé d'hôte `ssh-dss`, que les clients SSH récents refusent. Se connecter avec PuTTY, ou avec `plink -ssh admin@10.20.10.1`.
 
 ## Étape 6 : tester, puis enregistrer
 

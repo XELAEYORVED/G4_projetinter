@@ -1827,6 +1827,185 @@ La console du switch s'est aussi déconnectée par inactivité. Si vous vous rec
 <details>
 <summary>Réponse de l'IA</summary>
 
+`10.20.60.100` : c'est le dernier VLAN qui manquait. Je clôture la #9.
+
+**L'issue #9 est terminée et fermée.** Le DHCP marche dans les trois VLAN, et votre Mac atteint le Windows Server (3 pings sur 3). L'US est à **5 tâches sur 9**. Le cahier de bord et le journal IA sont à jour.
+
+# Étape suivante : sécuriser l'accès au switch (#10)
+
+Aujourd'hui, n'importe qui avec le mot de passe d'usine peut changer la configuration.
+
+**1. Reconnectez-vous en console** (`admin` / `switch`), puis changez le mot de passe :
+
+```
+password
+```
+
+Le switch demande l'ancien, puis deux fois le nouveau.
+- **8 caractères minimum, sans `!`**, car le switch le refuse.
+- Pas de faute de frappe avec Retour arrière : choisissez-le simple à taper.
+- Notez-le dans un endroit sûr et partagez-le avec le groupe **hors du dépôt Git**.
+- **Ne me l'envoyez pas** : cette conversation devra être remise aux profs.
+
+**2. Activez SSH et fermez les services non chiffrés :**
+
+```
+aaa authentication ssh local
+no ip service telnet ftp http
+```
+
+SSH chiffre la connexion, alors que Telnet, FTP et HTTP envoient le mot de passe en clair.
+
+**3. Enregistrez :**
+
+```
+write memory
+copy working certified
+```
+
+**4. Testez depuis le VLAN 10.** Remettez votre câble sur le **port 3**, puis redonnez une adresse fixe, car ce VLAN n'a pas de DHCP :
+
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.10.1
+ssh admin@10.20.10.1
+```
+
+À la première connexion, SSH demande de confirmer l'identité du switch : tapez `yes`.
+
+**Si SSH affiche une erreur du genre `no matching host key` ou `no matching key exchange`**, ce n'est pas votre mot de passe. Le switch est ancien et votre Mac refuse ses méthodes de chiffrement. Envoyez-moi le message exact et je vous donnerai la bonne commande.
+
+**Gardez la console ouverte** pendant tout ce temps : si SSH ne marche pas, vous gardez la main sur le switch. Pour l'instant, SSH répond depuis tous les VLAN. La limite au seul poste d'administration viendra avec les ACL (#11).
+
+</details>
+
+## Prompt 38 : 14/12/2026 à 15:46
+
+````text
+ssh admin@10.20.10.1
+Connection closed by 10.20.10.1 port 22
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le switch accepte la connexion, puis la ferme avant le mot de passe. Je regarde à quelle étape ça casse, sans essayer de me connecter.
+
+Le switch coupe **avant même d'envoyer sa version** : ce n'est ni le mot de passe, ni un problème d'ancien chiffrement. Je cherche côté switch.
+
+Vous êtes connecté et les commandes sont bien passées. Je lis l'état du service SSH, après avoir effacé la ligne `copy working certified` restée en attente, sans l'exécuter.
+
+La configuration est bonne : SSH est activé et l'authentification est réglée. Je refais un essai en lisant le journal interne du switch pour voir pourquoi il coupe.
+
+**Cause trouvée : votre Mac est trop récent pour ce switch.** Le mot de passe et la configuration ne sont pas en cause.
+
+Pour prouver son identité, le switch propose une seule méthode, **`ssh-dss` (DSA)**. Elle est jugée trop faible aujourd'hui, et la version de SSH de votre Mac (10.5) ne la contient plus du tout. Aucune option de la commande `ssh` ne peut la réactiver.
+
+Le message « Connection closed » vient d'un deuxième détail : après une tentative, le switch refuse les connexions suivantes pendant un moment. **Attendez environ une minute entre deux essais.**
+
+## La solution : PuTTY, qui accepte encore cette méthode
+
+**Option 1, sur un PC Windows (la plus simple)**
+1. Branchez-le sur le **port 4**, qui est aussi dans le VLAN 10.
+2. Adresse `10.20.10.51`, masque `255.255.255.0`, passerelle `10.20.10.1`.
+3. Ouvrez [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/), mode **SSH**, adresse `10.20.10.1`, port `22`.
+4. Acceptez la clé du switch et l'avertissement sur l'ancienne méthode, puis connectez-vous avec `admin` et votre nouveau mot de passe.
+
+**Option 2, sur votre Mac**, si vous avez Homebrew :
+
+```
+brew install putty
+plink -ssh admin@10.20.10.1
+```
+
+Acceptez l'ancienne méthode ici, parce que c'est votre switch, relié en direct par un câble.
+
+## Vérifié sur le switch
+
+| Point | État |
+|---|---|
+| SSH | Activé, authentification locale |
+| Telnet, FTP, HTTP | Désactivés |
+| Configuration | Enregistrée et certifiée |
+
+**Pour l'audit de sécurité**, c'est une vraie vulnérabilité à citer : « Le SSH du switch repose sur une clé DSA obsolète, imposée par sa version de 2015. Mesures : mettre à jour AOS si possible, et limiter l'administration au seul poste prévu grâce aux ACL. »
+
+Dites-moi si PuTTY se connecte, et si vous avez bien changé le mot de passe d'usine avec `password`. Répondez juste oui ou non, sans l'écrire ici. Je pourrai alors fermer la #10 et noter tout ça dans le cahier de bord.
+
+</details>
+
+## Prompt 39 : 14/12/2026 à 15:54
+
+````text
+The host key is not cached for this server:
+  10.20.10.1 (port 22)
+You have no guarantee that the server is the computer you
+think it is.
+The server's dss key fingerprint is:
+  ssh-dss 512 SHA256:j76opp0PTdPB9ibVWZE1PuoMRJJUVJkOtJyUCAQqu6o
+If you trust this host, enter "y" to add the key to Plink's
+cache and carry on connecting.
+If you want to carry on connecting just once, without adding
+the key to the cache, enter "n".
+If you do not trust this host, press Return to abandon the
+connection.
+Store key in cache? (y/n, Return cancels connection, i for more info)
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Tapez **`y`** puis Entrée. C'est bien votre switch : vous êtes relié en direct par câble, et il propose la clé DSA que j'ai vue tout à l'heure.
+
+**Ce que ça veut dire :** à la première connexion, plink ne connaît pas encore le switch et vous demande si vous lui faites confiance. Avec `y`, il retient son empreinte. Si elle change un jour, il vous avertira, car une autre machine pourrait se faire passer pour le switch.
+
+Ensuite :
+1. Un deuxième avertissement peut apparaître sur une méthode trop ancienne. Acceptez aussi avec `y`.
+2. Entrez votre **nouveau** mot de passe `admin`. Rien ne s'affiche pendant la frappe.
+3. Vous devez arriver sur `->`. Vérifiez avec :
+   ```
+   who
+   ```
+   Vous devriez voir une session de type **SSH** venant de `10.20.10.50`, en plus de la console.
+4. Pour quitter proprement : `exit`. C'est important ici, car une session mal fermée peut bloquer la suivante pendant un moment.
+
+**Si la connexion se ferme ou expire** pendant que vous lisez ceci, attendez une minute et relancez `plink -ssh admin@10.20.10.1`.
+
+**À noter pour l'audit :** la clé ne fait que **512 bits**, ce qui est très faible aujourd'hui. C'est un argument de plus pour limiter SSH au poste d'administration, ce que feront les ACL de l'issue #11.
+
+Envoyez-moi le résultat de `who`, et dites-moi si le mot de passe d'usine a été changé (oui ou non, sans l'écrire).
+
+</details>
+
+## Prompt 40 : 14/12/2026 à 15:55
+
+````text
+who
+Session number = 0
+  User name   = ,
+  Access type = console,
+  Access port = NS,
+  IP address  = 0.0.0.0,
+  Read-only domains   = None,
+  Read-only families  = ,
+  Read-Write domains  = None,
+  Read-Write families = ,
+  End-User profile    = 
+Session number = 6
+  User name   = admin,
+  Access type = ssh,
+  Access port = NI,
+  IP address  = 10.20.10.50,
+  Read-only domains   = None,
+  Read-only families  = ,
+  Read-Write domains  = All ,
+  Read-Write families = ,
+  End-User profile    =
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
 *Réponse en cours.*
 
 </details>
