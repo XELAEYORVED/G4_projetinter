@@ -2006,6 +2006,19 @@ Session number = 6
 <details>
 <summary>Réponse de l'IA</summary>
 
+**SSH fonctionne** : session `admin`, type `ssh`, depuis `10.20.10.50` dans le VLAN 10. Je note ça dans les documents et l'issue.
+
+</details>
+
+## Prompt 41 : 14/12/2026 à 15:55
+
+````text
+le mot de passe c'est le nouveau qui a ete mis
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
 *Réponse en cours.*
 
 </details>

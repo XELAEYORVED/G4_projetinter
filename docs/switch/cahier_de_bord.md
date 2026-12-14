@@ -13,8 +13,8 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | VLAN et ports | Fait, vérifié, enregistré et certifié |
 | Adresses IP et routage | Fait, testé entre les VLAN 10 et 40 |
 | Relais DHCP | Fait, testé dans les VLAN 40, 50 et 60 |
-| Accès administrateur sécurisé | SSH testé, changement du mot de passe d'usine à confirmer |
-| ACL | Préparées, pas encore testées |
+| Accès administrateur sécurisé | Fait : mot de passe d'usine changé, SSH testé |
+| ACL | En cours |
 
 ## Lundi 14 décembre 2026
 
@@ -106,7 +106,7 @@ Configuration enregistrée et certifiée sur le switch.
 
 ### 14. Accès SSH au switch
 
-- **Choix :** administrer le switch en SSH et désactiver Telnet, FTP et HTTP, qui ne chiffrent pas les échanges.
+- **Choix :** changer le mot de passe d'usine, administrer le switch en SSH et désactiver Telnet, FTP et HTTP, qui ne chiffrent pas les échanges.
 - **Problème :** la connexion depuis le Mac était coupée. Le switch (OpenSSH 5.0) ne propose qu'une clé d'hôte `ssh-dss`, une méthode trop ancienne que le client SSH du Mac ne contient plus. Après un essai, il refuse aussi les connexions suivantes pendant un moment.
 - **Résolution :** connexion avec `plink` (PuTTY), qui accepte encore cette méthode. Vérifié avec `who` : session `ssh` depuis `10.20.10.50`. Vulnérabilité à reprendre dans l'audit : la clé DSA ne fait que 512 bits. Mesures proposées : mettre à jour AOS si possible et limiter SSH au poste d'administration avec les ACL.
 
