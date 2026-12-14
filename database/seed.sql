@@ -243,14 +243,16 @@ LEFT JOIN employe v  ON v.code_employe = c.valid
 LEFT JOIN employe rm ON rm.code_employe = c.remet;
 
 -- ---------------------------------------------------------------------
--- Engagements : créés à la validation = unités par boîte × boîtes validées, pour chaque élément du modèle.
--- (Les commandes remises gardent leurs lignes comme historique ; elles ne comptent plus dans le disponible.)
+-- Engagements : créés DÈS LA DEMANDE (règle du client) = unités par boîte × boîtes demandées,
+-- puis recalculés à la validation avec les boîtes validées.
+-- (Les commandes remises gardent leurs lignes comme historique ; elles ne comptent plus dans le disponible.
+--  Une commande annulée n'en a pas ici : ses pièces ont été remises en stock.)
 -- ---------------------------------------------------------------------
 INSERT INTO engagement (id_commande, id_element, quantite_engagee)
-SELECT c.id_commande, cm.id_element, cm.unites_par_boite * c.nb_boites_validees
+SELECT c.id_commande, cm.id_element, cm.unites_par_boite * COALESCE(c.nb_boites_validees, c.nb_boites_demandees)
 FROM commande c
 JOIN composition_modele cm ON cm.id_modele = c.id_modele
-WHERE c.statut IN ('validee', 'en_preparation', 'controlee', 'remise');
+WHERE c.statut IN ('demandee', 'validee', 'en_preparation', 'controlee', 'remise');
 
 -- ---------------------------------------------------------------------
 -- Contrôles qualité (par le responsable de l'atelier, EMP-006)
