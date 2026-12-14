@@ -13,6 +13,32 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
 <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
     <h1 class="h3 mb-0"><?= e($commande['code_commande']) ?></h1>
     <span class="badge fs-6 text-bg-<?= e($couleurStatut) ?>"><?= e($libelleStatut) ?></span>
+
+    <?php if (in_array($commande['statut'], CommandeModel::STATUTS_ANNULABLES, true) && a_le_role(['RES', 'ADM'])): ?>
+        <!-- Annulation avec fenêtre de confirmation (formulaire POST + jeton CSRF) -->
+        <button type="button" class="btn btn-outline-danger btn-sm ms-auto" data-bs-toggle="modal" data-bs-target="#modal-annuler">
+            Annuler la commande
+        </button>
+        <div class="modal fade" id="modal-annuler" tabindex="-1" aria-labelledby="modal-annuler-titre" aria-hidden="true">
+            <div class="modal-dialog">
+                <form method="post" action="<?= e(url('commande.annuler', ['id' => $commande['id_commande']])) ?>" class="modal-content">
+                    <?= csrf_champ() ?>
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="modal-annuler-titre">Annuler <?= e($commande['code_commande']) ?> ?</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        La commande de <?= e($commande['organisation']) ?> sera annulée définitivement.
+                        <?php if ($estEngagee): ?>Les pièces réservées seront remises à disposition.<?php endif; ?>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Retour</button>
+                        <button type="submit" class="btn btn-danger">Confirmer l'annulation</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    <?php endif; ?>
 </div>
 
 <?php if (!empty($erreurs['validation'])): ?>

@@ -32,6 +32,9 @@ class CommandeModel extends Model
     /** Statuts dont les pièces sont réservées (comptent dans le stock engagé). */
     public const STATUTS_ENGAGES = ['validee', 'en_preparation', 'controlee'];
 
+    /** Statuts depuis lesquels on peut encore annuler (tout sauf remise et annulee). */
+    public const STATUTS_ANNULABLES = ['demandee', 'validee', 'en_preparation', 'controlee'];
+
     /** Partie commune des requêtes de lecture : la commande avec son partenaire et son modèle. */
     private const SELECT_DETAIL = "
         SELECT c.*,

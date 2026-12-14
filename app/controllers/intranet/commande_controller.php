@@ -198,6 +198,28 @@ function commande_remettre(): void
 }
 
 /**
+ * POST ?route=commande.annuler&id=N — annule une commande pas encore remise. Rôles : RES, ADM.
+ * Les pièces réservées sont libérées : une commande « annulee » ne compte plus dans le stock engagé.
+ */
+function commande_annuler(): void
+{
+    exiger_post();
+    csrf_verifier();
+    require_role(['RES', 'ADM']);
+
+    $commandes = new CommandeModel();
+    $commande = commande_charger($commandes);
+
+    if ($commandes->changerStatut($commande['id_commande'], CommandeModel::STATUTS_ANNULABLES, 'annulee')) {
+        journaliser('COMMANDE_ANNULER', 'commande#' . $commande['id_commande'], "statut précédent : {$commande['statut']}");
+        flash('success', "Commande {$commande['code_commande']} annulée. Les pièces réservées sont libérées.");
+    } else {
+        flash('warning', "La commande {$commande['code_commande']} ne peut plus être annulée.");
+    }
+    redirect('commande.show', ['id' => $commande['id_commande']]);
+}
+
+/**
  * Affiche la fiche (utilisée par show et, en cas d'erreur, par les actions POST
  * pour réafficher le formulaire avec le code 422, les erreurs et la saisie).
  *

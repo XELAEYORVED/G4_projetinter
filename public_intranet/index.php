@@ -83,6 +83,7 @@ try {
                 'preparer' => commande_preparer(), // POST
                 'controler' => commande_controler(), // POST
                 'remettre' => commande_remettre(), // POST
+                'annuler' => commande_annuler(),   // POST
                 default => afficher_erreur(404),
             };
             break;
