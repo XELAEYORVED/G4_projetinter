@@ -106,6 +106,312 @@ tu as update le doc
 <details>
 <summary>Réponse de l'IA</summary>
 
+Pas depuis votre dernière question. Les plages étaient déjà dans le plan, mais pas leur explication, et le journal IA n'était pas à jour. Je le fais maintenant.
+
+Oui, c'est à jour et publié sur `feature/config-switch` :
+
+- **`plan_adressage.md`** : j'ai ajouté pourquoi les adresses fixes et le DHCP ont des plages séparées.
+- **`journal_ia.md`** : il contient vos 4 derniers prompts, dont celui-ci. Le message que vous vouliez exclure n'y est pas. Cette réponse-ci sera ajoutée à la prochaine mise à jour.
+- **`config_switch.md` et `cahier_de_bord.md`** : rien à changer, ils étaient déjà à jour avec l'architecture du labo.
+
+À partir de maintenant, je mettrai le journal à jour chaque fois que je modifie les documents du switch, sans que vous ayez à le demander.
+
+Il reste l'issue #7 : envoyez-moi `show vlan` et `show vlan port` quand les étapes 1 et 2 sont faites sur le switch.
+
+</details>
+
+## Prompt 5 : 14/12/2026 à 11:59
+
+````text
+show vlan -> 
+
+
+-> show vlan 
+                              stree                 mble   src        
+ vlan  type  admin   oper   1x1   flat   auth   ip   tag   lrn   name
+-----+-----+------+------+------+------+----+-----+-----+------+----------
+   1    std   on    off     on    on     off   off   off     on   VLAN 1 
+
+
+ show vlan port -> 
+
+
+-> show vlan port
+ vlan   port     type      status
+------+-------+---------+-------------
+    1    1/1    default     inactive
+    1    1/2    default     inactive
+    1    1/3    default     inactive
+    1    1/4    default     inactive
+    1    1/5    default     inactive
+    1    1/6    default     inactive
+    1    1/7    default     inactive
+    1    1/8    default     inactive
+    1    1/9    default     inactive
+    1    1/10   default     inactive
+    1    1/11   default     inactive
+    1    1/12   default     inactive
+    1    1/13   default     inactive
+    1    1/14   default     inactive
+    1    1/15   default     inactive
+    1    1/16   default     inactive
+    1    1/17   default     inactive
+    1    1/18   default     inactive
+    1    1/19   default     inactive
+    1    1/20   default     inactive
+    1    1/21   default     inactive
+    1    1/22   default     inactive
+    1    1/23   default     inactive
+    1    1/24   default     inactive
+    1    1/25   default     inactive
+    1    1/26   default     inactive
+    1    1/27   default     inactive
+    1    1/28   default     inactive
+    1    1/29   default     inactive
+    1    1/30   default     inactive
+    1    1/31   default     inactive
+    1    1/32   default     inactive
+    1    1/33   default     inactive
+    1    1/34   default     inactive
+    1    1/35   default     inactive
+    1    1/36   default     inactive
+    1    1/37   default     inactive
+    1    1/38   default     inactive
+    1    1/39   default     inactive
+    1    1/40   default     inactive
+    1    1/41   default     inactive
+    1    1/42   default     inactive
+    1    1/43   default     inactive
+    1    1/44   default     inactive
+    1    1/45   default     inactive
+    1    1/46   default     inactive
+    1    1/47   default     inactive
+    1    1/48   default     inactive
+    1    1/49   default     inactive
+    1    1/50   default     inactive
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le switch est encore vierge : seul le VLAN 1 existe, et les 50 ports y sont. C'est une bonne base, il n'y a rien à supprimer, donc pas besoin de `no vlan 99`. Les numéros de ports correspondent aussi au plan (1/1 à 1/50).
+
+Collez les blocs **un par un**, en attendant le retour de `->` entre chaque.
+
+**1. Créer les VLAN**
+
+```
+system name SW-L3
+vlan 10 enable name "MGMT"
+vlan 20 enable name "SERVEURS"
+vlan 30 enable name "DMZ"
+vlan 40 enable name "ACCUEIL"
+vlan 50 enable name "ASSEMBLAGE"
+```
+
+```
+vlan 60 enable name "RESERVE"
+vlan 70 enable name "IMPRIMANTES"
+vlan 80 enable name "EXTERNE"
+vlan 999 disable name "INUTILISE"
+show vlan
+```
+
+Vérifiez que vous voyez **10 VLAN** : 1, 10, 20, 30, 40, 50, 60, 70, 80 et 999. S'il en manque un, retapez sa ligne avant de continuer.
+
+**2. Attribuer les ports**
+
+```
+vlan 20 port default 1/1
+vlan 30 port default 1/2
+vlan 10 port default 1/3-4
+vlan 40 port default 1/5-15
+vlan 50 port default 1/16-27
+```
+
+```
+vlan 60 port default 1/28-39
+vlan 70 port default 1/40-46
+vlan 80 port default 1/47-48
+vlan 999 port default 1/49-50
+interfaces 1/49-50 admin down
+```
+
+**3. Vérifier, puis enregistrer**
+
+```
+show vlan port
+```
+
+Plus aucun port ne doit être dans le VLAN 1. Si c'est bon :
+
+```
+write memory
+```
+
+`inactive` et `oper off` sont normaux : rien n'est branché sur les ports pour l'instant. Un VLAN passe à `on` dès qu'une machine allumée est branchée sur un de ses ports.
+
+Si une ligne affiche `ERROR`, copiez-la-moi avec le message. Sinon, envoyez-moi les nouveaux `show vlan` et `show vlan port` : je fermerai l'issue #7 et on passera aux adresses IP (#8).
+
+</details>
+
+## Prompt 6 : 14/12/2026 à 12:06
+
+````text
+pourquoi creer un vlan 999 si on le desactive ?
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Parce qu'**un port appartient toujours à un VLAN**. Si on ne choisit rien, il reste dans le VLAN 1, celui par défaut. Le VLAN 999 sert de « parking » pour les ports inutilisés.
+
+Il y a donc deux protections :
+
+| Protection | Commande | Effet |
+|---|---|---|
+| Port coupé | `interfaces 1/49-50 admin down` | Rien ne passe si on branche un câble |
+| VLAN parking désactivé | `vlan 999 disable` | Même si quelqu'un rallume le port, le trafic n'est pas transmis |
+
+Le VLAN 999 n'a en plus ni adresse IP, ni passerelle, ni DHCP : il ne mène nulle part. Le numéro 999 est une simple habitude, pour le repérer facilement. On aurait pu en prendre un autre.
+
+**Est-ce obligatoire ?** Non. Chez vous, il ne concerne que les 2 ports SFP+ (1/49 et 1/50), et ils sont déjà coupés. Le réseau marcherait pareil sans lui. C'est une bonne pratique de sécurité qui coûte une ligne, et elle sera plus utile si d'autres ports se libèrent.
+
+**Si le prof vous pose la question :** « Les ports inutilisés sont coupés et rangés dans un VLAN désactivé. Si un port est réactivé par erreur, la personne branchée n'accède à aucun réseau. »
+
+</details>
+
+## Prompt 7 : 14/12/2026 à 12:12
+
+````text
+show vlan
+                              stree                 mble   src        
+ vlan  type  admin   oper   1x1   flat   auth   ip   tag   lrn   name
+-----+-----+------+------+------+------+----+-----+-----+------+----------
+   1    std   on    off     on    on     off   off   off     on   VLAN 1                          
+  10    std   on    off     on    on     off   off   off     on   MGMT                            
+  20    std   on    off     on    on     off   off   off     on   SERVEURS                        
+  30    std   on    off     on    on     off   off   off     on   DMZ                             
+  40    std   on    off     on    on     off   off   off     on   ACCUEIL                         
+  50    std   on    off     on    on     off   off   off     on   ASSEMBLAGE                      
+  60    std   on    off     on    on     off   off   off     on   RESERVE                         
+  70    std   on    off     on    on     off   off   off     on   IMPRIMANTES                     
+  80    std   on    off     on    on     off   off   off     on   EXTERNE                         
+ 999    std  off    off     on    on     off   off   off     on   INUTILISE
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Les **10 VLAN sont bien créés**, avec les bons noms. Le 999 est à `admin off`, comme prévu. `oper off` et `ip off` sont normaux : rien n'est branché, et les adresses IP viennent à l'étape suivante.
+
+Enregistrez déjà ce résultat :
+
+```
+write memory
+```
+
+**Attribuez ensuite les ports**, un bloc à la fois :
+
+```
+vlan 20 port default 1/1
+vlan 30 port default 1/2
+vlan 10 port default 1/3-4
+vlan 40 port default 1/5-15
+vlan 50 port default 1/16-27
+```
+
+```
+vlan 60 port default 1/28-39
+vlan 70 port default 1/40-46
+vlan 80 port default 1/47-48
+vlan 999 port default 1/49-50
+interfaces 1/49-50 admin down
+```
+
+**Vérifiez :**
+
+```
+show vlan port
+```
+
+| VLAN | Ports attendus |
+|---|---|
+| 20 | 1/1 |
+| 30 | 1/2 |
+| 10 | 1/3 et 1/4 |
+| 40 | 1/5 à 1/15 |
+| 50 | 1/16 à 1/27 |
+| 60 | 1/28 à 1/39 |
+| 70 | 1/40 à 1/46 |
+| 80 | 1/47 et 1/48 |
+| 999 | 1/49 et 1/50 |
+
+Si vous avez déjà fait cette partie, envoyez-moi directement le résultat de `show vlan port`. S'il est bon, refaites `write memory`. Je mettrai alors l'issue #7 et le cahier de bord à jour, puis on passera aux adresses IP.
+
+</details>
+
+## Prompt 8 : 14/12/2026 à 12:16
+
+````text
+-> show vlan port
+ vlan   port     type      status
+------+-------+---------+-------------
+   10    1/3    default     inactive
+   10    1/4    default     inactive
+   20    1/1    default     inactive
+   30    1/2    default     inactive
+   40    1/5    default     inactive
+   40    1/6    default     inactive
+   40    1/7    default     inactive
+   40    1/8    default     inactive
+   40    1/9    default     inactive
+   40    1/10   default     inactive
+   40    1/11   default     inactive
+   40    1/12   default     inactive
+   40    1/13   default     inactive
+   40    1/14   default     inactive
+   40    1/15   default     inactive
+   50    1/16   default     inactive
+   50    1/17   default     inactive
+   50    1/18   default     inactive
+   50    1/19   default     inactive
+   50    1/20   default     inactive
+   50    1/21   default     inactive
+   50    1/22   default     inactive
+   50    1/23   default     inactive
+   50    1/24   default     inactive
+   50    1/25   default     inactive
+   50    1/26   default     inactive
+   50    1/27   default     inactive
+   60    1/28   default     inactive
+   60    1/29   default     inactive
+   60    1/30   default     inactive
+   60    1/31   default     inactive
+   60    1/32   default     inactive
+   60    1/33   default     inactive
+   60    1/34   default     inactive
+   60    1/35   default     inactive
+   60    1/36   default     inactive
+   60    1/37   default     inactive
+   60    1/38   default     inactive
+   60    1/39   default     inactive
+   70    1/40   default     inactive
+   70    1/41   default     inactive
+   70    1/42   default     inactive
+   70    1/43   default     inactive
+   70    1/44   default     inactive
+   70    1/45   default     inactive
+   70    1/46   default     inactive
+   80    1/47   default     inactive
+   80    1/48   default     inactive
+  999    1/49   default     inactive
+  999    1/50   default     inactive
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
 *Réponse en cours.*
 
 </details>

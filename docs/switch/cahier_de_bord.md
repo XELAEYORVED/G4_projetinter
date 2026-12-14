@@ -10,8 +10,8 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 |---|---|
 | Accès console | Fait |
 | Plan d'adressage | Fait |
-| VLAN et ports | À appliquer et à vérifier sur le switch |
-| Adresses IP et routage | À faire |
+| VLAN et ports | Fait et vérifié, enregistrement à confirmer |
+| Adresses IP et routage | En cours |
 | Relais DHCP | À faire, dépend de SRV-AD |
 | Accès administrateur sécurisé | À faire |
 | ACL | Préparées, pas encore testées |
@@ -71,6 +71,12 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 - **Choix :** tout brancher en câble sur le switch, en réseau local : un PC avec Windows Server en machine virtuelle, un PC avec le serveur Linux (base de données et sites web), et un PC client dans le VLAN 80 pour simuler un partenaire externe.
 - **Problème :** le premier plan prévoyait un routeur, du Wi-Fi et cinq serveurs que nous n'avons pas. De plus, l'intranet et l'extranet sont sur la même machine, donc le switch ne pouvait pas les distinguer avec une seule adresse.
 - **Résolution :** suppression du VLAN 99, de la route par défaut et des ports tagués. Le serveur Linux est dans la DMZ avec deux adresses : `10.20.30.10` pour l'extranet et `10.20.30.20` pour l'intranet. Les partenaires n'ont accès qu'à la première. À tester sur le switch.
+
+### 10. Création des VLAN et attribution des ports
+
+- **Choix :** 9 VLAN créés, et les 50 ports répartis selon le plan. Les ports SFP+ inutilisés (1/49 et 1/50) sont dans le VLAN 999, qui est désactivé.
+- **Problème :** un port appartient toujours à un VLAN. Sans configuration, les 50 ports étaient tous dans le VLAN 1, donc dans le même réseau.
+- **Résolution :** VLAN créés puis ports attribués par la console. Vérifié avec `show vlan` et `show vlan port` : plus aucun port dans le VLAN 1. Pas encore testé avec des machines branchées.
 
 ## Modèle d'entrée
 
