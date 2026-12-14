@@ -61,3 +61,51 @@ Ces réponses ne bloquent pas l'issue **#7 (VLAN et ports)**. Seuls les ports 1 
 Collez-moi les réponses dès que vous les avez : je mettrai le plan à jour et l'issue #6 pourra être fermée. Si les VLAN sont déjà créés sur le switch, envoyez-moi `show vlan` et on avance sur la #7.
 
 </details>
+
+## Prompt 3 : 14/12/2026 à 11:51
+
+````text
+40    ACCUEIL    10.20.40.0/24    10.20.40.1    .100 à .200    Poste partagé, remise des lots
+50    ASSEMBLAGE    10.20.50.0/24    10.20.50.1    .100 à .200    Postes de préparation, responsable qualité 
+
+Pourquoi de .100 a .200 et pas a 99
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Pour **séparer les adresses fixes des adresses automatiques**. C'est un choix d'organisation, pas une obligation technique.
+
+| Plage | Usage |
+|---|---|
+| `.1` | Passerelle (le switch) |
+| `.2` à `.99` | Adresses fixes, données à la main |
+| `.100` à `.200` | Adresses données par le DHCP |
+| `.201` à `.254` | Réserve, pour agrandir plus tard |
+
+**Pourquoi c'est utile :**
+- **Éviter les conflits :** si le DHCP distribuait aussi de `.2` à `.99`, il pourrait donner à un PC une adresse que vous avez déjà mise à la main sur une autre machine. Les deux auraient alors des problèmes de réseau.
+- **Dépanner plus vite :** en voyant `10.20.40.112`, vous savez tout de suite que c'est un poste en DHCP. En voyant `10.20.40.15`, vous savez que l'adresse est fixe.
+
+**Pourquoi 101 adresses pour 10 ou 11 postes ?** C'est plus que nécessaire, mais cela laisse de la marge pour de nouveaux postes ou pour des PC de passage, qui gardent leur adresse un certain temps même après leur départ.
+
+On aurait aussi pu faire l'inverse : DHCP de `.2` à `.99` et adresses fixes à partir de `.100`. Ça marcherait aussi bien. L'important est que **les deux plages ne se chevauchent pas** et que la règle soit la même dans tous les VLAN.
+
+**Si le prof vous pose la question demain :** « On réserve le début de la plage aux adresses fixes et on donne `.100` à `.200` au DHCP, pour éviter les conflits d'adresses et reconnaître facilement le type de machine. »
+
+Pensez à donner ces plages à la personne qui configure le DHCP : les étendues Windows Server doivent aller de `.100` à `.200` dans les VLAN 40, 50 et 60.
+
+</details>
+
+## Prompt 4 : 14/12/2026 à 11:53
+
+````text
+tu as update le doc
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
+
+</details>

@@ -12,6 +12,7 @@ Version du 14 décembre 2026, mise à jour avec `materiel.csv` et `employes.csv`
   - `.2` à `.99` : adresses fixes
   - `.100` à `.200` : DHCP, si le VLAN l'utilise
   - `.201` à `.254` : libre
+- Les adresses fixes et le DHCP ont des plages séparées pour éviter les conflits d'adresses et reconnaître facilement le type de machine.
 
 ## Architecture du labo
 
