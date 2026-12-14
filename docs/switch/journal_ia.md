@@ -841,4 +841,313 @@ Oui. Votre session `screen` est déjà connectée au switch, donc je peux y envo
 
 Tout est lu. Un point m'inquiète : `CERTIFY NEEDED`. Je vérifie dans le guide ce que ça implique en cas de redémarrage.
 
+La configuration est bonne, mais j'ai trouvé une erreur dans ma procédure d'enregistrement. Je la corrige dans les documents.
+
+J'ai tout vérifié sur le switch avec des commandes de lecture, sans rien modifier. **La configuration est correcte, mais elle risque de ne pas survivre à un redémarrage.**
+
+| Élément | Résultat |
+|---|---|
+| 9 VLAN créés et 50 ports | Conformes au plan |
+| 8 adresses IP | Correctes |
+| `write memory` | Fait, tout est enregistré |
+| Ports 1/49 et 1/50 | Coupés, comme prévu |
+| Machines branchées | **Aucune** : pas un seul port n'a de lien |
+| Certification | **À faire** (`CERTIFY NEEDED`) |
+
+## À corriger : la certification
+Je vous avais dit que `write memory` suffisait pour garder les VLAN après un redémarrage : **c'était faux**. Le switch a deux dossiers, `working` et `certified`. Normalement, s'ils sont différents, il redémarre sur `certified`, qui ne contient pas encore vos VLAN. Il faut aussi lancer :
+
+```
+copy working certified
+```
+
+**Ne redémarrez pas et ne débranchez pas le switch avant.** J'ai corrigé la procédure dans la documentation et l'ai publiée.
+
+## Le ping
+Je ne peux pas encore trouver la cause, car aucun PC n'est branché. Rien dans la configuration ne bloque le trafic : il n'y a aucune ACL, et le routage s'activera dès que deux VLAN auront une machine. Je soupçonne donc toujours le Wi-Fi ou la passerelle de la machine 1, ou un PC 2 mal relié.
+
+Branchez les deux PC (ports 3 et 5), coupez leur Wi-Fi et dites-moi « c'est branché ». Je regarderai en direct si le switch les voit. Attendez 30 à 60 secondes avant les pings, le temps que les ports s'activent.
+
+## Un détail
+Le switch s'appelle **`SW-L3-Lukaku`** au lieu de `SW-L3`. Si c'est une blague du groupe, changez-le avant l'évaluation de demain : `system name SW-L3`, puis `write memory`.
+
+Voulez-vous que je lance `copy working certified` sur le switch maintenant, via votre console ?
+
+</details>
+
+## Prompt 18 : 14/12/2026 à 14:52
+
+````text
+si je branche mon mac en console et sur le port 3 ca marche
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, les deux fonctionnent en même temps : la console passe par le câble série, le port 3 par l'adaptateur Ethernet. Je regarde si c'est déjà branché.
+
+Oui, ça marche, et **vous pouvez même garder le Wi-Fi** pour continuer à me parler. Pour l'instant, votre adaptateur Ethernet n'a **aucun câble actif**, et il est réglé en DHCP. Il reste trois choses à faire.
+
+**1. Branchez** un câble réseau entre l'adaptateur USB du Mac et le **port 3** du switch. Laissez le câble console en place.
+
+**2. Donnez une adresse fixe à l'adaptateur**, dans le Terminal du Mac (pas dans la console du switch) :
+
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+```
+
+**3. Ajoutez la route vers les autres VLAN.** Sans elle, le Mac envoie les pings vers `10.20.40.x` par le Wi-Fi de l'école. Je viens de le vérifier, et c'est probablement aussi ce qui arrivait au Mac de votre pote :
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.10.1
+```
+
+`sudo` demande le mot de passe de votre Mac, donc c'est à vous de lancer ces deux commandes. La route disparaît si vous débranchez l'adaptateur ou redémarrez : il faudra alors la remettre.
+
+**Pour le PC 2** (Windows, port 5) : adresse `10.20.40.50`, masque `255.255.255.0`, passerelle `10.20.40.1`, Wi-Fi coupé.
+
+Dites-moi **« c'est branché »** quand tout est prêt. Je lancerai les trois pings depuis votre Mac et regarderai en même temps ce que voit le switch.
+
+**Après les tests**, pour remettre l'adaptateur en automatique :
+
+```
+sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+```
+
+Il reste aussi `copy working certified` à lancer sur le switch, pour que la configuration survive à un redémarrage. Vous pouvez le faire dès maintenant, sans attendre les PC.
+
+</details>
+
+## Prompt 19 : 14/12/2026 à 14:52
+
+````text
+la j'ai brancher fait tout les commandes et check si c'est bien up
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le lien est actif côté Mac, mais l'adresse et la route ne sont pas bonnes. Je regarde ce que voit le switch.
+
+**Côté switch, le port 3 est bien `UP`** : il voit votre Mac et le routage du VLAN 10 est actif. Le ping échoue à cause de **deux réglages du Mac**, et le PC 2 n'est pas détecté.
+
+| Élément | État |
+|---|---|
+| Port 3, VLAN 10 (`MGMT`) | `UP`, `Forward YES` |
+| Adresse du Mac | `169.254.140.34` au lieu de `10.20.10.50` : l'adaptateur est resté en DHCP |
+| Route du Mac | Passe par `10.10.99.1` au lieu de `10.20.10.1` |
+| PC 2, port 5 (`ACCUEIL`) | `DOWN` : aucun lien sur les ports 5 à 15 |
+| Certification du switch | Toujours `CERTIFY NEEDED` |
+
+## 1. Corriger le Mac
+Dans le **Terminal du Mac**, pas dans la console du switch, copiez ces lignes une par une :
+
+```
+sudo route -n delete -net 10.20.0.0/16 10.10.99.1
+```
+
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+```
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.10.1
+```
+
+Puis testez :
+
+```
+ping -c 3 10.20.10.1
+```
+
+Ce ping doit passer, même sans le PC 2. En revanche, `10.20.40.1` ne répondra pas tant que le VLAN 40 est `DOWN`.
+
+## 2. Vérifier le PC 2
+- Il doit être **allumé, pas en veille**, et branché sur un port de **5 à 15**.
+- Le voyant du port doit s'allumer. Sinon, changez de câble ou de port.
+- Son adresse : `10.20.40.50`, masque `255.255.255.0`, passerelle `10.20.40.1`, Wi-Fi coupé.
+
+## 3. Certifier la configuration
+Dans la **console du switch** :
+
+```
+copy working certified
+```
+
+Dites-moi quand c'est fait et je revérifie tout.
+
+</details>
+
+## Prompt 20 : 14/12/2026 à 14:55
+
+````text
+ping sont passé
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie des deux côtés avant de valider l'issue.
+
+</details>
+
+## Prompt 21 : 14/12/2026 à 14:55
+
+````text
+mais sans le pc 2
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Compris : sans le PC 2, seul le ping vers `10.20.10.1` peut passer. C'est déjà une bonne nouvelle, car cela montre que **l'adresse du Mac, le câble et le port 3 sont bons**.
+
+Par contre, cela ne prouve pas encore le routage entre deux VLAN. Sans machine branchée dans le VLAN 40, `10.20.40.1` reste inactif, donc je laisse l'issue #8 ouverte.
+
+Ma vérification du Mac et du switch est encore en cours. Je vous donne le résultat dès qu'elle se termine. Évitez de taper dans la console du switch d'ici là, pour ne pas mélanger vos commandes avec les miennes.
+
+**En attendant, préparez le PC 2 :**
+- allumé, Wi-Fi coupé, branché sur le port **5** ;
+- adresse `10.20.40.50`, masque `255.255.255.0`, passerelle `10.20.40.1`.
+
+N'importe quel appareil avec une prise réseau peut le remplacer pour ce test, à condition de lui donner ces réglages.
+
+La vérification est terminée : **la liaison entre votre Mac et le switch fonctionne.**
+
+| Test | Résultat |
+|---|---|
+| Adresse du Mac | `10.20.10.50`, correcte |
+| Ping vers `10.20.10.1` | 3 réponses sur 3, environ 1 ms |
+| Le switch voit le Mac | Oui, sur le port 1/3, dans le VLAN 10 |
+| Interface `MGMT` | `UP`, `Forward YES` |
+| Ping vers `10.20.40.1` | Échec, normal sans machine dans le VLAN 40 |
+
+**Il reste deux choses à corriger avant le test avec le PC 2.**
+
+## 1. La route du Mac est toujours fausse
+Elle passe encore par `10.10.99.1`. Même avec le PC 2 branché, le ping échouerait. Dans le **Terminal du Mac** :
+
+```
+sudo route -n delete -net 10.20.0.0/16 10.10.99.1
+```
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.10.1
+```
+
+Vérifiez ensuite :
+
+```
+route -n get 10.20.40.1
+```
+
+La ligne `gateway` doit afficher **`10.20.10.1`**.
+
+## 2. Le switch n'est toujours pas certifié
+Il affiche encore `CERTIFY NEEDED` : un redémarrage risquerait de faire perdre vos VLAN et vos adresses. Dans la **console du switch** :
+
+```
+copy working certified
+```
+
+Cela peut prendre un moment : ne coupez pas le switch et attendez le retour de `->`.
+
+## Ensuite
+Branchez le PC 2 sur le port 5 et dites-moi **« PC 2 branché »**. Je relancerai les pings depuis votre Mac. Si `10.20.40.50` répond, le routage entre VLAN est prouvé : je fermerai l'issue #8 et mettrai à jour le cahier de bord et le journal IA.
+
+</details>
+
+## Prompt 22 : 14/12/2026 à 14:58
+
+````text
+c'est quoi l'ip passerelle et dns que la personne sur windows doit mettre pour le port 5
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Pour le PC Windows sur le **port 5** (VLAN 40, Accueil) :
+
+| Réglage | Valeur |
+|---|---|
+| Adresse IP | `10.20.40.50` |
+| Masque | `255.255.255.0` |
+| Passerelle | `10.20.40.1` |
+| DNS préféré | `10.20.20.10` |
+| DNS auxiliaire | laisser vide |
+
+Le DNS est l'adresse prévue pour le Windows Server. **Il ne répondra pas tant que ce serveur n'est pas installé et branché**, mais ce n'est pas grave : le ping vers une adresse IP n'utilise pas le DNS. Vous pouvez aussi le laisser vide pour ce test.
+
+**Où le mettre sur Windows :**
+1. Appuyez sur **Windows + R**, tapez `ncpa.cpl`, puis Entrée.
+2. Clic droit sur la carte **Ethernet** (pas le Wi-Fi), puis **Propriétés**.
+3. Double-cliquez sur **Protocole Internet version 4 (TCP/IPv4)**.
+4. Choisissez **Utiliser l'adresse IP suivante** et entrez les valeurs.
+5. Validez avec **OK** deux fois, puis coupez le Wi-Fi.
+
+**Test depuis ce PC :**
+
+```
+ping 10.20.40.1
+ping 10.20.10.1
+```
+
+Si les deux répondent, le PC est bien relié et le switch lui répond aussi sur l'autre VLAN. Pour qu'il puisse répondre à **votre** ping, il faudra peut-être autoriser le ping dans son pare-feu, dans une invite de commandes **en administrateur** :
+
+```
+netsh advfirewall firewall add rule name="Ping test" protocol=icmpv4:8,any dir=in action=allow
+```
+
+C'est un réglage temporaire pour le test. Une fois le DHCP en place, il faudra remettre ce PC en **automatique** : il recevra alors son adresse, sa passerelle et son DNS tout seul.
+
+Avant de lancer le test depuis votre Mac, pensez à corriger sa route vers `10.20.10.1`.
+
+</details>
+
+## Prompt 23 : 14/12/2026 à 14:59
+
+````text
+route corriger normalement juste on attends pour le pc 2
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**La route est bonne** : le trafic vers les autres VLAN passe maintenant par `10.20.10.1`, et votre Mac atteint toujours le switch. Les deux autres adresses ne répondent pas encore, ce qui est normal sans le PC 2.
+
+**Pendant que vous attendez,** si ce n'est pas déjà fait, lancez dans la console du switch :
+
+```
+copy working certified
+show running-directory
+```
+
+La deuxième commande doit afficher `CERTIFIED`, et non plus `CERTIFY NEEDED`.
+
+Gardez votre Mac branché sur le port 3 : si vous débranchez l'adaptateur, la route disparaîtra et il faudra la remettre.
+
+Quand le PC 2 est sur le port 5, dites-moi **« PC 2 branché »**. Je vérifierai que le VLAN 40 passe à `UP`, puis je lancerai les pings.
+
+</details>
+
+## Prompt 24 : 14/12/2026 à 14:59
+
+````text
+-> show running-directory 
+
+CONFIGURATION STATUS
+   Running CMM              : PRIMARY,
+   CMM Mode                 : MONO CMM,
+   Current CMM Slot         : 1,
+   Running configuration    : WORKING,
+   Certify/Restore Status   : CERTIFIED
+SYNCHRONIZATION STATUS
+   Running Configuration    : SYNCHRONIZED,
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
+
 </details>
