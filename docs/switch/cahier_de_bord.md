@@ -9,7 +9,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Étape | État |
 |---|---|
 | Accès console | Fait |
-| Plan d'adressage | Fait, masque du réseau de l'école à vérifier |
+| Plan d'adressage | Fait, en attente de réponses sur les portables et le matériel |
 | VLAN et ports | À appliquer et à vérifier sur le switch |
 | Adresses IP et routage | À faire |
 | Relais DHCP | À faire, dépend de SRV-AD |
@@ -28,7 +28,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 
 - **Choix :** `10.20.0.0/16`, découpé en un `/24` par VLAN.
 - **Problème :** nous avions essayé `10.10.0.0/16`, mais cette plage est déjà utilisée par l'école.
-- **Résolution :** retour à `10.20.0.0/16`. Il reste à vérifier le masque du réseau de l'école : s'il est en `255.0.0.0`, `10.20` est pris aussi.
+- **Résolution :** retour à `10.20.0.0/16`. Vérification depuis un Mac connecté au Wi-Fi de l'école : le masque est `255.255.224.0`, donc ce réseau ne couvre pas `10.20`. Le support technique doit encore confirmer que l'école n'utilise pas `10.20` ailleurs.
 
 ### 3. Connexion au port console
 

@@ -135,7 +135,8 @@ Limite connue : les 48 ports cuivre sont tous attribués. Si les 8 portables pas
 - [x] Modèle du switch : Alcatel-Lucent OS6450-P48L
 - [x] Version d'AOS du switch : 6.6.5.77.R02
 - [ ] Licence gigabit du switch
-- [ ] `10.20.0.0/16` n'est pas déjà utilisé par le réseau de l'école (`10.10.x.x` est déjà pris par l'école)
+- [x] Pas de chevauchement direct avec le réseau de l'école : le Wi-Fi est en `10.10.x.x` avec le masque `255.255.224.0`
+- [ ] Faire confirmer par le support technique que l'école n'utilise pas `10.20.x.x` ailleurs
 - [ ] Présence d'un routeur ou pare-feu et d'un point d'accès Wi-Fi
 - [ ] Nombre de machines physiques ou virtuelles disponibles
 - [ ] Accès des partenaires : sur place seulement, ou aussi depuis Internet
