@@ -59,8 +59,8 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
         <div class="card-body">
             <h2 class="h5">Valider la commande</h2>
             <p class="small text-secondary">
-                Les pièces seront <strong>réservées</strong> pour le nombre de boîtes validé.
-                Vous pouvez valider moins de boîtes que demandé si le stock ne suffit pas.
+                Les pièces sont <strong>déjà réservées</strong> depuis la demande. Confirmez le nombre de boîtes :
+                si vous en validez moins, les pièces en trop redeviennent disponibles.
             </p>
 
             <form method="post" action="<?= e(url('commande.valider', ['id' => $commande['id_commande']])) ?>"
@@ -76,7 +76,7 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
                     <div class="form-text">sur <?= e($commande['nb_boites_demandees']) ?> demandée(s)</div>
                 </div>
                 <div class="col-sm-auto pt-sm-4 mt-sm-2">
-                    <button type="submit" class="btn btn-inventaire">Valider et réserver les pièces</button>
+                    <button type="submit" class="btn btn-inventaire">Valider la commande</button>
                 </div>
             </form>
         </div>
@@ -209,12 +209,8 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
                         </thead>
                         <tbody>
                         <?php foreach ($pieces as $p): ?>
-                            <?php
-                            $necessaire = $p['unites_par_boite'] * $nbBoites;
-                            // Avant validation : on signale en rouge les pièces qui manqueraient pour valider.
-                            $manque = $commande['statut'] === 'demandee' && $necessaire > $p['disponible'];
-                            ?>
-                            <tr<?= $manque ? ' class="table-danger"' : '' ?>>
+                            <?php $necessaire = $p['unites_par_boite'] * $nbBoites; ?>
+                            <tr>
                                 <td><?= e($p['libelle']) ?> <span class="text-secondary small"><?= e($p['code_element']) ?></span></td>
                                 <td class="text-end"><?= e($p['unites_par_boite']) ?></td>
                                 <td class="text-end fw-semibold"><?= e($necessaire) ?></td>
@@ -225,7 +221,7 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
                     </table>
                 </div>
                 <p class="small text-secondary mt-2 mb-0">
-                    Disponible = réserve − pièces réservées par les commandes validées, en préparation ou contrôlées.
+                    Disponible = réserve − pièces réservées par les commandes en cours (de la demande jusqu'à la remise).
                     <?php if ($estEngagee): ?>Les pièces de cette commande sont déjà réservées.<?php endif; ?>
                 </p>
             </div>

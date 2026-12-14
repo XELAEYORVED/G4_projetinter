@@ -29,8 +29,11 @@ class CommandeModel extends Model
         'annulee'        => ['Annulée',        'dark'],
     ];
 
-    /** Statuts dont les pièces sont réservées (comptent dans le stock engagé). */
-    public const STATUTS_ENGAGES = ['validee', 'en_preparation', 'controlee'];
+    /**
+     * Statuts dont les pièces sont réservées (comptent dans le stock engagé).
+     * Règle du client : les pièces sont réservées DÈS LA DEMANDE, jusqu'à la remise ou l'annulation.
+     */
+    public const STATUTS_ENGAGES = ['demandee', 'validee', 'en_preparation', 'controlee'];
 
     /** Statuts depuis lesquels on peut encore annuler (tout sauf remise et annulee). */
     public const STATUTS_ANNULABLES = ['demandee', 'validee', 'en_preparation', 'controlee'];
@@ -93,9 +96,9 @@ class CommandeModel extends Model
 
     /**
      * Les pièces nécessaires à la commande : pour chaque élément du modèle,
-     * unités par boîte, quantité engagée (si validée) et disponible actuel.
+     * unités par boîte, quantité engagée par cette commande et disponible actuel.
      *
-     * Disponible = réserve − pièces engagées par les commandes validées / en préparation / contrôlées.
+     * Disponible = réserve − pièces engagées par les commandes demandées, validées, en préparation ou contrôlées.
      *
      * @return array<int, array<string, mixed>>
      */
@@ -110,7 +113,7 @@ class CommandeModel extends Model
                        FROM engagement e2
                        JOIN commande c2 ON c2.id_commande = e2.id_commande
                        WHERE e2.id_element = el.id_element
-                         AND c2.statut IN ('validee', 'en_preparation', 'controlee')
+                         AND c2.statut IN (" . self::sqlStatutsEngages() . ")
                    ), 0) AS disponible
             FROM commande c
             JOIN composition_modele cm ON cm.id_modele = c.id_modele
@@ -145,22 +148,65 @@ class CommandeModel extends Model
     }
 
     /**
-     * Valide une commande « demandee » et réserve ses pièces, en UNE transaction :
-     * soit tout est enregistré (engagements + statut), soit rien.
+     * Crée une commande « demandee » ET réserve tout de suite ses pièces (règle du client :
+     * « les pièces sont réservées à la demande »), en UNE transaction.
      *
-     * Les lignes des éléments sont verrouillées (FOR UPDATE) : si deux personnes de la réserve
-     * valident en même temps, la seconde attend la fin de la première et voit son stock à jour.
-     * On ne peut donc jamais réserver deux fois les mêmes pièces.
+     * Les lignes des éléments du modèle sont verrouillées (FOR UPDATE) : deux demandes simultanées
+     * sur les mêmes pièces passent l'une après l'autre, la seconde voit le stock déjà réservé.
      *
-     * @return string[] messages d'erreur (pièces manquantes, statut changé) ; tableau vide = validée
+     * @return array{id: ?int, erreurs: string[]} id de la commande créée, ou erreurs (pièces manquantes)
+     */
+    public function creer(int $idPartenaire, int $idModele, int $nbBoites): array
+    {
+        $this->db->beginTransaction();
+        try {
+            $erreurs = $this->verifierStock($idModele, $nbBoites);
+            if ($erreurs !== []) {
+                $this->db->rollBack();
+                return ['id' => null, 'erreurs' => $erreurs];
+            }
+
+            $id = $this->create([
+                'code_commande'       => $this->prochainCode(),
+                'nb_boites_demandees' => $nbBoites,
+                'statut'              => 'demandee',
+                'id_partenaire'       => $idPartenaire,
+                'id_modele'           => $idModele,
+            ]);
+
+            // Une ligne d'engagement par pièce : unités par boîte × boîtes demandées.
+            $this->query('
+                INSERT INTO engagement (id_commande, id_element, quantite_engagee)
+                SELECT :id, cm.id_element, cm.unites_par_boite * :nb
+                FROM composition_modele cm
+                WHERE cm.id_modele = :modele',
+                ['id' => $id, 'nb' => $nbBoites, 'modele' => $idModele]);
+
+            $this->db->commit();
+            return ['id' => $id, 'erreurs' => []];
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * La réserve confirme la commande : nombre de boîtes validé entre 1 et le nombre demandé.
+     * Les pièces sont DÉJÀ réservées depuis la demande : si on valide moins de boîtes,
+     * les engagements sont recalculés à la baisse et le surplus redevient disponible.
+     * Une transaction : engagements et statut changent ensemble, ou pas du tout.
+     *
+     * @return string[] messages d'erreur ; tableau vide = validée
      */
     public function valider(int $id, int $nbBoites, int $idValidateur): array
     {
         $this->db->beginTransaction();
         try {
-            // 1. La commande, verrouillée : son statut ne peut pas changer pendant qu'on travaille.
+            // La commande, verrouillée : son statut ne peut pas changer pendant qu'on travaille.
             $commande = $this->query(
-                'SELECT statut, id_modele FROM commande WHERE id_commande = :id FOR UPDATE',
+                'SELECT statut FROM commande WHERE id_commande = :id FOR UPDATE',
                 ['id' => $id]
             )->fetch();
             if ($commande === false || $commande['statut'] !== 'demandee') {
@@ -168,44 +214,15 @@ class CommandeModel extends Model
                 return ['Cette commande n\'est plus au statut « demandée » : elle a peut-être déjà été traitée.'];
             }
 
-            // 2. Les éléments du modèle, verrouillés, avec la quantité déjà engagée ailleurs.
-            $pieces = $this->query("
-                SELECT el.id_element, el.libelle, el.unites_en_reserve, cm.unites_par_boite
-                FROM composition_modele cm
-                JOIN element el ON el.id_element = cm.id_element
-                WHERE cm.id_modele = :modele
-                FOR UPDATE", ['modele' => $commande['id_modele']])->fetchAll();
+            // Engagement de chaque pièce = unités par boîte × boîtes validées (≤ demandées : ne peut que baisser).
+            $this->query('
+                UPDATE engagement en
+                JOIN commande c            ON c.id_commande = en.id_commande
+                JOIN composition_modele cm ON cm.id_modele = c.id_modele AND cm.id_element = en.id_element
+                SET en.quantite_engagee = cm.unites_par_boite * :nb
+                WHERE en.id_commande = :id',
+                ['nb' => $nbBoites, 'id' => $id]);
 
-            $erreurs = [];
-            foreach ($pieces as $p) {
-                $engage = (int) $this->query("
-                    SELECT COALESCE(SUM(en.quantite_engagee), 0)
-                    FROM engagement en
-                    JOIN commande c ON c.id_commande = en.id_commande
-                    WHERE en.id_element = :element
-                      AND c.statut IN ('validee', 'en_preparation', 'controlee')",
-                    ['element' => $p['id_element']])->fetchColumn();
-
-                $disponible = $p['unites_en_reserve'] - $engage;
-                $necessaire = $p['unites_par_boite'] * $nbBoites;
-                if ($necessaire > $disponible) {
-                    $erreurs[] = "{$p['libelle']} : il en faut $necessaire, il n'en reste que $disponible de disponible(s).";
-                }
-            }
-            if ($erreurs !== []) {
-                $this->db->rollBack();
-                return $erreurs;
-            }
-
-            // 3. Une ligne d'engagement par pièce : unités par boîte × boîtes validées.
-            foreach ($pieces as $p) {
-                $this->query(
-                    'INSERT INTO engagement (id_commande, id_element, quantite_engagee) VALUES (:c, :e, :q)',
-                    ['c' => $id, 'e' => $p['id_element'], 'q' => $p['unites_par_boite'] * $nbBoites]
-                );
-            }
-
-            // 4. La commande passe au statut « validee ».
             $this->query("
                 UPDATE commande
                 SET statut = 'validee', nb_boites_validees = :nb, date_validation = NOW(), id_validateur = :v
@@ -215,12 +232,67 @@ class CommandeModel extends Model
             $this->db->commit();
             return [];
         } catch (Throwable $e) {
-            // Erreur imprévue (SQL…) : on annule tout ce qui a été fait, puis on laisse remonter l'erreur.
             if ($this->db->inTransaction()) {
                 $this->db->rollBack();
             }
             throw $e;
         }
+    }
+
+    /**
+     * Vérifie que le disponible de chaque pièce du modèle suffit pour $nbBoites boîtes.
+     * À appeler DANS une transaction : verrouille les éléments (FOR UPDATE).
+     *
+     * @return string[] une phrase par pièce manquante ; vide = stock suffisant
+     */
+    private function verifierStock(int $idModele, int $nbBoites): array
+    {
+        $pieces = $this->query('
+            SELECT el.id_element, el.libelle, el.unites_en_reserve, cm.unites_par_boite
+            FROM composition_modele cm
+            JOIN element el ON el.id_element = cm.id_element
+            WHERE cm.id_modele = :modele
+            FOR UPDATE', ['modele' => $idModele])->fetchAll();
+
+        $erreurs = [];
+        foreach ($pieces as $p) {
+            $engage = (int) $this->query('
+                SELECT COALESCE(SUM(en.quantite_engagee), 0)
+                FROM engagement en
+                JOIN commande c ON c.id_commande = en.id_commande
+                WHERE en.id_element = :element AND c.statut IN (' . self::sqlStatutsEngages() . ')',
+                ['element' => $p['id_element']])->fetchColumn();
+
+            $disponible = $p['unites_en_reserve'] - $engage;
+            $necessaire = $p['unites_par_boite'] * $nbBoites;
+            if ($necessaire > $disponible) {
+                $erreurs[] = "{$p['libelle']} : il en faut $necessaire, il n'en reste que $disponible de disponible(s).";
+            }
+        }
+
+        return $erreurs;
+    }
+
+    /** Code de la prochaine commande de l'année : CMD-2026-0007. L'UNIQUE en base empêche tout doublon. */
+    private function prochainCode(): string
+    {
+        $prefixe = 'CMD-' . date('Y') . '-';
+        $dernier = (int) $this->query(
+            'SELECT COALESCE(MAX(CAST(SUBSTRING(code_commande, 10) AS UNSIGNED)), 0)
+             FROM commande WHERE code_commande LIKE :prefixe',
+            ['prefixe' => $prefixe . '%']
+        )->fetchColumn();
+
+        return $prefixe . str_pad((string) ($dernier + 1), 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * Liste SQL des statuts engagés : 'demandee', 'validee', …
+     * Ces valeurs sont des constantes de la classe (jamais une saisie) : on peut les écrire dans le SQL.
+     */
+    private static function sqlStatutsEngages(): string
+    {
+        return "'" . implode("', '", self::STATUTS_ENGAGES) . "'";
     }
 
     /**

@@ -22,7 +22,7 @@ Lecture des cardinalités :
 | COMPOSER | Un modèle contient **au moins un** élément ; un élément entre dans 0 à n modèles. `unites_par_boite` dépend du couple (modèle, élément). |
 | PASSER | Une commande est passée par **un seul** partenaire ; un partenaire passe 0 à n commandes. |
 | PORTER SUR | Une commande (= une série) porte sur **un seul** modèle de boîte ; un modèle est commandé 0 à n fois. |
-| ENGAGER | À la validation, une commande réserve des quantités de 0 à n éléments ; un élément est engagé dans 0 à n commandes. `quantite_engagee` dépend du couple (commande, élément). |
+| ENGAGER | Dès la demande (réponse du client), une commande réserve des quantités de 0 à n éléments ; un élément est engagé dans 0 à n commandes. `quantite_engagee` dépend du couple (commande, élément). |
 | VALIDER | Une commande est validée par **0 ou 1** employé de la coordination (0 = pas encore validée). |
 | REMETTRE | Une commande est remise par **0 ou 1** employé de l'accueil (0 = pas encore remise). |
 | CONCERNER | Un contrôle porte sur **une seule** commande ; une commande peut avoir 0 à n contrôles (un nouveau contrôle après un échec). |
@@ -93,7 +93,8 @@ Notions POO à savoir expliquer :
 Méthodes métier qui répondent au CDC :
 - `ModeleModel::boitesRealisables()` → nombre de boîtes possibles + **pièce limitante**.
 - `ElementModel::disponible()` → réserve − quantités engagées.
-- `CommandeModel::valider()` → enregistre la validation **et** appelle l'engagement des éléments dans une même transaction (tout ou rien).
+- `CommandeModel::creer()` → crée la commande **et** réserve ses pièces dans une même transaction (tout ou rien) ; refusée si une pièce manque.
+- `CommandeModel::valider()` → confirme le nombre de boîtes et recalcule les engagements à la baisse, dans une transaction.
 - `ControleModel::dernierControle()` → la remise est refusée si le dernier contrôle n'est pas conforme.
 - `DocumentModel::findPourPartenaire()` → ne renvoie un document que s'il appartient à une commande du partenaire **et** qu'il est visible.
 
@@ -102,7 +103,7 @@ Méthodes métier qui répondent au CDC :
 | Choix | Lien avec le CDC / justification |
 |---|---|
 | **COMMANDE = une série d'un seul modèle** | « Les associations doivent pouvoir demander une série. » Une association qui veut deux jeux passe deux commandes. |
-| **Table `engagement`** (quantités réservées par commande) | Problème n°2 du CDC : le pion « déjà prévu pour une autre série » n'apparaissait pas dans le relevé. **Disponible = `unites_en_reserve` − somme des `quantite_engagee` des commandes validées pas encore remises.** La quantité est figée à la validation : si la composition du modèle change ensuite, la commande en cours n'est pas faussée. |
+| **Table `engagement`** (quantités réservées par commande) | Problème n°2 du CDC : le pion « déjà prévu pour une autre série » n'apparaissait pas dans le relevé. **Disponible = `unites_en_reserve` − somme des `quantite_engagee` des commandes en cours (demandées, validées, en préparation, contrôlées).** Les pièces sont réservées **dès la demande** (réponse n°1 du client), puis la quantité est recalculée à la validation. Elle est figée dans `engagement` : si la composition du modèle change ensuite, la commande en cours n'est pas faussée. |
 | **Boîtes réalisables et pièce limitante calculées, pas stockées** | Boîtes possibles = min sur les éléments du modèle de ⌊disponible ÷ `unites_par_boite`⌋. L'élément qui donne ce minimum est la pièce limitante. Une valeur calculée ne peut pas devenir fausse. |
 | **Table `controle`** | Problème n°1 : il manquait un dé. Un contrôle enregistre les boîtes contrôlées et conformes. Une commande ne peut être remise qu'après un contrôle « conforme » (règle en PHP). |
 | **Bon de retrait et fiche de fabrication générés à la volée** | Ils sont construits à partir de la base, donc n'importe quel poste peut les réimprimer si le poste de préparation tombe en panne (« continuer à travailler »). La table `document` sert aux fichiers déposés (fichiers apportés par le partenaire, pièces internes). |

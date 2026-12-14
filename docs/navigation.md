@@ -32,7 +32,7 @@ Un employé qui change d'équipe change de groupe AD : son rôle est recopié à
 |---|:-:|:-:|:-:|:-:|:-:|
 | Voir les commandes (`commande.index`, `commande.show`) | ✔ | ✔ | ✔ | ✔ | ses commandes |
 | Demander une série (`commande.create/store`) | | | | | ✔ |
-| Valider + engager les pièces (`commande.valider`) | | | ✔ | ✔ | |
+| Valider (confirmer le nombre de boîtes) (`commande.valider`) | | | ✔ | ✔ | |
 | Passer en préparation (`commande.preparer`) | | ✔ | | ✔ | |
 | Fiche de fabrication (`commande.fiche`) | | ✔ | ✔ | ✔ | ✘ interne |
 | Enregistrer un contrôle (`controle.create/store`) | | ✔ | ✔ | ✔ | |
@@ -48,7 +48,7 @@ Un employé qui change d'équipe change de groupe AD : son rôle est recopié à
 
 ## 4. Cycle de vie d'une commande
 
-`demandee` → (RES valide, pièces engagées) → `validee` → (ATL) → `en_preparation` → (contrôle conforme) → `controlee` → (ACC remet, stock diminué) → `remise`.
+`demandee` (pièces réservées dès la demande) → (RES valide, engagements recalculés) → `validee` → (ATL) → `en_preparation` → (contrôle conforme) → `controlee` → (ACC remet, stock diminué) → `remise`.
 
 - Contrôle **non conforme** → retour en `en_preparation` (problème n°1 du CDC : plus de série remise sans vérification).
 - `annulee` possible tant que la commande n'est pas remise : les quantités engagées sont libérées.

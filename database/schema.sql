@@ -196,8 +196,9 @@ CREATE TABLE commande (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ENGAGEMENT (#id_commande, #id_element, quantite_engagee) — association ENGAGER (n-n)
+-- Les pièces sont réservées dès la demande (règle du client).
 -- Disponible d'un élément = unites_en_reserve − somme des quantite_engagee des commandes
--- au statut validee, en_preparation ou controlee.
+-- au statut demandee, validee, en_preparation ou controlee.
 CREATE TABLE engagement (
     id_commande         INT UNSIGNED NOT NULL,
     id_element          INT UNSIGNED NOT NULL,
