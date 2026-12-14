@@ -203,17 +203,20 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
                         <tr>
                             <th scope="col">Élément</th>
                             <th scope="col" class="text-end">Par boîte</th>
-                            <th scope="col" class="text-end">Nécessaire</th>
-                            <th scope="col" class="text-end">Disponible</th>
+                            <th scope="col" class="text-end">Réservé pour<br>cette commande</th>
+                            <th scope="col" class="text-end">En stock</th>
+                            <th scope="col" class="text-end">Encore libre</th>
                         </tr>
                         </thead>
                         <tbody>
                         <?php foreach ($pieces as $p): ?>
-                            <?php $necessaire = $p['unites_par_boite'] * $nbBoites; ?>
                             <tr>
                                 <td><?= e($p['libelle']) ?> <span class="text-secondary small"><?= e($p['code_element']) ?></span></td>
                                 <td class="text-end"><?= e($p['unites_par_boite']) ?></td>
-                                <td class="text-end fw-semibold"><?= e($necessaire) ?></td>
+                                <td class="text-end fw-semibold">
+                                    <?= $estEngagee && $p['quantite_engagee'] !== null ? e($p['quantite_engagee']) : '<span class="text-secondary">—</span>' ?>
+                                </td>
+                                <td class="text-end"><?= e($p['unites_en_reserve']) ?></td>
                                 <td class="text-end"><?= e($p['disponible']) ?></td>
                             </tr>
                         <?php endforeach; ?>
@@ -221,8 +224,10 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
                     </table>
                 </div>
                 <p class="small text-secondary mt-2 mb-0">
-                    Disponible = réserve − pièces réservées par les commandes en cours (de la demande jusqu'à la remise).
-                    <?php if ($estEngagee): ?>Les pièces de cette commande sont déjà réservées.<?php endif; ?>
+                    <strong>En stock</strong> : ce qu'il y a physiquement dans la réserve.
+                    <strong>Encore libre</strong> : en stock − tout ce qui est réservé par les commandes en cours
+                    (de la demande jusqu'à la remise), celle-ci comprise.
+                    <?php if (!$estEngagee): ?>Cette commande ne réserve plus de pièces (<?= e(mb_strtolower($libelleStatut)) ?>).<?php endif; ?>
                 </p>
             </div>
         </div>
