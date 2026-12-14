@@ -10,7 +10,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 |---|---|
 | Accès console | Fait |
 | Plan d'adressage | Fait |
-| VLAN et ports | Fait et vérifié, enregistrement à confirmer |
+| VLAN et ports | Fait, vérifié et enregistré |
 | Adresses IP et routage | En cours |
 | Relais DHCP | À faire, dépend de SRV-AD |
 | Accès administrateur sécurisé | À faire |
@@ -76,7 +76,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 
 - **Choix :** 9 VLAN créés, et les 50 ports répartis selon le plan. Les ports SFP+ inutilisés (1/49 et 1/50) sont dans le VLAN 999, qui est désactivé.
 - **Problème :** un port appartient toujours à un VLAN. Sans configuration, les 50 ports étaient tous dans le VLAN 1, donc dans le même réseau.
-- **Résolution :** VLAN créés puis ports attribués par la console. Vérifié avec `show vlan` et `show vlan port` : plus aucun port dans le VLAN 1. Pas encore testé avec des machines branchées.
+- **Résolution :** VLAN créés puis ports attribués par la console. Vérifié avec `show vlan` et `show vlan port` : plus aucun port dans le VLAN 1. Enregistré avec `write memory`. Pas encore testé avec des machines branchées.
 
 ## Modèle d'entrée
 

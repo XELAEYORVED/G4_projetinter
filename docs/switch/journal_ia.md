@@ -412,6 +412,69 @@ Si vous avez déjà fait cette partie, envoyez-moi directement le résultat de `
 <details>
 <summary>Réponse de l'IA</summary>
 
+Les 50 ports sont tous dans le bon VLAN. Je mets à jour les documents et les issues.
+
+**Les VLAN et les ports sont bons**, tout correspond au plan. J'ai mis à jour le cahier de bord, le journal IA et les issues, puis publié.
+
+Il reste une case à cocher dans l'issue #7, l'enregistrement. Si vous ne l'avez pas fait depuis l'attribution des ports, tapez :
+
+```
+write memory
+```
+
+Confirmez-moi que c'est passé sans erreur, et je fermerai la #7.
+
+## Issue #8 : les adresses IP
+
+Chaque VLAN reçoit l'adresse en `.1`, qui sera la **passerelle** de ses machines. C'est ce qui permet au switch de faire passer le trafic d'un VLAN à l'autre.
+
+```
+ip interface "MGMT" address 10.20.10.1 mask 255.255.255.0 vlan 10
+ip interface "SERVEURS" address 10.20.20.1 mask 255.255.255.0 vlan 20
+ip interface "DMZ" address 10.20.30.1 mask 255.255.255.0 vlan 30
+ip interface "ACCUEIL" address 10.20.40.1 mask 255.255.255.0 vlan 40
+```
+
+```
+ip interface "ASSEMBLAGE" address 10.20.50.1 mask 255.255.255.0 vlan 50
+ip interface "RESERVE" address 10.20.60.1 mask 255.255.255.0 vlan 60
+ip interface "IMPRIMANTES" address 10.20.70.1 mask 255.255.255.0 vlan 70
+ip interface "EXTERNE" address 10.20.80.1 mask 255.255.255.0 vlan 80
+show ip interface
+```
+
+Les interfaces seront sans doute affichées `DOWN` : c'est normal, une interface ne s'active que si une machine est branchée dans son VLAN.
+
+## Premier vrai test
+
+Prenez deux PC :
+
+| | PC 1 | PC 2 |
+|---|---|---|
+| Port | 1/3 | 1/5 |
+| Adresse | 10.20.10.50 | 10.20.40.50 |
+| Masque | 255.255.255.0 | 255.255.255.0 |
+| Passerelle | 10.20.10.1 | 10.20.40.1 |
+
+1. Depuis le PC 1 : `ping 10.20.10.1` (sa passerelle).
+2. Puis `ping 10.20.40.1` (la passerelle de l'autre VLAN).
+3. Enfin `ping 10.20.40.50` (le PC 2).
+
+Si seul le dernier échoue, c'est probablement le pare-feu Windows du PC 2, qui bloque souvent le ping.
+
+Envoyez-moi `show ip interface` et le résultat des pings. Tant que les ACL ne sont pas en place, tous les VLAN peuvent communiquer entre eux : c'est attendu à cette étape.
+
+</details>
+
+## Prompt 9 : 14/12/2026 à 12:17
+
+````text
+write memory passé sans erreur
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
 *Réponse en cours.*
 
 </details>
