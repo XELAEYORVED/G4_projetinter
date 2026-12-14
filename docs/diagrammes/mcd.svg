@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1080" viewBox="0 0 1700 1080" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<defs><marker id="fleche" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f3a5f"/></marker><marker id="heritage" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="16" markerHeight="16" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.2"/></marker><marker id="ouverte" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f3a5f" stroke-width="1.4"/></marker></defs>
+<rect width="1700" height="1080" fill="#ffffff"/>
+<text x="20" y="32" font-size="20" font-weight="bold" fill="#1f3a5f">MCD — L'Inventaire (Merise)</text>
+<polyline points="1456.8,930.0 1349.6,930.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1106.8,930.0 1230.4,930.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1530.0,847.0 1530.0,735.0 1345.0,735.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1100.0,603.0 1100.0,735.0 1235.0,735.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1530.0,513.0 1530.0,433.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1530.0,288.0 1530.0,377.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1456.8,560.0 1362.8,560.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1110.4,560.0 1217.2,560.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1460.0,250.0 1346.0,250.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1110.4,465.0 1290.0,465.0 1290.0,270.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1030.0,603.0 1030.0,715.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1030.0,838.0 1030.0,755.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1030.0,437.0 1030.0,350.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1030.0,214.0 1030.0,310.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="953.2,930.0 815.0,930.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="515.0,594.0 515.0,930.0 705.0,930.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="946.0,140.0 815.0,140.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="515.0,446.0 515.0,140.0 705.0,140.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="949.6,560.0 815.0,560.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="540.0,560.0 705.0,560.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="949.6,480.0 815.0,480.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="540.0,480.0 705.0,480.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="420.0,594.0 420.0,910.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="210.0,930.0 353.2,930.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="140.0,558.0 140.0,705.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="140.0,874.0 140.0,745.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="210.0,520.0 244.0,520.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="400.0,520.0 356.0,520.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="420.0,178.0 420.0,310.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="420.0,446.0 420.0,350.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<rect x="350.0" y="102.0" width="140.0" height="76.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="350.0" y="102.0" width="140.0" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="420.0" y="122.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">ROLE</text>
+<text x="362.0" y="147.0" text-decoration="underline" font-weight="bold" fill="#222">code_role</text>
+<text x="362.0" y="165.0" fill="#222">libelle</text>
+<rect x="946.0" y="66.0" width="168.0" height="148.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="946.0" y="66.0" width="168.0" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1030.0" y="86.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">CONTROLE</text>
+<text x="958.0" y="111.0" text-decoration="underline" font-weight="bold" fill="#222">id_controle</text>
+<text x="958.0" y="129.0" fill="#222">date_controle</text>
+<text x="958.0" y="147.0" fill="#222">nb_boites_controlees</text>
+<text x="958.0" y="165.0" fill="#222">nb_boites_conformes</text>
+<text x="958.0" y="183.0" fill="#222">resultat</text>
+<text x="958.0" y="201.0" fill="#222">remarque</text>
+<rect x="1460.0" y="212.0" width="140.0" height="76.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1460.0" y="212.0" width="140.0" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1530.0" y="232.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">MODELE</text>
+<text x="1472.0" y="257.0" text-decoration="underline" font-weight="bold" fill="#222">code_modele</text>
+<text x="1472.0" y="275.0" fill="#222">nom</text>
+<rect x="70.0" y="482.0" width="140.0" height="76.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="70.0" y="482.0" width="140.0" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="140.0" y="502.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">DEPARTEMENT</text>
+<text x="82.0" y="527.0" text-decoration="underline" font-weight="bold" fill="#222">code_departement</text>
+<text x="82.0" y="545.0" fill="#222">libelle</text>
+<rect x="400.0" y="446.0" width="140.0" height="148.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="400.0" y="446.0" width="140.0" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="470.0" y="466.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">EMPLOYE</text>
+<text x="412.0" y="491.0" text-decoration="underline" font-weight="bold" fill="#222">code_employe</text>
+<text x="412.0" y="509.0" fill="#222">prenom</text>
+<text x="412.0" y="527.0" fill="#222">nom</text>
+<text x="412.0" y="545.0" fill="#222">fonction</text>
+<text x="412.0" y="563.0" fill="#222">identifiant</text>
+<text x="412.0" y="581.0" fill="#222">actif</text>
+<rect x="949.6" y="437.0" width="160.8" height="166.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="949.6" y="437.0" width="160.8" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1030.0" y="457.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">COMMANDE</text>
+<text x="961.6" y="482.0" text-decoration="underline" font-weight="bold" fill="#222">code_commande</text>
+<text x="961.6" y="500.0" fill="#222">nb_boites_demandees</text>
+<text x="961.6" y="518.0" fill="#222">nb_boites_validees</text>
+<text x="961.6" y="536.0" fill="#222">statut</text>
+<text x="961.6" y="554.0" fill="#222">date_demande</text>
+<text x="961.6" y="572.0" fill="#222">date_validation</text>
+<text x="961.6" y="590.0" fill="#222">date_remise</text>
+<rect x="1456.8" y="513.0" width="146.4" height="94.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1456.8" y="513.0" width="146.4" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1530.0" y="533.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">ELEMENT</text>
+<text x="1468.8" y="558.0" text-decoration="underline" font-weight="bold" fill="#222">code_element</text>
+<text x="1468.8" y="576.0" fill="#222">libelle</text>
+<text x="1468.8" y="594.0" fill="#222">unites_en_reserve</text>
+<rect x="70.0" y="874.0" width="140.0" height="112.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="70.0" y="874.0" width="140.0" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="140.0" y="894.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">MATERIEL</text>
+<text x="82.0" y="919.0" text-decoration="underline" font-weight="bold" fill="#222">code_materiel</text>
+<text x="82.0" y="937.0" fill="#222">type</text>
+<text x="82.0" y="955.0" fill="#222">usage</text>
+<text x="82.0" y="973.0" fill="#222">connecte_reseau</text>
+<rect x="953.2" y="838.0" width="153.6" height="184.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="953.2" y="838.0" width="153.6" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1030.0" y="858.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">DOCUMENT</text>
+<text x="965.2" y="883.0" text-decoration="underline" font-weight="bold" fill="#222">id_document</text>
+<text x="965.2" y="901.0" fill="#222">titre</text>
+<text x="965.2" y="919.0" fill="#222">nom_original</text>
+<text x="965.2" y="937.0" fill="#222">contenu</text>
+<text x="965.2" y="955.0" fill="#222">type_mime</text>
+<text x="965.2" y="973.0" fill="#222">taille</text>
+<text x="965.2" y="991.0" fill="#222">visible_partenaire</text>
+<text x="965.2" y="1009.0" fill="#222">depose_le</text>
+<rect x="1456.8" y="847.0" width="146.4" height="166.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1456.8" y="847.0" width="146.4" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1530.0" y="867.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">PARTENAIRE</text>
+<text x="1468.8" y="892.0" text-decoration="underline" font-weight="bold" fill="#222">id_partenaire</text>
+<text x="1468.8" y="910.0" fill="#222">organisation</text>
+<text x="1468.8" y="928.0" fill="#222">prenom</text>
+<text x="1468.8" y="946.0" fill="#222">nom</text>
+<text x="1468.8" y="964.0" fill="#222">email</text>
+<text x="1468.8" y="982.0" fill="#222">mot_de_passe_hash</text>
+<text x="1468.8" y="1000.0" fill="#222">telephone</text>
+<ellipse cx="420" cy="330" rx="55.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="420" y="334" text-anchor="middle" font-weight="bold" fill="#7a4a00">AVOIR</text>
+<ellipse cx="300" cy="520" rx="56.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="300" y="524" text-anchor="middle" font-weight="bold" fill="#7a4a00">APPARTENIR</text>
+<ellipse cx="140" cy="725" rx="56.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="140" y="729" text-anchor="middle" font-weight="bold" fill="#7a4a00">ÊTRE SITUÉ</text>
+<ellipse cx="420" cy="930" rx="66.8" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="420" y="934" text-anchor="middle" font-weight="bold" fill="#7a4a00">ÊTRE ATTRIBUÉ</text>
+<ellipse cx="760" cy="140" rx="55.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="760" y="144" text-anchor="middle" font-weight="bold" fill="#7a4a00">RÉALISER</text>
+<ellipse cx="760" cy="480" rx="55.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="760" y="484" text-anchor="middle" font-weight="bold" fill="#7a4a00">VALIDER</text>
+<ellipse cx="760" cy="560" rx="55.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="760" y="564" text-anchor="middle" font-weight="bold" fill="#7a4a00">REMETTRE</text>
+<ellipse cx="760" cy="930" rx="55.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="760" y="934" text-anchor="middle" font-weight="bold" fill="#7a4a00">DÉPOSER</text>
+<ellipse cx="1030" cy="330" rx="55.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="1030" y="334" text-anchor="middle" font-weight="bold" fill="#7a4a00">CONCERNER</text>
+<ellipse cx="1030" cy="735" rx="63.2" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="1030" y="739" text-anchor="middle" font-weight="bold" fill="#7a4a00">ÊTRE JOINT À</text>
+<ellipse cx="1290" cy="250" rx="56.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="1290" y="254" text-anchor="middle" font-weight="bold" fill="#7a4a00">PORTER SUR</text>
+<ellipse cx="1290" cy="560" rx="72.8" ry="28.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="1290" y="556" text-anchor="middle" font-weight="bold" fill="#7a4a00">ENGAGER</text>
+<line x1="1231.2" y1="562" x2="1348.8" y2="562" stroke="#b26b00"/>
+<text x="1290" y="578" text-anchor="middle" font-size="11" fill="#222">quantite_engagee</text>
+<ellipse cx="1530" cy="405" rx="72.8" ry="28.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="1530" y="401" text-anchor="middle" font-weight="bold" fill="#7a4a00">COMPOSER</text>
+<line x1="1471.2" y1="407" x2="1588.8" y2="407" stroke="#b26b00"/>
+<text x="1530" y="423" text-anchor="middle" font-size="11" fill="#222">unites_par_boite</text>
+<ellipse cx="1290" cy="735" rx="55.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="1290" y="739" text-anchor="middle" font-weight="bold" fill="#7a4a00">PASSER</text>
+<ellipse cx="1290" cy="930" rx="59.6" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="1290" y="934" text-anchor="middle" font-weight="bold" fill="#7a4a00">TRANSMETTRE</text>
+<text x="427.0" y="428.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="427.0" y="204.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="376.0" y="513.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="234.0" y="513.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="147.0" y="856.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="147.0" y="584.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="234.0" y="923.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="427.0" y="620.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="564.0" y="473.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="925.6" y="473.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="564.0" y="553.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="925.6" y="553.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="522.0" y="428.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="922.0" y="133.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="522.0" y="620.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="929.2" y="923.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="1037.0" y="240.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1037.0" y="419.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="1037.0" y="820.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1037.0" y="629.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="1134.4" y="458.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1436.0" y="243.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="1134.4" y="553.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="1432.8" y="553.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="1537.0" y="314.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,n</text>
+<text x="1537.0" y="495.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="1107.0" y="629.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1537.0" y="829.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="1130.8" y="923.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="1432.8" y="923.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="20" y="1045" font-size="11.5" fill="#555">Rectangle = entité (identifiant souligné) · Ellipse = association (attribut porté sous le trait) · Cardinalité (min,max) écrite côté entité.</text>
+</svg>
