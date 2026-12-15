@@ -7,6 +7,15 @@
 - Roles installés : Active Directory (AD DS), DNS, DHCP
 - Clients : VLAN 40 (ACC), 50 (ATL), 60 (RES), adresses données par DHCP
 
+flowchart LR
+    U1[Utilisateurs Accueil] --> GG_acc
+    U2[Utilisateurs Assemblage] --> GG_ass
+    U3[Utilisateurs Reserve] --> GG_res
+    GG_acc --> GL_acc_r
+    GG_ass --> GL_ass_rw
+    GL_acc_r -->|Lecture| D[Fiches de fabrication]
+    GL_ass_rw -->|Modification| D
+
 ## 2. Préparation de SRV-AD
 
 | Paramètre | Valeur |
@@ -56,20 +65,6 @@ Enregistrements (A) créés dans la zone `inventaire.lan` :
 ## 6. Unités d'organisation et utilisateurs
 
 Une UO par département : `ACC`, `ATL`, `RES`.
-
-inventaire.lan
-├── Accueil (UO)
-├── Assemblage (UO)
-├── Reserve (UO)
-├── Admin (UO)
-└── Groups (UO)
-    ├── Groupes globaux (GG)
-    │   ├── GG_acc
-    │   ├── GG_ass
-    │   └── GG_res
-    └── Groupes locaux (GL)
-        ├── GL_acc_r
-        └── GL_ass_rw
 
 <img width="161" height="115" alt="image" src="https://github.com/user-attachments/assets/db79bed4-b802-462f-87e9-b857730baf18" />
 
