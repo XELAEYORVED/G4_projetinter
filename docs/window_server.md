@@ -7,8 +7,6 @@
 - Roles installés : Active Directory (AD DS), DNS, DHCP
 - Clients : VLAN 40 (ACC), 50 (ATL), 60 (RES), adresses données par DHCP
 
-![Schéma du réseau](screens/00_schema_reseau.png)
-
 ## 2. Préparation de SRV-AD
 
 | Paramètre | Valeur |
@@ -42,26 +40,19 @@ Le serveur DHCP est dans le VLAN 20, les clients dans d'autres VLAN : le switch 
 
 <img width="283" height="158" alt="image" src="https://github.com/user-attachments/assets/264dbcbd-5cc7-451d-8c20-0999ace341ea" />
 
-Relais DHCP sur le switch (à faire sur le switch réel) :
-
-```
-ip helper address 10.20.20.10
-write memory
-```
+Relais DHCP sur le switch
 
 ## 5. DNS
 
-Enregistrements A créés dans la zone `inventaire.lan` :
+Enregistrements (A) créés dans la zone `inventaire.lan` :
 
 | Nom | Adresse |
 |---|---|
 | intranet.inventaire.lan | 10.20.30.20 |
 | extranet.inventaire.lan | 10.20.30.10 |
 
-Pas de zone inverse : elle n'est pas demandée.
-
-![Enregistrements DNS](screens/07_dns_enregistrements.png)
-![Test nslookup](screens/08_nslookup.png)
+<img width="423" height="77" alt="image" src="https://github.com/user-attachments/assets/881f2453-7ab4-47e0-ab35-cacf6f41762c" />
+<img width="423" height="77" alt="image" src="https://github.com/user-attachments/assets/68c11016-e416-435f-8d57-3e9f228b7a09" />
 
 ## 6. Unités d'organisation et utilisateurs
 
