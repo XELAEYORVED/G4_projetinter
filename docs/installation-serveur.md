@@ -182,7 +182,13 @@ sudo systemctl restart php-fpm
 # test hors application :
 openssl s_client -connect srv-ad.inventaire.lan:636 -brief </dev/null    # doit dire « Verification: OK »
 ```
-Si un employé est refusé alors que son mot de passe AD est bon, la raison exacte est écrite dans `storage/logs/php_errors.log` (« fiche, groupe ou OU de l'application manquant »).
+**LDAPS demande un certificat sur le contrôleur de domaine.** Le plus simple : installer le rôle **AD CS** (Services de certificats Active Directory) en **AC d'entreprise racine**. Le contrôleur de domaine reçoit alors automatiquement un certificat (redémarrer SRV-AD, ou `certutil -pulse`). Exporter ensuite le certificat de l'AC pour SRV-INTRA :
+```powershell
+certutil -ca.cert C:\ca-inventaire.cer          # puis, sous Linux :
+# openssl x509 -inform DER -in ca-inventaire.cer -out ca-inventaire.crt
+```
+
+Si un employé est refusé, la raison exacte est écrite dans `storage/logs/php_errors.log` : ligne `[auth_ldap]` (refus de l'AD : réseau, certificat, mot de passe) ou ligne `[auth]` (mot de passe bon, mais fiche, groupe ou OU manquant). Voir la section 6.
 
 ---
 
@@ -222,6 +228,10 @@ UPDATE partenaire SET mot_de_passe_hash = '$2y$12$…colle-ici…' WHERE email =
 | `SQLSTATE[HY000] [2002]` | `getsebool httpd_can_network_connect_db`, pare-feu SRV-DB | SELinux ou port 3306 fermé |
 | `SQLSTATE[HY000] [1045] Access denied` | `env.php`, `SELECT user,host FROM mysql.user` | Mauvais mot de passe ou mauvaise IP dans `'user'@'IP'` |
 | `command denied … for table` | droits de la section 1 | Droit manquant pour le compte de ce serveur |
-| Login employé refusé | `php_errors.log` | AD injoignable, certificat LDAPS, groupe ou OU |
+| Login employé refusé, `[auth_ldap] … Can't contact LDAP server (-1)` | `getent hosts srv-ad.inventaire.lan`, `openssl s_client` (section 3) | DNS, port 636 fermé, **pas de certificat sur l'AD (rôle AD CS)** ou AC non approuvée, `httpd_can_connect_ldap` |
+| `[auth_ldap] … Invalid credentials (49) … data 52e` | — | Mauvais login ou mot de passe |
+| `[auth_ldap] … data 773` | `Get-ADUser <login> -Properties pwdLastSet` | Mot de passe **à changer à la première connexion** (`ChangePasswordAtLogon`) |
+| `[auth_ldap] … data 533` / `775` | — | Compte désactivé / verrouillé dans l'AD |
+| `[auth] … fiche, groupe ou OU de l'application manquant` | section 3 | Mot de passe AD bon, mais login absent de `employe`, pas membre direct d'un `GG_`, ou hors des 4 OU |
 | Retour permanent au login | barre d'adresse | Site ouvert en `http://` au lieu de `https://` |
 | `AVC denied` | `sudo ausearch -m avc -ts recent` | Règle SELinux manquante |
