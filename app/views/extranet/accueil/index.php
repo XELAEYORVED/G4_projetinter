@@ -46,7 +46,7 @@
         <div class="card-body flex flex-wrap items-center gap-4">
             <span class="grid size-12 place-items-center rounded-2xl bg-surface-2 text-fg ring-1 ring-line"><?= icone('utilisateur', 'size-6') ?></span>
             <div>
-                <h2 class="text-lg font-semibold">Bonjour <?= e($partenaire['prenom']) ?></h2>
+                <h2 class="text-lg font-semibold">Bonjour, <?= e($partenaire['prenom'] . ' ' . $partenaire['nom']) ?></h2>
                 <p class="text-sm text-muted">Espace de <?= e($partenaire['organisation']) ?>.</p>
             </div>
         </div>

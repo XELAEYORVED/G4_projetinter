@@ -5,6 +5,7 @@ $peutModifier = a_le_role(['RES', 'ADM']);
 <?= fil_ariane([['Stock', url('element.index')], [$element['code_element'], null]]) ?>
 
 <div class="page-header anim-entree">
+    <?= tuile_piece($element['libelle'], 'lg') ?>
     <h1 class="page-title"><?= e($element['libelle']) ?></h1>
     <span class="badge badge-light badge-plain font-mono"><?= e($element['code_element']) ?></span>
     <?php if ($element['alerte']): ?><span class="badge badge-warning">Stock bas</span><?php endif; ?>

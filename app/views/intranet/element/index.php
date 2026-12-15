@@ -33,8 +33,11 @@
             <tr<?= $el['alerte'] ? ' class="row-warning"' : '' ?>>
                 <td><a class="font-semibold" href="<?= e(url('element.show', ['id' => $el['id_element']])) ?>"><?= e($el['code_element']) ?></a></td>
                 <td>
-                    <?= e($el['libelle']) ?>
-                    <?php if ($el['alerte']): ?><span class="badge badge-warning ml-1">Stock bas</span><?php endif; ?>
+                    <span class="piece">
+                        <?= tuile_piece($el['libelle']) ?>
+                        <span><?= e($el['libelle']) ?>
+                        <?php if ($el['alerte']): ?><span class="badge badge-warning ml-1">Stock bas</span><?php endif; ?></span>
+                    </span>
                 </td>
                 <td class="text-right tabular-nums"><?= e($el['unites_en_reserve']) ?></td>
                 <td class="text-right tabular-nums text-muted"><?= e($el['reserve']) ?></td>

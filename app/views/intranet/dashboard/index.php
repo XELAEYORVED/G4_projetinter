@@ -29,13 +29,10 @@ $bloc = static function (string $titre, string $icone, int $i, string $classe = 
 $finBloc = static function (): void {
     echo '</div></section>';
 };
-
-$heure = (int) date('G');
-$salut = $heure < 18 ? 'Bonjour' : 'Bonsoir';
 ?>
 <div class="page-header anim-entree justify-between">
     <div>
-        <h1 class="page-title"><?= e($salut) ?> <?= e($employe['prenom']) ?></h1>
+        <h1 class="page-title">Bonjour, <?= e($employe['prenom'] . ' ' . $employe['nom']) ?></h1>
         <p class="page-sub"><?= e($employe['role_libelle']) ?> · <?= e($employe['departement_libelle']) ?></p>
     </div>
     <a class="btn btn-secondary" href="<?= e(url('commande.index')) ?>">Toutes les commandes<?= icone('fleche') ?></a>
@@ -87,7 +84,7 @@ $salut = $heure < 18 ? 'Bonjour' : 'Bonsoir';
                 <ul class="list">
                     <?php foreach ($alertes as $el): ?>
                         <li>
-                            <a class="font-medium" href="<?= e(url('element.show', ['id' => $el['id_element']])) ?>"><?= e($el['libelle']) ?></a>
+                            <span class="piece"><?= tuile_piece($el['libelle']) ?><a class="font-medium" href="<?= e(url('element.show', ['id' => $el['id_element']])) ?>"><?= e($el['libelle']) ?></a></span>
                             <span class="badge badge-warning"><?= e($el['libre']) ?> libre(s) · <?= e($el['boites_min']) ?> boîte(s)</span>
                         </li>
                     <?php endforeach; ?>

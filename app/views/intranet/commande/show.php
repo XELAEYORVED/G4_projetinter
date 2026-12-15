@@ -218,7 +218,7 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
                     <tbody>
                     <?php foreach ($pieces as $p): ?>
                         <tr>
-                            <td><?= e($p['libelle']) ?> <span class="text-xs text-muted"><?= e($p['code_element']) ?></span></td>
+                            <td><span class="piece"><?= tuile_piece($p['libelle']) ?><span><?= e($p['libelle']) ?> <span class="text-xs text-muted"><?= e($p['code_element']) ?></span></span></span></td>
                             <td class="text-right tabular-nums"><?= e($p['unites_par_boite']) ?></td>
                             <td class="text-right font-semibold tabular-nums">
                                 <?= $estEngagee && $p['quantite_engagee'] !== null ? e($p['quantite_engagee']) : '<span class="text-muted">—</span>' ?>

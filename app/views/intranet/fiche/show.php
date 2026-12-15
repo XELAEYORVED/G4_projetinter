@@ -92,7 +92,7 @@ $dernierControle = $controles[0] ?? null;
                 <?php foreach ($pieces as $p): ?>
                     <tr>
                         <td class="font-mono text-xs text-muted"><?= e($p['code_element']) ?></td>
-                        <td><?= e($p['libelle']) ?></td>
+                        <td><span class="piece"><?= tuile_piece($p['libelle']) ?><?= e($p['libelle']) ?></span></td>
                         <td class="text-right tabular-nums"><?= e($p['unites_par_boite']) ?></td>
                         <td class="text-right font-bold tabular-nums"><?= e($p['unites_par_boite'] * $nbBoites) ?></td>
                         <td class="text-center" aria-label="à cocher"><span class="inline-block size-4 rounded border-2 border-line align-middle"></span></td>

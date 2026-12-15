@@ -161,22 +161,58 @@ function icone(string $nom, string $classe = ''): string
 }
 
 /**
- * Logo de L'Inventaire (même dessin que assets/img/logo.svg) : boîte de jeu en perspective,
- * face du dessus en dé. Prend la couleur du texte (currentColor) : s'adapte au thème.
+ * Logo de L'Inventaire (même dessin que assets/img/logo.svg) : un pion de jeu (meeple)
+ * découpé dans une tuile. Prend la couleur du texte (currentColor) : s'adapte au thème.
  */
 function logo(string $classe = 'size-9'): string
 {
     static $n = 0;
-    $id = 'logo-de-' . ++$n;   // identifiant unique si le logo apparaît plusieurs fois dans la page
+    $id = 'logo-pion-' . ++$n;   // identifiant unique si le logo apparaît plusieurs fois dans la page
 
-    return '<svg class="' . e($classe) . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="' . e(APP_NAME) . '">'
-        . '<defs><mask id="' . $id . '"><rect width="32" height="32" fill="#fff"/><g fill="#000">'
-        . '<ellipse cx="16" cy="6.6" rx="1.5" ry=".85"/><ellipse cx="9.6" cy="10.2" rx="1.5" ry=".85"/>'
-        . '<ellipse cx="16" cy="10.2" rx="1.5" ry=".85"/><ellipse cx="22.4" cy="10.2" rx="1.5" ry=".85"/>'
-        . '<ellipse cx="16" cy="13.8" rx="1.5" ry=".85"/></g></mask></defs>'
-        . '<path d="M16 3.4 28 10.2 16 17 4 10.2Z" fill="currentColor" mask="url(#' . $id . ')"/>'
-        . '<path d="M4 12v10.4l11.2 6.4V18.4Z" fill="currentColor" opacity=".5"/>'
-        . '<path d="M28 12v10.4l-11.2 6.4V18.4Z" fill="currentColor" opacity=".78"/></svg>';
+    return '<svg class="' . e($classe) . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="' . e(APP_NAME) . '">'
+        . '<defs><mask id="' . $id . '"><rect width="32" height="32" fill="#fff"/>'
+        . '<path d="M16 6.2a3.7 3.7 0 0 1 3.6 4.5c3 .8 6 1.8 6 4.1 0 1.6-1.6 2.1-3.8 2.1l3.7 7.7c.5 1-.2 1.8-1.3 1.8h-4L16 22.1l-4.2 4.3h-4c-1.1 0-1.8-.8-1.3-1.8l3.7-7.7c-2.2 0-3.8-.5-3.8-2.1 0-2.3 3-3.3 6-4.1A3.7 3.7 0 0 1 16 6.2Z" fill="#000"/></mask></defs>'
+        . '<rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor" mask="url(#' . $id . ')"/></svg>';
+}
+
+/**
+ * Illustration d'une pièce du stock, choisie d'après son libellé
+ * (« Paquet de cartes Le Passage » → cartes, « Dé à six faces » → dé…).
+ * Couleurs : classes ill-1 / ill-2 / ill-3 / ill-fond de front/app.css (suivent le thème).
+ */
+function illustration_piece(string $libelle, string $classe = 'size-6'): string
+{
+    static $dessins = [
+        'boite' => '<ellipse cx="20" cy="34" rx="14" ry="1.8" fill="currentColor" opacity=".12"/><rect class="ill-2" x="7.5" y="16" width="25" height="16" rx="1.6" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><rect class="ill-fond" x="5" y="8" width="30" height="11" rx="2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9 11.5h9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M9 14.8h5.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".5"/><path d="M28.6 9.9a1.6 1.6 0 0 1 1.6 2c1.3.4 2.6.8 2.6 1.8 0 .7-.7.9-1.6.9l1.6 3.3H26l1.6-3.3c-.9 0-1.6-.2-1.6-.9 0-1 1.3-1.4 2.6-1.8a1.6 1.6 0 0 1 0-2Z" fill="currentColor"/>',
+        'cartes' => '<g transform="rotate(-18 20 33)"><rect class="ill-2" x="13" y="9" width="14" height="20" rx="2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></g><g transform="rotate(16 20 33)"><rect class="ill-1" x="13" y="9" width="14" height="20" rx="2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></g><rect class="ill-fond" x="13" y="8" width="14" height="20" rx="2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 22.5c-3-2.2-4.6-3.6-4.6-5.4a2.2 2.2 0 0 1 4.6-1 2.2 2.2 0 0 1 4.6 1c0 1.8-1.6 3.2-4.6 5.4Z" fill="currentColor"/><circle cx="15.8" cy="11" r=".9" fill="currentColor"/><circle cx="24.2" cy="25" r=".9" fill="currentColor"/>',
+        'pion' => '<ellipse cx="20" cy="34" rx="11" ry="2" fill="currentColor" opacity=".12"/><path class="ill-2" d="M20 4.5a4.6 4.6 0 0 1 4.5 5.6c3.8 1 7.5 2.2 7.5 5.1 0 2-2 2.6-4.7 2.6l4.6 9.6c.6 1.3-.2 2.3-1.6 2.3h-5L20 24.3l-5.3 5.4h-5c-1.4 0-2.2-1-1.6-2.3l4.6-9.6c-2.7 0-4.7-.6-4.7-2.6 0-2.9 3.7-4.1 7.5-5.1A4.6 4.6 0 0 1 20 4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M17.6 8.6a2.4 2.4 0 0 1 2.6-2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>',
+        'de' => '<path class="ill-fond" d="M20 6l14 7-14 7-14-7Z"/><path class="ill-2" d="M6 13l14 7v14L6 27Z"/><path class="ill-3" d="M20 20l14-7v14l-14 7Z"/><path d="M20 6l14 7v14l-14 7-14-7V13Z M6 13l14 7 14-7 M20 20v14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><g fill="currentColor"><ellipse cx="20" cy="9.3" rx="1.4" ry=".8"/><ellipse cx="13.4" cy="13" rx="1.4" ry=".8"/><ellipse cx="20" cy="13" rx="1.4" ry=".8"/><ellipse cx="26.6" cy="13" rx="1.4" ry=".8"/><ellipse cx="20" cy="16.7" rx="1.4" ry=".8"/></g><g class="ill-fond"><circle cx="9.8" cy="18.8" r="1.25"/><circle cx="16.2" cy="27" r="1.25"/><circle cx="23.6" cy="21.6" r="1.25"/><circle cx="27" cy="24" r="1.25"/><circle cx="30.4" cy="26.4" r="1.25"/></g>',
+        'livret' => '<path class="ill-fond" d="M20 11c-4-3-9-3.4-14-2.4v21c5-1 10-.6 14 2.4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path class="ill-1" d="M20 11c4-3 9-3.4 14-2.4v21c-5-1-10-.6-14 2.4Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M9.5 13.5c2.6-.4 5-.1 7 .9M9.5 17.5c2.6-.4 5-.1 7 .9M9.5 21.5c2.6-.4 5-.1 7 .9M23.5 14.4c2-1 4.4-1.3 7-.9M23.5 18.4c2-1 4.4-1.3 7-.9" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".55"/><path d="M27 21.5l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4Z" fill="currentColor"/>',
+        'plateau' => '<path class="ill-2" d="M5 16v3l15 8 15-8v-3l-15 8Z"/><polygon class="ill-fond" points="5.00,16.00 20.00,8.00 35.00,16.00 20.00,24.00"/><polygon class="ill-2" points="5.00,16.00 8.75,14.00 12.50,16.00 8.75,18.00"/><polygon class="ill-2" points="12.50,20.00 16.25,18.00 20.00,20.00 16.25,22.00"/><polygon class="ill-2" points="12.50,16.00 16.25,14.00 20.00,16.00 16.25,18.00"/><polygon class="ill-2" points="20.00,20.00 23.75,18.00 27.50,20.00 23.75,22.00"/><polygon class="ill-2" points="12.50,12.00 16.25,10.00 20.00,12.00 16.25,14.00"/><polygon class="ill-2" points="20.00,16.00 23.75,14.00 27.50,16.00 23.75,18.00"/><polygon class="ill-2" points="20.00,12.00 23.75,10.00 27.50,12.00 23.75,14.00"/><polygon class="ill-2" points="27.50,16.00 31.25,14.00 35.00,16.00 31.25,18.00"/><path d="M5 16 20 8l15 8-15 8Z M5 16v3l15 8 15-8v-3 M20 24v3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 12l15 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".4"/><circle cx="20" cy="16" r="2.2" fill="currentColor"/>',
+        'jeton' => '<path class="ill-3" d="M7 17v5c0 4.4 5.8 8 13 8s13-3.6 13-8v-5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><ellipse class="ill-fond" cx="20" cy="17" rx="13" ry="8" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="20" cy="17" rx="9" ry="5.4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2.2" opacity=".6"/><path d="M20 13.2l1.3 2.4 2.7.3-2 1.6.6 2.6-2.6-1.3-2.6 1.3.6-2.6-2-1.6 2.7-.3Z" fill="currentColor"/>',
+        'sachet' => '<path class="ill-1" d="M13 15c-6 5-7.5 18 7 18s13-13 7-18Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path class="ill-fond" d="M13 15l1.6-7 2.6 3.2L20 6.5l2.8 4.7 2.6-3.2L27 15Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 15.5h15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 15.5c-2.5 2.6-5 3-6.5 1.6M20 15.5c2.5 2.6 5 3 6.5 1.6M20 15.5l-1.5 5.5M20 15.5l1.5 5.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M15 24c1 3 3 4.5 5 4.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity=".4"/>',
+    ];
+
+    // Le mot-clé qui apparaît EN PREMIER décide : « Livret Cartes sur Table » est un livret.
+    $texte = mb_strtolower($libelle);
+    $type = 'boite';
+    $premier = PHP_INT_MAX;
+    foreach (['carte' => 'cartes', 'pion' => 'pion', 'dé' => 'de', 'livret' => 'livret', 'règle' => 'livret',
+              'plateau' => 'plateau', 'jeton' => 'jeton', 'sachet' => 'sachet', 'boîte' => 'boite'] as $motCle => $dessin) {
+        if (preg_match('/\b' . preg_quote($motCle, '/') . '/u', $texte, $m, PREG_OFFSET_CAPTURE) && $m[0][1] < $premier) {
+            $premier = $m[0][1];
+            $type = $dessin;
+        }
+    }
+
+    return '<svg class="' . e($classe) . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" aria-hidden="true">' . $dessins[$type] . '</svg>';
+}
+
+/** Illustration d'une pièce dans sa tuile (tableaux, listes). */
+function tuile_piece(string $libelle, string $taille = 'sm'): string
+{
+    return '<span class="piece-tuile piece-tuile-' . e($taille) . '">'
+        . illustration_piece($libelle, $taille === 'lg' ? 'size-12' : 'size-6') . '</span>';
 }
 
 /** Icône associée à un type de message flash (success, danger, warning, info). */

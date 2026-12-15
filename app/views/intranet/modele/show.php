@@ -36,8 +36,11 @@
                         <!-- La 1re ligne est la pièce limitante (tri par boîtes possibles croissantes) -->
                         <tr>
                             <td>
-                                <a href="<?= e(url('element.show', ['id' => $p['id_element']])) ?>"><?= e($p['libelle']) ?></a>
-                                <?php if ($i === 0): ?><span class="badge badge-warning ml-1">limitante</span><?php endif; ?>
+                                <span class="piece">
+                                    <?= tuile_piece($p['libelle']) ?>
+                                    <span><a href="<?= e(url('element.show', ['id' => $p['id_element']])) ?>"><?= e($p['libelle']) ?></a>
+                                    <?php if ($i === 0): ?><span class="badge badge-warning ml-1">limitante</span><?php endif; ?></span>
+                                </span>
                             </td>
                             <td class="text-right tabular-nums"><?= e($p['unites_par_boite']) ?></td>
                             <td class="text-right tabular-nums"><?= e($p['disponible']) ?></td>

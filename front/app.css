@@ -304,6 +304,21 @@
         view-transition-name: topbar;
     }
 
+    /* Illustrations des pièces (app/helpers/view.php : illustration_piece, tuile_piece) */
+    .ill-1 { fill: currentColor; fill-opacity: .12; }
+    .ill-2 { fill: currentColor; fill-opacity: .32; }
+    .ill-3 { fill: currentColor; fill-opacity: .55; }
+    .ill-fond { fill: var(--surface); }
+    .piece-tuile {
+        @apply inline-grid shrink-0 place-items-center rounded-xl bg-surface-2 text-fg ring-1 ring-line;
+    }
+    .piece-tuile svg { transition: transform .4s var(--ease-out-expo); }
+    .piece-tuile-sm { @apply size-9; }
+    .piece-tuile-lg { @apply size-20 rounded-2xl; }
+    /* Petit clin d'œil : la pièce bouge quand on survole sa ligne */
+    tr:hover .piece-tuile svg, li:hover .piece-tuile svg, .piece-tuile-lg:hover svg { transform: rotate(-8deg) scale(1.12); }
+    .piece { @apply flex items-center gap-3; }
+
     /* Impression */
     .zone-signature { @apply min-h-32; }
 }

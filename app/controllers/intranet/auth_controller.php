@@ -77,7 +77,6 @@ function auth_connexion(): void
     $employes->majDerniereConnexion((int) $employe['id_employe']);
     $journal->ajouter('LOGIN_OK', 'employe#' . $employe['id_employe'], $ip, (int) $employe['id_employe']);
 
-    flash('success', 'Bonjour ' . $employe['prenom'] . ' !');
     redirect('dashboard.index');
 }
 
