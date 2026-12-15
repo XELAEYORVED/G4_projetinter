@@ -98,7 +98,7 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
     </div>
 <?php endif; ?>
 
-<?php if ($commande['statut'] === 'en_preparation' && a_le_role(['ATL', 'RES', 'ADM'])): ?>
+<?php if ($commande['statut'] === 'en_preparation' && a_le_role(['ATL', 'ADM'])): ?>
     <!-- Contrôle qualité du lot complet -->
     <div class="card border-info shadow-sm mb-4">
         <div class="card-body">

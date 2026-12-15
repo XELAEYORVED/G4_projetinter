@@ -189,7 +189,7 @@ Conflit simple sur une liste (deux `case` ou deux lignes de menu ajoutés en mê
 | `feature/journal` | consultation du journal (filtres action / date) | ADM | Nicolas | ⏳ à faire |
 | `feature/parc` | liste du matériel informatique (CSV) en lecture seule | ADM | Nicolas | ⏳ à faire |
 
-**Ajustements en attente** : contrôle réservé à l'atelier (réponse 4) — Alexandre ; conservation 1 an + archivage (réponse 18) — à répartir ; clients réguliers prioritaires (réponse 2) — attente du client.
+**Ajustements** : ~~contrôle réservé à l'atelier (réponse 4)~~ ✅ fait (ATL + ADM seulement) ; conservation 1 an + archivage (réponse 18) — à répartir ; clients réguliers prioritaires (réponse 2) — attente du client.
 
 ### Points de départ pour les features de Nicolas
 
