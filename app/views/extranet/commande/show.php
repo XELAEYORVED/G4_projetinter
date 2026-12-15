@@ -69,3 +69,6 @@ $position = array_search($commande['statut'], $ordre, true);   // false si annul
         </dl>
     </div>
 </div>
+
+<?php // Documents de la commande (feature/documents) ?>
+<?php require VIEW_PATH . '/extranet/document/_commande.php'; ?>
