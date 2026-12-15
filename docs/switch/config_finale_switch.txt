@@ -1,0 +1,221 @@
+! Stack Manager :
+! Chassis :
+system name SW-L3
+system timezone CET
+system daylight savings time disable
+! Configuration:
+! VLAN :
+vlan 1 enable name "VLAN 1"
+vlan 10 enable name "MGMT"
+vlan 10 port default 1/3
+vlan 10 port default 1/4
+vlan 20 enable name "SERVEURS"
+vlan 20 port default 1/1
+vlan 30 enable name "DMZ"
+vlan 30 port default 1/2
+vlan 40 enable name "ACCUEIL"
+vlan 40 port default 1/5
+vlan 40 port default 1/6
+vlan 40 port default 1/7
+vlan 40 port default 1/8
+vlan 40 port default 1/9
+vlan 40 port default 1/10
+vlan 40 port default 1/11
+vlan 40 port default 1/12
+vlan 40 port default 1/13
+vlan 40 port default 1/14
+vlan 40 port default 1/15
+vlan 50 enable name "ASSEMBLAGE"
+vlan 50 port default 1/16
+vlan 50 port default 1/17
+vlan 50 port default 1/18
+vlan 50 port default 1/19
+vlan 50 port default 1/20
+vlan 50 port default 1/21
+vlan 50 port default 1/22
+vlan 50 port default 1/23
+vlan 50 port default 1/24
+vlan 50 port default 1/25
+vlan 50 port default 1/26
+vlan 50 port default 1/27
+vlan 60 enable name "RESERVE"
+vlan 60 port default 1/28
+vlan 60 port default 1/29
+vlan 60 port default 1/30
+vlan 60 port default 1/31
+vlan 60 port default 1/32
+vlan 60 port default 1/33
+vlan 60 port default 1/34
+vlan 60 port default 1/35
+vlan 60 port default 1/36
+vlan 60 port default 1/37
+vlan 60 port default 1/38
+vlan 60 port default 1/39
+vlan 70 enable name "IMPRIMANTES"
+vlan 70 port default 1/40
+vlan 70 port default 1/41
+vlan 70 port default 1/42
+vlan 70 port default 1/43
+vlan 70 port default 1/44
+vlan 70 port default 1/45
+vlan 70 port default 1/46
+vlan 80 enable name "EXTERNE"
+vlan 80 port default 1/47
+vlan 80 port default 1/48
+vlan 999 disable name "INUTILISE"
+vlan 999 port default 1/49
+vlan 999 port default 1/50
+! VLAN SL:
+! IP :
+no ip service ftp
+ip service ssh
+no ip service telnet
+ip service udp-relay
+no ip service http
+ip service network-time
+ip service snmp
+ip service secure-http
+ip interface "MGMT" address 10.20.10.1 mask 255.255.255.0 vlan 10 ifindex 1
+ip interface "SERVEURS" address 10.20.20.1 mask 255.255.255.0 vlan 20 ifindex 2
+ip interface "DMZ" address 10.20.30.1 mask 255.255.255.0 vlan 30 ifindex 3
+ip interface "ACCUEIL" address 10.20.40.1 mask 255.255.255.0 vlan 40 ifindex 4
+ip interface "ASSEMBLAGE" address 10.20.50.1 mask 255.255.255.0 vlan 50 ifindex 5
+ip interface "RESERVE" address 10.20.60.1 mask 255.255.255.0 vlan 60 ifindex 6
+ip interface "IMPRIMANTES" address 10.20.70.1 mask 255.255.255.0 vlan 70 ifindex 7
+ip interface "EXTERNE" address 10.20.80.1 mask 255.255.255.0 vlan 80 ifindex 8
+! IPMS :
+! AAA :
+aaa authentication ssh "local" 
+! PARTM :
+! 802.1x :
+! QOS :
+policy service r_dhcp source udp port 67 
+policy service r_dns source udp port 53 
+policy service r_kerberos source udp port 88 
+policy service r_kpasswd source udp port 464 
+policy service r_ldap source udp port 389 
+policy service r_ntp source udp port 123 
+policy service r_relais source udp port 67 
+policy service t_dns destination tcp port 53 
+policy service t_ftp destination tcp port 21 
+policy service t_gc destination tcp port 3268 
+policy service t_http destination tcp port 80 
+policy service t_https destination tcp port 443 
+policy service t_ipp destination tcp port 631 
+policy service t_kerberos destination tcp port 88 
+policy service t_kpasswd destination tcp port 464 
+policy service t_ldap destination tcp port 389 
+policy service t_ldaps destination tcp port 636 
+policy service t_raw destination tcp port 9100 
+policy service t_rpc destination tcp port 135 
+policy service t_rpcdyn destination tcp port 49152-65535 
+policy service t_smb destination tcp port 445 
+policy service t_ssh destination tcp port 22 
+policy service t_telnet destination tcp port 23 
+policy service u_dhcp destination udp port 67 
+policy service u_dns destination udp port 53 
+policy service u_kerberos destination udp port 88 
+policy service u_kpasswd destination udp port 464 
+policy service u_ldap destination udp port 389 
+policy service u_ntp destination udp port 123 
+policy service group AD_RETOUR  r_dhcp r_dns r_kerberos r_kpasswd r_ldap  
+policy service group AD_RETOUR  r_ntp  
+policy service group AD_TCP  t_dns t_gc t_kerberos t_kpasswd t_ldap  
+policy service group AD_TCP  t_ldaps t_rpc t_rpcdyn t_smb  
+policy service group AD_UDP  u_dhcp u_dns u_kerberos u_kpasswd u_ldap  
+policy service group AD_UDP  u_ntp  
+policy service group GESTION  t_ftp t_http t_https t_ssh t_telnet  
+policy service group IMPRESSION  t_ipp t_raw  
+policy network group INTERNE  10.20.0.0 mask 255.255.0.0  
+policy network group PASSERELLES  10.20.10.1 10.20.20.1 10.20.30.1 10.20.40.1 10.20.50.1  
+policy network group PASSERELLES  10.20.60.1 10.20.70.1 10.20.80.1  
+policy network group POSTES  10.20.40.0 mask 255.255.255.0 10.20.50.0 mask 255.255.255.0 10.20.60.0 mask 255.255.255.0  
+policy condition c_admin source ip 10.20.10.50 destination network group INTERNE 
+policy condition c_bloque source network group INTERNE destination network group INTERNE 
+policy condition c_ext_extra source ip 10.20.80.0 mask 255.255.255.0 destination ip 10.20.30.10 destination tcp port 443 
+policy condition c_gestion destination network group PASSERELLES service group GESTION 
+policy condition c_lin_dnst source ip 10.20.30.0 mask 255.255.255.0 destination ip 10.20.20.10 destination tcp port 53 
+policy condition c_lin_dnsu source ip 10.20.30.0 mask 255.255.255.0 destination ip 10.20.20.10 destination udp port 53 
+policy condition c_lin_ldaps source ip 10.20.30.0 mask 255.255.255.0 destination ip 10.20.20.10 destination tcp port 636 
+policy condition c_lin_ntp source ip 10.20.30.0 mask 255.255.255.0 destination ip 10.20.20.10 destination udp port 123 
+policy condition c_ping_admin source network group INTERNE destination ip 10.20.10.50 ip protocol 1 
+policy condition c_ping_gw source network group INTERNE destination network group PASSERELLES ip protocol 1 
+policy condition c_postes_adt source network group POSTES destination ip 10.20.20.10 service group AD_TCP 
+policy condition c_postes_adu source network group POSTES destination ip 10.20.20.10 service group AD_UDP 
+policy condition c_postes_impr source network group POSTES destination ip 10.20.70.0 mask 255.255.255.0 service group IMPRESSION 
+policy condition c_postes_intra source network group POSTES destination ip 10.20.30.20 destination tcp port 443 
+policy condition c_retour_ad source ip 10.20.20.10 destination network group INTERNE service group AD_RETOUR 
+policy condition c_retour_tcp source network group INTERNE destination network group INTERNE established  
+policy condition c_sw_dhcp source network group PASSERELLES destination network group INTERNE service r_relais 
+policy condition c_sw_ping source network group PASSERELLES destination network group INTERNE ip protocol 1 
+policy condition c_vlan10 source ip 10.20.10.0 mask 255.255.255.0 destination ip 10.20.10.0 mask 255.255.255.0 
+policy action autorise 
+policy action bloque disposition deny 
+policy rule r_admin precedence 1000 condition c_admin action autorise 
+policy rule r_ping_admin precedence 995 condition c_ping_admin action autorise 
+policy rule r_retour_tcp precedence 990 condition c_retour_tcp action autorise 
+policy rule r_retour_ad precedence 985 condition c_retour_ad action autorise 
+policy rule r_gestion precedence 980 condition c_gestion action bloque 
+policy rule r_sw_ping precedence 978 condition c_sw_ping action autorise 
+policy rule r_sw_dhcp precedence 977 condition c_sw_dhcp action autorise 
+policy rule r_ping_gw precedence 970 condition c_ping_gw action autorise 
+policy rule r_vlan10 precedence 960 condition c_vlan10 action autorise 
+policy rule r_postes_adt precedence 900 condition c_postes_adt action autorise 
+policy rule r_postes_adu precedence 895 condition c_postes_adu action autorise 
+policy rule r_postes_intra precedence 890 condition c_postes_intra action autorise 
+policy rule r_postes_impr precedence 885 condition c_postes_impr action autorise 
+policy rule r_ext_extra precedence 800 condition c_ext_extra action autorise 
+policy rule r_lin_ldaps precedence 700 condition c_lin_ldaps action autorise 
+policy rule r_lin_dnst precedence 695 condition c_lin_dnst action autorise 
+policy rule r_lin_dnsu precedence 690 condition c_lin_dnsu action autorise 
+policy rule r_lin_ntp precedence 685 condition c_lin_ntp action autorise 
+policy rule r_bloque precedence 100 condition c_bloque action bloque 
+qos apply
+! Policy manager :
+! Session manager :
+! SNMP :
+! RIP :
+! IPv6 :
+! IP multicast :
+! IPRM :
+! RIPng :
+! Health monitor :
+health threshold temperature 78
+! Interface :
+interfaces 1/49 admin down
+interfaces 1/50 admin down
+! Udld :
+! Port Mapping :
+! Link Aggregate :
+! VLAN AGG:
+! 802.1Q :
+! Spanning tree :
+bridge mode 1x1 
+! Bridging :
+! Bridging :
+! Port mirroring :
+! UDP Relay :
+ip helper per-vlan only  
+ip helper address 10.20.20.10 vlan 40 
+ip helper address 10.20.20.10 vlan 50 
+ip helper address 10.20.20.10 vlan 60 
+! System service :
+no swlog output console
+! SSH :
+! VRRP :
+! Web :
+! AMAP :
+! Lan  Power :
+! NTP :
+! RDP :
+! VLAN STACKING:
+! EFM-OAM :
+! SAA :
+! Loopback-detection :
+! ERP :
+! TEST-OAM :
+! DHL :
+! LLDP :
+! DHCP Server :
+! Stack Split-Protection Helper :
+! Openflow :

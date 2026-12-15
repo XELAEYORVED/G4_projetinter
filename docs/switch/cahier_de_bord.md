@@ -2,9 +2,9 @@
 
 Chaque entrée suit le même modèle : **choix**, **problème**, **résolution**. Le modèle à recopier est en bas de page.
 
-Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switch](config_switch.md), [journal IA](journal_ia.md).
+Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switch](config_switch.md), [journal IA](journal_ia.md), [schéma réseau](schema_reseau.md), [configuration finale exportée](config_finale_switch.txt).
 
-## État au 14 décembre 2026
+## État au 15 décembre 2026
 
 | Étape | État |
 |---|---|
@@ -16,6 +16,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Accès administrateur sécurisé | Fait : mot de passe d'usine changé, SSH testé |
 | Redémarrage | Testé, la configuration revient seule |
 | ACL | Actives, enregistrées et certifiées. Reste à tester avec le serveur Linux et une imprimante |
+| Schéma réseau et export de la configuration | Fait : `schema_reseau.md` et `config_finale_switch.txt` |
 
 ## Lundi 14 décembre 2026
 
@@ -139,6 +140,20 @@ Le PC d'administration (`10.20.10.50`) garde l'accès au switch et à SRV-AD. Re
 - **Choix :** redémarrer le switch avant l'évaluation, pour vérifier que la configuration enregistrée revient seule.
 - **Problème :** le switch n'avait jamais été redémarré depuis sa configuration. `CERTIFIED` et `SYNCHRONIZED` indiquaient que tout était enregistré, mais rien ne le prouvait. Il portait aussi encore un ancien nom.
 - **Résolution :** switch redémarré et renommé `SW-L3`. La sortie de `show configuration snapshot all` est identique avant et après, sauf le nom. Les VLAN, les 8 adresses IP, le relais DHCP et les 19 règles ACL sont actifs. L'horloge affichait le 31 décembre 2000, ce qui faussait les dates des journaux du switch : elle a été réglée à la main, avec le fuseau CET. À revérifier après chaque coupure de courant.
+
+## Mardi 15 décembre 2026
+
+### 18. Vérification de la configuration après un redémarrage
+
+- **Choix :** vérifier par la console, uniquement avec des commandes `show`, que la configuration du switch correspond toujours à `config_switch.md`.
+- **Problème :** la console ne répondait plus avec `screen /dev/cu.usbserial-1140 9600`, parce que le port série s'appelait maintenant `/dev/cu.usbserial-11310`. Le nom change quand le câble est branché sur un autre port USB. Une fois connecté, `show system` montrait que le switch avait redémarré environ 7 minutes plus tôt, et que l'horloge était revenue au 31 décembre 1999.
+- **Résolution :** connexion avec le nouveau nom du port (pour le retrouver : `ls /dev/cu.usbserial*`). La sortie de `show configuration snapshot all` a été comparée par un script aux commandes de `config_switch.md` : aucun réglage ne manque. Les seuls écarts sont des valeurs par défaut affichées par le switch. `show running-directory` indique `CERTIFIED` et `SYNCHRONIZED`, et les 8 adresses IP, le relais DHCP et les 19 règles ACL sont actifs. L'horloge a été remise à l'heure avec `system date` et `system time`, puis vérifiée avec `show system`. Elle se réinitialise à chaque coupure de courant : il faut la régler après chaque redémarrage. Point à signaler dans l'audit : les services HTTPS et SNMP du switch sont actifs. Les ACL bloquent leur accès depuis les autres VLAN, sauf pour PC-ADMIN.
+
+### 19. Schéma réseau et export de la configuration finale
+
+- **Choix :** un schéma en Mermaid, écrit directement dans `schema_reseau.md`, avec de courtes explications au-dessus : un schéma des VLAN, avec leurs adresses et leurs ports, et un schéma des flux autorisés par les ACL. La configuration finale est exportée telle que le switch l'affiche avec `show configuration snapshot all`, dans `config_finale_switch.txt`.
+- **Problème :** une première version du schéma était un fichier SVG. Un SVG écrit directement dans un fichier `.md` n'est pas affiché par GitHub. Vérifié avec l'API de rendu Markdown de GitHub sur un petit SVG de test : le dessin est supprimé et seul son texte reste.
+- **Résolution :** passage à Mermaid, que GitHub dessine à partir du `.md`. La syntaxe a été relue, mais le rendu n'a pas pu être testé localement : il reste à vérifier sur la page GitHub. L'export de la configuration vient du relevé du 15 décembre, comparé à `config_switch.md` (entrée 18). Il ne contient ni mot de passe ni clé.
 
 ## Modèle d'entrée
 
