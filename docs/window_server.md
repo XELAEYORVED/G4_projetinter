@@ -52,13 +52,12 @@ Enregistrements (A) créés dans la zone `inventaire.lan` :
 | extranet.inventaire.lan | 10.20.30.10 |
 
 <img width="423" height="77" alt="image" src="https://github.com/user-attachments/assets/881f2453-7ab4-47e0-ab35-cacf6f41762c" />
-<img width="423" height="77" alt="image" src="https://github.com/user-attachments/assets/68c11016-e416-435f-8d57-3e9f228b7a09" />
 
 ## 6. Unités d'organisation et utilisateurs
 
 Une UO par département : `ACC`, `ATL`, `RES`.
 
-![Arborescence des UO](screens/09_uo.png)
+<img width="161" height="115" alt="image" src="https://github.com/user-attachments/assets/db79bed4-b802-462f-87e9-b857730baf18" />
 
 Les 35 utilisateurs sont créés par script à partir du fichier `employe.txt` (séparateur `;`, colonnes `prenom`, `nom`, `code_departement`). Identifiant : `prenom.nom` en minuscules.
 
