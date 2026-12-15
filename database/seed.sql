@@ -31,21 +31,22 @@ TRUNCATE TABLE role;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- ---------------------------------------------------------------------
--- Rôles : le groupe AD donne le rôle (noms provisoires, à confirmer avec la partie Windows Server)
+-- Rôles : le groupe global AD (memberOf) donne le rôle. Noms de l'AD d'Aurélien (inventaire.lan).
 -- ---------------------------------------------------------------------
 INSERT INTO role (code_role, libelle, groupe_ad) VALUES
-    ('ACC', 'Accueil et remises',      'GG_Inventaire_Accueil'),
-    ('ATL', 'Atelier d''assemblage',   'GG_Inventaire_Atelier'),
-    ('RES', 'Réserve et coordination', 'GG_Inventaire_Reserve'),
-    ('ADM', 'Administrateur',          'GG_Inventaire_Admin');
+    ('ACC', 'Accueil et remises',      'GG_acc'),
+    ('ATL', 'Atelier d''assemblage',   'GG_ass'),
+    ('RES', 'Réserve et coordination', 'GG_res'),
+    ('ADM', 'Administrateur',          'GG_adm');
 
 -- ---------------------------------------------------------------------
--- Départements : l'OU AD donne le département
+-- Départements : l'OU AD où est rangé l'utilisateur donne le département
 -- ---------------------------------------------------------------------
 INSERT INTO departement (code_departement, libelle, ou_ad) VALUES
-    ('ACC', 'Accueil et remises', 'OU=ACC,OU=Inventaire,DC=inventaire,DC=lan'),
-    ('ATL', 'Assemblage', 'OU=ATL,OU=Inventaire,DC=inventaire,DC=lan'),
-    ('RES', 'Réserve et coordination', 'OU=RES,OU=Inventaire,DC=inventaire,DC=lan');
+    ('ACC', 'Accueil et remises',      'OU=Accueil,DC=inventaire,DC=lan'),
+    ('ATL', 'Assemblage',              'OU=Assemblage,DC=inventaire,DC=lan'),
+    ('RES', 'Réserve et coordination', 'OU=Reserve,DC=inventaire,DC=lan'),
+    ('ADM', 'Administration',          'OU=Admin,DC=inventaire,DC=lan');
 
 -- ---------------------------------------------------------------------
 -- Employés (employes.csv) : le rôle suit le département ; identifiant = identifiant_suggere
@@ -92,11 +93,11 @@ FROM (
 JOIN departement d ON d.code_departement = e.dep
 JOIN role r        ON r.code_role = e.role;
 
--- Compte administrateur de l'application (hors CSV) : rôle ADM, rattaché à la coordination
+-- Compte administrateur de l'application (hors CSV) : rôle ADM, OU Admin de l'AD
 INSERT INTO employe (code_employe, prenom, nom, fonction, identifiant, id_departement, id_role)
 SELECT 'ADM-001', 'Admin', 'Application', 'Administrateur de l''application', 'admin.app', d.id_departement, r.id_role
 FROM departement d, role r
-WHERE d.code_departement = 'RES' AND r.code_role = 'ADM';
+WHERE d.code_departement = 'ADM' AND r.code_role = 'ADM';
 
 -- ---------------------------------------------------------------------
 -- Matériel (materiel.csv) — la colonne « emplacement » est le libellé du département (redondante)
