@@ -1,10 +1,20 @@
 <?php
 /**
- * Liste des commandes. Variables : $commandes, $compteParStatut, $statutActif.
+ * Liste des commandes. Variables : $commandes, $compteParStatut, $statutActif, $recherche.
  */
 $total = array_sum($compteParStatut);
 ?>
-<h1 class="h3 mb-3">Commandes</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Commandes</h1>
+    <!-- Recherche (GET : l'URL peut être partagée ou mise en favori) -->
+    <form method="get" action="index.php" class="d-flex gap-2" role="search">
+        <input type="hidden" name="route" value="commande.index">
+        <?php if ($statutActif !== ''): ?><input type="hidden" name="statut" value="<?= e($statutActif) ?>"><?php endif; ?>
+        <input type="search" class="form-control" name="q" value="<?= e($recherche) ?>" maxlength="100"
+               placeholder="Code ou organisation" aria-label="Rechercher une commande">
+        <button type="submit" class="btn btn-outline-secondary">Rechercher</button>
+    </form>
+</div>
 
 <!-- Filtre par statut : un onglet par étape du cycle de vie, avec le nombre de commandes -->
 <ul class="nav nav-pills flex-wrap gap-1 mb-3">
@@ -23,7 +33,9 @@ $total = array_sum($compteParStatut);
 </ul>
 
 <?php if ($commandes === []): ?>
-    <p class="text-secondary">Aucune commande<?= $statutActif !== '' ? ' avec ce statut' : '' ?>.</p>
+    <p class="text-secondary">
+        Aucune commande<?= $statutActif !== '' ? ' avec ce statut' : '' ?><?= $recherche !== '' ? ' pour « ' . e($recherche) . ' »' : '' ?>.
+    </p>
 <?php else: ?>
     <div class="table-responsive bg-white rounded shadow-sm">
         <table class="table table-hover align-middle mb-0">

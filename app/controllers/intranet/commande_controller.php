@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-/** GET ?route=commande.index[&statut=validee] — liste, filtrable par statut. */
+/** GET ?route=commande.index[&statut=validee][&q=texte] — liste, filtrable par statut et par recherche. */
 function commande_index(): void
 {
     $statut = saisie($_GET, 'statut');
@@ -17,13 +17,17 @@ function commande_index(): void
         $statut = '';
     }
 
+    // Recherche libre (« retrouver un lot ») : limitée en longueur, passée en paramètre préparé.
+    $recherche = mb_substr(saisie($_GET, 'q'), 0, 100);
+
     $commandes = new CommandeModel();
 
     render('intranet/commande/index', [
-        'titre'          => 'Commandes',
-        'commandes'      => $commandes->findAllAvecDetails($statut === '' ? null : $statut),
+        'titre'           => 'Commandes',
+        'commandes'       => $commandes->findAllAvecDetails($statut === '' ? null : $statut, $recherche),
         'compteParStatut' => $commandes->compterParStatut(),
-        'statutActif'    => $statut,
+        'statutActif'     => $statut,
+        'recherche'       => $recherche,
     ]);
 }
 

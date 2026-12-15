@@ -53,18 +53,29 @@ class CommandeModel extends Model
         LEFT JOIN employe r ON r.id_employe = c.id_remettant";
 
     /**
-     * Liste des commandes, les plus récentes d'abord, filtrée ou non par statut.
+     * Liste des commandes, les plus récentes d'abord, filtrée ou non par statut et par recherche (code ou organisation).
      *
      * @return array<int, array<string, mixed>>
      */
-    public function findAllAvecDetails(?string $statut = null): array
+    public function findAllAvecDetails(?string $statut = null, string $recherche = ''): array
     {
+        $conditions = [];
+        $params = [];
         if ($statut !== null) {
-            return $this->query(self::SELECT_DETAIL . ' WHERE c.statut = :statut ORDER BY c.date_demande DESC',
-                ['statut' => $statut])->fetchAll();
+            $conditions[] = 'c.statut = :statut';
+            $params['statut'] = $statut;
         }
+        if ($recherche !== '') {
+            // Recherche dans le code de la commande ou le nom de l'organisation.
+            // addcslashes : un « % » ou « _ » tapé par l'utilisateur est cherché tel quel, pas comme joker.
+            $conditions[] = '(c.code_commande LIKE :q1 OR p.organisation LIKE :q2)';
+            $motif = '%' . addcslashes($recherche, '%_\\') . '%';
+            $params['q1'] = $motif;
+            $params['q2'] = $motif;
+        }
+        $where = $conditions === [] ? '' : ' WHERE ' . implode(' AND ', $conditions);
 
-        return $this->query(self::SELECT_DETAIL . ' ORDER BY c.date_demande DESC')->fetchAll();
+        return $this->query(self::SELECT_DETAIL . $where . ' ORDER BY c.date_demande DESC', $params)->fetchAll();
     }
 
     /**

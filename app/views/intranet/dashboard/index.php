@@ -50,6 +50,13 @@ $listeCommandes = static function (array $commandes, string $vide): void {
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
                     <h2 class="h5">Lots prêts à remettre</h2>
+                    <!-- Retrouver un lot au comptoir : code de commande ou nom de l'organisation -->
+                    <form method="get" action="index.php" class="d-flex gap-2 mb-3" role="search">
+                        <input type="hidden" name="route" value="commande.index">
+                        <input type="search" class="form-control" name="q" maxlength="100"
+                               placeholder="Retrouver un lot : code ou organisation" aria-label="Retrouver un lot">
+                        <button type="submit" class="btn btn-inventaire">Chercher</button>
+                    </form>
                     <?php $listeCommandes($aRemettre, 'Aucun lot contrôlé en attente de remise.'); ?>
                 </div>
             </div>
