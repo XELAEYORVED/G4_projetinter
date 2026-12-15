@@ -95,4 +95,49 @@ Le cycle complet fonctionne. Je réinitialise la base de test et je mets à jour
 
 Il reste le **journal IA**. Je regarde comment est structuré l'historique de cette session, pour reprendre le format du `journal_ia.py` existant (celui du switch) :
 
+Journal généré proprement. Commit de la documentation sur `develop` :
+
+Les 4 features de Nicolas sont faites, testées et fusionnées dans `develop`, mais **seulement en local : je n'ai rien poussé sur GitHub**.
+
+## Ce qui a été réalisé
+
+| Feature | Contenu |
+|---|---|
+| **Journal** | Page réservée à l'administrateur, avec filtres par action, employé et dates. |
+| **Parc** | Liste du matériel (39 lignes du CSV) en lecture seule, réservée à l'admin. Filtres par département et par type, avec un tableau récapitulatif. |
+| **Documents** | Côté intranet : envoi, téléchargement, choix « visible ou non par le partenaire » et suppression. Côté extranet, le partenaire voit et envoie les fichiers de **ses** commandes. PDF, PNG ou JPG, 10 Mo maximum, et le contenu réel du fichier est vérifié, pas seulement l'extension. |
+| **Fiche de fabrication + bon de retrait** | La fiche est imprimable. L'atelier modifie les consignes, l'accueil et la réserve la lisent, le partenaire ne la voit jamais. Le bon de retrait existe dès que le lot est contrôlé ou remis ; le partenaire peut aussi imprimer le sien. |
+
+- **Nouvelle table `fiche_fabrication`** : elle est ajoutée au schéma, aux données de test, à `conception.md` et aux diagrammes (MCD, MLD, classes, navigation). Il faut **réimporter `schema.sql`** puis les deux fichiers de seed.
+- **`docs/collaboration.md`** : les 4 features sont passées à « ✅ fait », avec un message pour Alexandre. Il indique les petites modifications faites dans ses fichiers : la fiche commande et les liens vers documents, fiche et bon.
+- **Journal IA** : il est dans `docs/journal_ia_nicolas.md`. Il est produit par un script placé à côté de ton `journal_ia.py` : `Projet inter/journal_ia_site.py`. Ce message final n'y est pas encore : relance `python3 journal_ia_site.py` puis committe le fichier.
+
+## Tests
+J'ai tout testé avec curl sur PHP 8.3 + MySQL 8 dans Docker, en me connectant avec chaque rôle et avec deux partenaires :
+- **Vérifié** : codes 200/302/403/404/405/422 aux bons endroits, aucun avertissement PHP, effets vérifiés en base.
+- **Sécurité** : un partenaire ne peut pas ouvrir la commande ou le document d'un autre (404), le texte saisi est bien échappé à l'affichage, et un faux PDF est refusé.
+- **Cycle complet** : demande → contrôle → bon → remise.
+- **Pas testé** : le rendu dans un vrai navigateur et l'impression papier.
+
+## À savoir
+- **Alexandre avait poussé entre-temps** les modèles et le contrôle réservé à l'atelier. J'ai réglé les conflits en gardant son travail et le tien.
+- **Docker** : les deux conteneurs de test tournent encore sur le port 8888, celui de MAMP. Je peux les arrêter si tu en as besoin.
+- **Fichiers du switch** : `resultats_tests.md` et `tester_reseau.py` ne sont plus dans ton dossier de travail, mais rien n'est perdu. Ton autre session les a committés sur `feature/config-switch` (commit `0543c8e`).
+- **Ancien script `journal_ia.py`** : il lit aussi les sessions de ce dossier. Si tu le relances, il mettra ces prompts du site dans le journal du switch.
+
+Veux-tu que je pousse `develop` et les 4 branches feature sur GitHub (origin) ?
+
+</details>
+
+## Prompt 2 : 15/12/2026 à 09:47
+
+````text
+oui tout est ok tu peux pousser sur develop pas de co auteur bg
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
+
 </details>
