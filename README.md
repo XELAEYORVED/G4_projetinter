@@ -1,0 +1,269 @@
+# L'Inventaire
+
+Application web de **gestion du stock de pièces de jeux de société et des commandes de séries** :
+un **intranet** pour les employés (accueil, atelier d'assemblage, réserve, administration)
+et un **extranet** pour les partenaires (associations, équipes du campus) qui demandent des boîtes.
+
+Projet interdisciplinaire BAC2 — HEH, groupe 4, décembre 2026.
+
+---
+
+## Sommaire
+
+1. [Fonctionnalités](#1-fonctionnalités)
+2. [Rôles et droits](#2-rôles-et-droits)
+3. [Architecture](#3-architecture)
+4. [Arborescence](#4-arborescence)
+5. [Installation en local (MAMP)](#5-installation-en-local-mamp)
+6. [Mise en production](#6-mise-en-production)
+7. [Sécurité](#7-sécurité)
+8. [Front](#8-front)
+9. [Méthode de travail (Git)](#9-méthode-de-travail-git)
+10. [Documentation](#10-documentation)
+11. [Équipe](#11-équipe)
+
+---
+
+## 1. Fonctionnalités
+
+### Intranet (employés, connexion par l'Active Directory)
+
+| Module | Ce qu'il permet |
+|---|---|
+| **Tableau de bord** | ce que chaque rôle doit traiter en premier : demandes à valider, lots à assembler, contrôles à faire, lots à remettre, stock bas, dernières actions |
+| **Commandes** | liste filtrable par statut, recherche par code ou par organisation, fiche détaillée |
+| **Cycle d'une commande** | `demandée → validée → en préparation → contrôlée → remise` (ou `annulée`) |
+| **Contrôle qualité** | conforme / non conforme, réservé à l'atelier |
+| **Stock** | pièces, stock en réserve, réservé, disponible ; entrées et corrections |
+| **Modèles** | composition d'un jeu, nombre de boîtes réalisables, **pièce limitante**, simulateur « puis-je faire N boîtes ? » |
+| **Fiche de fabrication** | consignes d'assemblage d'une commande |
+| **Bon de retrait** | document imprimable pour la remise du lot |
+| **Documents** | envoi et téléchargement de fichiers liés à une commande |
+| **Journal** | historique des connexions et des actions critiques (admin) |
+| **Parc informatique** | inventaire du matériel en lecture seule (admin) |
+
+### Extranet (partenaires, connexion par e-mail)
+
+| Module | Ce qu'il permet |
+|---|---|
+| **Accueil** | modèles disponibles et nombre de boîtes possibles |
+| **Demander une série** | choix du modèle et du nombre de boîtes ; les pièces sont **réservées immédiatement** |
+| **Mes commandes** | suivi de l'avancement, documents partagés, bon de retrait |
+
+### Règles métier principales
+
+- Les pièces sont **réservées dès la demande**, dans une transaction (`SELECT … FOR UPDATE`) : deux demandes simultanées ne peuvent pas réserver les mêmes pièces.
+- **Stock disponible** = stock en réserve − pièces réservées par les commandes en cours (demandée, validée, en préparation, contrôlée).
+- Une commande annulée garde son historique, mais ses pièces sont libérées.
+- **Alerte** quand un modèle ne peut plus être produit qu'en moins de **5 boîtes**.
+- Un lot n'est remis que si son **dernier contrôle est conforme** ; un contrôle non conforme le renvoie en préparation.
+
+---
+
+## 2. Rôles et droits
+
+| Rôle | Qui | Connexion |
+|---|---|---|
+| `ACC` | Accueil et remises | AD, groupe `GG_acc`, OU `Accueil` |
+| `ATL` | Atelier d'assemblage | AD, groupe `GG_ass`, OU `Assemblage` |
+| `RES` | Réserve et coordination | AD, groupe `GG_res`, OU `Reserve` |
+| `ADM` | Administrateur de l'application | AD, groupe `GG_adm`, OU `Admin` |
+| `PAR` | Partenaire | extranet : e-mail + mot de passe haché |
+
+| Action | ACC | ATL | RES | ADM | PAR |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Voir les commandes | ✔ | ✔ | ✔ | ✔ | les siennes |
+| Demander une série | | | | | ✔ |
+| Valider une commande | | | ✔ | ✔ | |
+| Passer en préparation / contrôler | | ✔ | | ✔ | |
+| Modifier la fiche de fabrication | | ✔ | | ✔ | |
+| Remettre le lot | ✔ | | | ✔ | |
+| Bon de retrait | ✔ | | ✔ | ✔ | les siennes |
+| Annuler | | | ✔ | ✔ | |
+| Stock : entrées et corrections | | | ✔ | ✔ | |
+| Journal, parc informatique | | | | ✔ | |
+
+Matrice complète : `docs/navigation.md`. Les droits sont vérifiés **dans chaque contrôleur** (`require_role`), pas seulement en cachant les boutons.
+
+---
+
+## 3. Architecture
+
+**PHP 8.3 sans framework**, MariaDB / MySQL, architecture **MVC** :
+
+```
+Navigateur
+   │  index.php?route=commande.valider&id=5
+   ▼
+public_intranet/index.php ── routeur : switch (module) + match (action)
+   │
+   ▼
+Contrôleur = FONCTION        commande_valider()          app/controllers/intranet/
+   │  exiger_post → csrf_verifier → require_role → validation (422) → PRG
+   ▼
+Modèle = CLASSE              CommandeModel extends Model  app/models/
+   │  requêtes préparées via Database (singleton PDO)
+   ▼
+Vue                          render('intranet/commande/show', $donnees)   app/views/
+      extract() + ob_start() + gabarit ; e() sur tout affichage
+```
+
+| Couche | Choix |
+|---|---|
+| **Modèles** (seule couche en POO) | `Database` : singleton PDO. `Model` : classe **abstraite** avec le CRUD générique (`findAll`, `findById`, `create`, `update`, `delete`, `count`). Une classe fille par table (`CommandeModel`, `ElementModel`…). Chargement par `spl_autoload_register`. |
+| **Contrôleurs** | fonctions `module_action()`, un fichier par module et par site |
+| **Routeur** | un `switch` dans chaque `index.php` ; URL `?route=module.action&id=N` ; action inconnue → 404 |
+| **Vues** | PHP + gabarits (`app/views/layouts/`) ; `e()` = `htmlspecialchars` |
+| **Configuration** | `app/config/config.php` lit `app/config/env.php` (propre à chaque machine, **jamais sur Git**) |
+
+### Infrastructure cible
+
+| Serveur | IP | Rôle |
+|---|---|---|
+| SRV-AD | 10.20.20.10 | Windows Server : AD `inventaire.lan`, DNS, LDAPS (AD CS) |
+| SRV-DB | 10.20.20.20 | MariaDB 10.11 |
+| SRV-INTRA | 10.20.20.30 | Apache + PHP 8.3 — intranet |
+| SRV-BACKUP | 10.20.20.40 | sauvegardes |
+| SRV-EXTRA | 10.20.30.10 | Apache + PHP 8.3 — extranet, **en DMZ** |
+
+Plan d'adressage complet : `docs/plan_adressage.md`.
+
+---
+
+## 4. Arborescence
+
+```
+app/
+  config/          config.php, env.exemple.php (env.php : local, non versionné)
+  models/          Database, Model + une classe par table
+  controllers/     intranet/ et extranet/ : fonctions module_action()
+  helpers/         auth, csrf, session, view, form, journal, upload
+  views/           layouts/, partials/, intranet/, extranet/, impression/, erreurs/
+public_intranet/   DocumentRoot de l'intranet : index.php + assets/
+public_extranet/   DocumentRoot de l'extranet : index.php + assets/
+database/          schema.sql, seed.sql, seed_dev_comptes_locaux.sql (dev uniquement)
+storage/logs/      journal d'erreurs PHP (non versionné)
+front/             sources Tailwind (compilées dans public_*/assets/)
+docs/              conception, diagrammes, guides
+```
+
+Seuls `public_intranet/` et `public_extranet/` sont accessibles par le navigateur ; un `.htaccess` à la racine bloque le reste (`Require all denied`).
+
+---
+
+## 5. Installation en local (MAMP)
+
+**Prérequis** : MAMP (Apache 8888, MySQL 8889), PHP 8.3.
+
+1. Cloner le dépôt dans `/Applications/MAMP/htdocs/` et passer sur `develop` :
+   ```bash
+   git clone <url-du-dépôt> G4_projetinter && cd G4_projetinter && git checkout develop
+   ```
+2. Créer la base et les données de test :
+   ```bash
+   MYSQL="/Applications/MAMP/Library/bin/mysql80/bin/mysql -uroot -proot -S /Applications/MAMP/tmp/mysql/mysql.sock"
+   $MYSQL < database/schema.sql
+   $MYSQL < database/seed.sql
+   $MYSQL < database/seed_dev_comptes_locaux.sql
+   ```
+   (sous zsh, lancer les commandes séparément si `$MYSQL` n'est pas découpé)
+3. Pas besoin d'`env.php` en local : les valeurs par défaut de `config.php` correspondent à MAMP (`dev`, connexion `local`, base `inventaire`, root/root).
+4. Ouvrir :
+   - intranet : <http://localhost:8888/G4_projetinter/public_intranet/>
+   - extranet : <http://localhost:8888/G4_projetinter/public_extranet/>
+
+**Comptes de test** (mot de passe indiqué en tête de `database/seed_dev_comptes_locaux.sql`) :
+
+| Login | Rôle |
+|---|---|
+| `ccollet` | Accueil |
+| `jrolin` | Atelier |
+| `nbailly` | Réserve |
+| `admin.app` | Administrateur |
+| `camille.verhaegen@ludo-campus.test` | Partenaire (extranet) |
+
+Pour remettre les données à zéro : relancer `seed.sql` puis `seed_dev_comptes_locaux.sql`.
+
+---
+
+## 6. Mise en production
+
+Guide complet, testé sous AlmaLinux 10 / MariaDB 10.11 : **`docs/installation-serveur.md`**.
+
+En résumé :
+1. **Paquet** : `git archive --format=zip --prefix=inventaire/ -o inventaire.zip develop`. `.gitattributes` exclut automatiquement `docs/`, `front/`, `seed_dev_comptes_locaux.sql` et les fichiers de développement.
+2. **SRV-DB** : importer `schema.sql` puis `seed.sql` (**jamais** `seed_dev`), créer deux comptes MariaDB à droits minimaux (`inventaire_intra`, `inventaire_extra`).
+3. **Serveurs web** : DocumentRoot sur `public_intranet/` ou `public_extranet/`, **HTTPS obligatoire**, `env.php` créé à partir de `env.exemple.php` (`APP_ENV=prod`, `AUTH_MODE=ldap`), SELinux (`httpd_can_network_connect_db`, `httpd_can_connect_ldap`), `storage/` accessible en écriture.
+4. **AD** : comptes membres **directs** des groupes `GG_*`, logins identiques à `employe.identifiant`, certificat de l'AC installé sur SRV-INTRA pour le LDAPS.
+5. **Tests après migration** : section 5 du guide.
+
+En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage, les erreurs ne sont jamais affichées (elles vont dans `storage/logs/php_errors.log`).
+
+---
+
+## 7. Sécurité
+
+| Risque | Protection |
+|---|---|
+| Injection SQL | requêtes **préparées** partout (`EMULATE_PREPARES = false`), liste blanche pour `ORDER BY`, `%` et `_` échappés dans les recherches |
+| XSS | `e()` sur tout affichage + en-tête **Content-Security-Policy** |
+| CSRF | jeton aléatoire dans chaque formulaire POST, vérifié par `hash_equals` ; cookie `SameSite=Strict` |
+| Accès non autorisé | `require_role()` dans chaque contrôleur (403), `exiger_post()` sur les actions qui modifient (405) |
+| Saisie invalide | validation serveur, formulaire réaffiché avec les erreurs (422) |
+| Vol de session | cookie HttpOnly, Secure en prod, nouvel identifiant à la connexion, déconnexion après 30 min d'inactivité |
+| Force brute | blocage après 5 échecs en 15 min ; même message et même temps de réponse que le compte existe ou non |
+| Mots de passe | AD par **LDAPS** (intranet) ; `password_hash` / `password_verify` (extranet) ; mot de passe vide refusé (bind anonyme) |
+| Fichiers envoyés | taille limitée, extension **et** type réel (`finfo`) vérifiés, téléchargement via un contrôleur uniquement |
+| Traçabilité | journal des connexions et actions critiques, en ajout seul ; raison des refus de l'AD notée sans le mot de passe |
+| Compromission de l'extranet (DMZ) | compte MariaDB à **droits minimaux** : ni modification du stock, ni lecture des comptes, aucune suppression |
+| Fuite de secrets | `env.php` hors Git ; aucun mot de passe de serveur dans le dépôt |
+
+---
+
+## 8. Front
+
+- **Tailwind CSS** (bibliothèque CSS), mode clair / sombre, police Inter, logo SVG.
+- Tout est servi par le serveur lui-même (`public_*/assets/`) : le site fonctionne **sans accès Internet**.
+- Le CSS compilé est **commité** : pas de Node.js sur les serveurs.
+- Pour modifier le style (développement uniquement) :
+  ```bash
+  npm install
+  npm run build      # ou : npm run dev (recompilation automatique)
+  ```
+
+---
+
+## 9. Méthode de travail (Git)
+
+- `main` : versions stables. `develop` : intégration.
+- **Une branche par fonctionnalité** (`feature/commandes`, `feature/stock`, `feature/dashboard`…), créée depuis `develop`, fusionnée avec `git merge --no-ff`.
+- Petits commits, messages **en français**.
+- Avant chaque fusion : `php -l` sur les fichiers modifiés, tests de toutes les pages avec chaque rôle, aucune erreur PHP.
+- Jamais de `push --force` : en cas de refus, fusionner d'abord `origin/develop`.
+
+---
+
+## 10. Documentation
+
+| Fichier | Contenu |
+|---|---|
+| `docs/cdcinventaire.md` | cahier des charges du client |
+| `docs/reponses_client.md` | réponses du client aux questions de l'équipe |
+| `docs/conception.md` + `docs/diagrammes/` | MCD, MLD, MVC, diagramme de classes, navigation |
+| `docs/navigation.md` | rôles, pages, matrice complète des droits |
+| `docs/collaboration.md` | répartition des fonctionnalités et avancement |
+| `docs/installation-serveur.md` | mise en production, pièges, tests, dépannage |
+| `docs/plan_adressage.md` | plan IP |
+| `docs/window_server.md`, `docs/switch/` | Windows Server / AD, configuration réseau |
+
+---
+
+## 11. Équipe
+
+| Domaine | Responsabilité |
+|---|---|
+| Développement + Scrum Master | intranet, extranet, base de données, intégration |
+| Développement | journal, parc, documents, fiche de fabrication, bon de retrait |
+| Windows Server | Active Directory, DNS, AD CS (LDAPS) |
+| Linux | serveurs AlmaLinux (web, base de données, sauvegarde) |
+| Réseau | switch, VLAN, plan d'adressage |
