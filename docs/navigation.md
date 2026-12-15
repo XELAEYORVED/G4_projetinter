@@ -35,7 +35,7 @@ Un employé qui change d'équipe change de groupe AD : son rôle est recopié à
 | Valider (confirmer le nombre de boîtes) (`commande.valider`) | | | ✔ | ✔ | |
 | Passer en préparation (`commande.preparer`) | | ✔ | | ✔ | |
 | Fiche de fabrication (`commande.fiche`) | | ✔ | ✔ | ✔ | ✘ interne |
-| Enregistrer un contrôle (`controle.create/store`) | | ✔ | ✔ | ✔ | |
+| Enregistrer un contrôle (`commande.controler`) — responsable qualité de l'atelier (réponse 4) | | ✔ | | ✔ | |
 | Bon de retrait (`commande.bon`) | ✔ | | ✔ | ✔ | ses commandes |
 | Remettre le lot (`commande.remettre`) — si dernier contrôle conforme | ✔ | | | ✔ | |
 | Annuler (`commande.annuler`) — tant que non remise | | | ✔ | ✔ | |
