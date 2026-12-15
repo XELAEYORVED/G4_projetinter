@@ -6,7 +6,7 @@ Ce document dit **ce dont l'application a besoin** ; la façon de configurer les
 | Serveur | IP | Rôle pour l'application |
 |---|---|---|
 | SRV-AD | 10.20.20.10 | Connexion des employés (LDAPS, port 636) |
-| SRV-DB | 10.20.20.20 | MySQL, base `inventaire` |
+| SRV-DB | 10.20.20.20 | **MariaDB**, base `inventaire` |
 | SRV-INTRA | 10.20.20.30 | Apache + PHP, dossier `public_intranet/` |
 | SRV-EXTRA (DMZ) | 10.20.30.10 | Apache + PHP, dossier `public_extranet/` |
 
@@ -19,21 +19,32 @@ Ce document dit **ce dont l'application a besoin** ; la façon de configurer les
 | 1 | **HTTPS obligatoire** : en prod, le cookie de session est `Secure` | La connexion « réussit » mais on revient **toujours sur la page de login** | `dnf install mod_ssl` (crée un certificat auto-signé) et accéder en `https://` |
 | 2 | `DocumentRoot` sur la **racine du projet** | `app/`, `env.php`, `database/` lisibles depuis le navigateur | `DocumentRoot` = `…/public_intranet` (ou `public_extranet`) |
 | 3 | Pas de `app/config/env.php` | L'appli essaie MySQL en `root/root` sur 127.0.0.1:8889 (valeurs MAMP) → erreur 500 | Copier `env.exemple.php` en `env.php` et le remplir |
-| 4 | **SELinux** bloque Apache vers MySQL / l'AD | Erreur 500, `Permission denied` / `SQLSTATE[HY000] [2002]` | `setsebool -P httpd_can_network_connect_db on` (+ `httpd_can_connect_ldap on` sur l'intra) |
+| 4 | **SELinux** bloque Apache vers MariaDB / l'AD | Erreur 500, `Permission denied` / `SQLSTATE[HY000] [2002]` | `setsebool -P httpd_can_network_connect_db on` (+ `httpd_can_connect_ldap on` sur l'intra) |
 | 5 | `storage/` pas inscriptible | En prod l'erreur est **masquée** et le journal d'erreurs ne s'écrit pas → impossible de déboguer | Propriétaire `apache` + contexte SELinux `httpd_sys_rw_content_t` |
-| 6 | Compte MySQL extranet **sans `LOCK TABLES`** | Tout marche… sauf **« Demander une série »** → 500 (`SELECT with locking clause command denied`) | Voir les droits exacts en section 1 (testé) |
+| 6 | Compte MariaDB extranet **sans `LOCK TABLES`** | Tout marche… sauf **« Demander une série »** → 500 (`SELECT with locking clause command denied`) | Voir les droits exacts en section 1 (testé) |
 | 7 | Mots de passe partenaires | `seed.sql` met `!` comme mot de passe : **aucun partenaire ne peut se connecter** | Définir un mot de passe par partenaire (section 4) |
 | 8 | Employés AD mal placés | « Identifiants incorrects » alors que le mot de passe AD est bon | Login AD = colonne `identifiant`, bon groupe `GG_Inventaire_*`, bonne OU (section 3) |
 | 9 | Limite d'envoi de PHP (**2 Mo** par défaut sur AlmaLinux) | Un document de 3 à 10 Mo est refusé (« fichier trop volumineux ») alors que l'appli accepte 10 Mo | `upload_max_filesize = 10M`, `post_max_size = 12M` (section 2) |
 
 ---
 
-## 1. SRV-DB (MySQL)
+## 1. SRV-DB (MariaDB)
+
+> **Testé le 15/12 sur MariaDB 10.11** (version d'AlmaLinux 10) : import des 3 scripts sans erreur, données identiques à MySQL,
+> puis **45 tests** du site complet (intranet + extranet avec le compte restreint) : tout fonctionne, aucune modification du code.
+> L'application parle à MariaDB avec `pdo_mysql`, comme à MySQL : rien à changer côté PHP.
+
+```bash
+sudo dnf install mariadb-server
+sudo systemctl enable --now mariadb
+sudo mariadb-secure-installation        # mot de passe root, supprime les comptes anonymes et la base test
+mariadb --version                       # 10.11 attendu
+```
 
 **Importer la base** (une seule fois — `schema.sql` **supprime et recrée** les tables, `seed.sql` les **vide**) :
 ```bash
-mysql -u root -p < schema.sql
-mysql -u root -p inventaire < seed.sql
+mariadb -u root -p < schema.sql
+mariadb -u root -p inventaire < seed.sql
 # JAMAIS seed_dev_comptes_locaux.sql en production (comptes de test, mot de passe connu de tous)
 ```
 
@@ -64,18 +75,24 @@ GRANT LOCK TABLES ON inventaire.* TO 'inventaire_extra'@'10.20.30.10';
 > Le compte extranet ne peut **pas** : modifier le stock ou un statut, lire `compte_local` ni `fiche_fabrication`,
 > modifier / supprimer un document, effacer le journal, supprimer une table.
 >
-> Les documents sont stockés **dans la base** (LONGBLOB, 10 Mo max) : `max_allowed_packet` doit valoir **au moins 16M**
-> (64M par défaut en MySQL 8 : vérifier avec `SHOW VARIABLES LIKE 'max_allowed_packet';`).
+> Les documents sont stockés **dans la base** (LONGBLOB, 10 Mo max) : `max_allowed_packet` doit valoir **au moins 16M**.
+> MariaDB 10.11 a **16M par défaut** : testé avec un document de 9,9 Mo → OK. Pour garder de la marge, mettre `32M` (voir ci-dessous).
 
 **Réseau** :
-- MySQL doit écouter sur le réseau (`bind-address` ≠ `127.0.0.1`).
+- MariaDB doit écouter sur le réseau. Dans `/etc/my.cnf.d/mariadb-server.cnf`, section `[mysqld]` :
+  ```ini
+  bind-address       = 0.0.0.0
+  max_allowed_packet = 32M
+  ```
+  puis `sudo systemctl restart mariadb`.
 - Pare-feu : le port **3306 ouvert seulement** pour 10.20.20.30 et 10.20.30.10 :
 ```bash
 firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.20.20.30" port port="3306" protocol="tcp" accept'
 firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.20.30.10" port port="3306" protocol="tcp" accept'
 firewall-cmd --reload
 ```
-- AlmaLinux 10 fournit MySQL **8.4** (développé sur 8.0) : rien de spécial attendu, mais à vérifier avec les tests de la section 5.
+- Développé sous MySQL 8.0 (MAMP), installé sous MariaDB 10.11 : le SQL n'utilise **aucune syntaxe propre à MySQL 8**
+  (collation `utf8mb4_unicode_ci` et pas `utf8mb4_0900_ai_ci`, pas de `VALUES ROW()`, pas de JSON…), d'où la compatibilité.
 
 ---
 
