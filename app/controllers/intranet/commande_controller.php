@@ -244,6 +244,7 @@ function commande_afficher_fiche(int $id, array $erreurs = [], array $saisie = [
         'commande'  => $commande,
         'pieces'    => $commandes->findPieces($id),
         'controles' => $commandes->findControles($id),
+        'documents' => (new DocumentModel())->findDeCommande($id),   // feature/documents (Nicolas)
         'erreurs'   => $erreurs,
         'saisie'    => $saisie,
     ]);

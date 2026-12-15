@@ -128,3 +128,16 @@ function fil_ariane(array $elements): string
 
     return '<nav aria-label="Fil d\'Ariane" class="small mb-2">' . implode(' › ', $morceaux) . '</nav>';
 }
+
+/** Taille lisible d'un fichier : 2 048 → « 2 Ko », 3 500 000 → « 3,3 Mo ». */
+function taille_fichier(int $octets): string
+{
+    if ($octets < 1024) {
+        return $octets . ' o';
+    }
+    if ($octets < 1024 * 1024) {
+        return round($octets / 1024) . ' Ko';
+    }
+
+    return number_format($octets / (1024 * 1024), 1, ',', ' ') . ' Mo';
+}

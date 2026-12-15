@@ -100,6 +100,18 @@ try {
             };
             break;
 
+        // --- Documents joints aux commandes ------------------------------------
+        case 'document':
+            require CTRL . '/document_controller.php';
+            match ($action) {
+                'store'      => document_store(),       // POST
+                'download'   => document_download(),
+                'visibilite' => document_visibilite(),  // POST
+                'delete'     => document_delete(),      // POST
+                default => afficher_erreur(404),
+            };
+            break;
+
         // --- Modules à venir : document, modele, journal
 
         default:
