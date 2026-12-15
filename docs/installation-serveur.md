@@ -140,7 +140,7 @@ sudo systemctl restart php-fpm
 php -i | grep -E 'upload_max_filesize|post_max_size'     # doit afficher 10M et 12M
 ```
 
-**Navigateurs** : Bootstrap est chargé depuis `cdn.jsdelivr.net`. Si les postes clients n'ont pas Internet, le site marche mais **sans mise en forme**.
+**Navigateurs** : tout le front (CSS, JavaScript, police) est servi par le serveur lui-même (`public_*/assets/`) : le site marche **sans accès Internet**. Rien à installer côté serveur pour le front : le CSS est déjà compilé dans le dépôt (pas de Node sur les serveurs).
 
 ---
 

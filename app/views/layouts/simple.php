@@ -1,35 +1,30 @@
 <?php
 /**
- * Gabarit minimal (page de connexion, pages d'erreur) : sans menu.
+ * Gabarit minimal (page de connexion, pages d'erreur) : sans menu, fond animé.
  * Variables : $contenu, $titre (optionnel).
  */
+$titreDefaut = APP_NAME;
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($titre ?? APP_NAME) ?> · <?= e(APP_NAME) ?></title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link rel="stylesheet" href="assets/css/app.css">
+    <?php require VIEW_PATH . '/partials/head.php'; ?>
 </head>
-<body class="page-simple">
-<main class="container">
-    <div class="row justify-content-center">
-        <div class="col-12 col-sm-10 col-md-7 col-lg-5">
-            <p class="text-center mb-4">
-                <span class="logo-texte"><?= e(APP_NAME) ?></span><br>
-                <span class="text-secondary"><?= ESPACE === 'extranet' ? 'Espace partenaires' : 'Intranet de l\'atelier' ?></span>
-            </p>
+<body class="relative grid min-h-screen place-items-center px-4 py-10">
+<div class="fixed top-4 right-4"><?php require VIEW_PATH . '/partials/theme_toggle.php'; ?></div>
 
-            <?php foreach (flash_lire() as $flash): ?>
-                <div class="alert alert-<?= e($flash['type']) ?>" role="alert"><?= e($flash['message']) ?></div>
-            <?php endforeach; ?>
-
-            <?= $contenu ?>
-        </div>
+<main class="contenu-page w-full max-w-md">
+    <div class="anim-entree mb-8 flex flex-col items-center text-center">
+        <?= logo('size-14') ?>
+        <span class="mt-4 text-2xl font-semibold tracking-tight"><?= e(APP_NAME) ?></span>
+        <span class="text-sm text-muted"><?= ESPACE === 'extranet' ? 'Espace partenaires' : 'Intranet de l\'atelier' ?></span>
     </div>
+
+    <?php foreach (flash_lire() as $flash): ?>
+        <div class="alert alert-<?= e($flash['type']) ?> anim-entree mb-4" role="alert"><?= icone_flash($flash['type']) ?><span><?= e($flash['message']) ?></span></div>
+    <?php endforeach; ?>
+
+    <?= $contenu ?>
 </main>
 </body>
 </html>

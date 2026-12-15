@@ -69,7 +69,6 @@ function auth_connexion(): void
     ];
     $journal->ajouter('LOGIN_OK', 'partenaire#' . $partenaire['id_partenaire'], $ip, null, (int) $partenaire['id_partenaire']);
 
-    flash('success', 'Bienvenue ' . $partenaire['prenom'] . ' !');
     redirect('accueil.index');
 }
 

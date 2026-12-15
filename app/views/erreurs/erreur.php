@@ -3,18 +3,18 @@
  * Page d'erreur. Variables : $code, $titre, $message.
  */
 ?>
-<div class="card shadow-sm">
-    <div class="card-body p-4 text-center">
-        <p class="display-4 fw-bold text-inventaire mb-0"><?= e($code) ?></p>
-        <h1 class="h4"><?= e($titre) ?></h1>
+<div class="card anim-entree text-center" style="--i:1">
+    <div class="card-body sm:p-10">
+        <p class="text-6xl font-semibold tracking-tight tabular-nums"><?= e($code) ?></p>
+        <h1 class="mt-2 text-xl font-semibold"><?= e($titre) ?></h1>
         <?php if ($message !== ''): ?>
-            <p class="text-secondary"><?= e($message) ?></p>
+            <p class="mt-2 text-sm text-muted"><?= e($message) ?></p>
         <?php endif; ?>
         <?php if (ESPACE === 'extranet'): ?>
-            <a class="btn btn-inventaire mt-2" href="<?= e(url('accueil.index')) ?>">Retour à l'accueil</a>
+            <a class="btn btn-primary mt-6" href="<?= e(url('accueil.index')) ?>"><?= icone('retour') ?>Retour à l'accueil</a>
         <?php else: ?>
-            <a class="btn btn-inventaire mt-2" href="<?= e(url(employe_connecte() ? 'dashboard.index' : 'auth.login')) ?>">
-                <?= employe_connecte() ? 'Retour au tableau de bord' : 'Aller à la connexion' ?>
+            <a class="btn btn-primary mt-6" href="<?= e(url(employe_connecte() ? 'dashboard.index' : 'auth.login')) ?>">
+                <?= icone('retour') ?><?= employe_connecte() ? 'Retour au tableau de bord' : 'Aller à la connexion' ?>
             </a>
         <?php endif; ?>
     </div>

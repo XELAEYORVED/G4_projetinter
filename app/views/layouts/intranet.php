@@ -1,83 +1,101 @@
 <?php
 /**
- * Gabarit des pages de l'intranet (employé connecté).
+ * Gabarit des pages de l'intranet (employé connecté) : menu latéral + barre du haut.
  * Variables : $contenu (HTML de la vue, fourni par render()), $titre (optionnel).
  */
 $employe = employe_connecte();
 $moduleActif = is_string($_GET['route'] ?? null) ? explode('.', $_GET['route'])[0] : 'dashboard';
+$titreDefaut = 'Intranet';
 
-// Menu : [route, libellé, rôles autorisés (null = tous)]. Ajouter ici chaque module terminé.
+// Menu : [route, libellé, icône, rôles autorisés (null = tous)]. Ajouter ici chaque module terminé.
 $menu = [
-    ['dashboard.index', 'Tableau de bord', null],
-    ['commande.index', 'Commandes', null],
-    ['modele.index', 'Modèles', null],
-    ['element.index', 'Stock', null],
-    ['journal.index', 'Journal', ['ADM']],
-    ['materiel.index', 'Parc', ['ADM']],
+    ['dashboard.index', 'Tableau de bord', 'tableau', null],
+    ['commande.index', 'Commandes', 'commandes', null],
+    ['modele.index', 'Modèles', 'boite', null],
+    ['element.index', 'Stock', 'stock', null],
+    ['journal.index', 'Journal', 'journal', ['ADM']],
+    ['materiel.index', 'Parc', 'parc', ['ADM']],
 ];
+$initiales = $employe !== null
+    ? mb_strtoupper(mb_substr($employe['prenom'], 0, 1) . mb_substr($employe['nom'], 0, 1))
+    : '';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($titre ?? 'Intranet') ?> · <?= e(APP_NAME) ?></title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link rel="stylesheet" href="assets/css/app.css">
+    <?php require VIEW_PATH . '/partials/head.php'; ?>
 </head>
-<body class="bg-light">
-<nav class="navbar navbar-expand-lg navbar-dark bg-inventaire">
-    <div class="container-xl">
-        <a class="navbar-brand fw-bold" href="<?= e(url('dashboard.index')) ?>"><?= e(APP_NAME) ?> <span class="fw-normal opacity-75">Intranet</span></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
-                aria-controls="menu-principal" aria-expanded="false" aria-label="Ouvrir le menu">
-            <span class="navbar-toggler-icon"></span>
+<body>
+<!-- Menu latéral : fixe sur grand écran, tiroir sur mobile -->
+<aside class="sidebar" id="menu-principal" aria-label="Menu principal">
+    <div class="flex h-16 items-center gap-3 px-5">
+        <a class="flex items-center gap-3 text-fg no-underline hover:no-underline" href="<?= e(url('dashboard.index')) ?>">
+            <?= logo('size-9 shrink-0') ?>
+            <span class="leading-tight">
+                <span class="block font-semibold tracking-tight"><?= e(APP_NAME) ?></span>
+                <span class="block text-xs text-muted">Intranet de l'atelier</span>
+            </span>
+        </a>
+        <button type="button" class="btn btn-ghost btn-icon ml-auto lg:hidden" data-sidebar-close aria-label="Fermer le menu">
+            <?= icone('fermer', 'size-5') ?>
         </button>
-        <div class="collapse navbar-collapse" id="menu-principal">
-            <ul class="navbar-nav me-auto">
-                <?php foreach ($menu as [$route, $libelle, $roles]): ?>
-                    <?php if ($roles === null || a_le_role($roles)): ?>
-                        <?php $actif = explode('.', $route)[0] === $moduleActif; ?>
-                        <li class="nav-item">
-                            <a class="nav-link<?= $actif ? ' active' : '' ?>"<?= $actif ? ' aria-current="page"' : '' ?>
-                               href="<?= e(url($route)) ?>"><?= e($libelle) ?></a>
-                        </li>
-                    <?php endif; ?>
-                <?php endforeach; ?>
-            </ul>
-            <?php if ($employe !== null): ?>
-                <div class="d-flex align-items-center gap-3 text-white">
-                    <span>
-                        <?= e($employe['prenom'] . ' ' . $employe['nom']) ?>
-                        <span class="badge text-bg-light ms-1"><?= e($employe['role_libelle']) ?></span>
-                    </span>
-                    <form method="post" action="<?= e(url('auth.logout')) ?>" class="m-0">
-                        <?= csrf_champ() ?>
-                        <button type="submit" class="btn btn-outline-light btn-sm">Déconnexion</button>
-                    </form>
-                </div>
-            <?php endif; ?>
-        </div>
     </div>
-</nav>
 
-<main class="container-xl py-4">
-    <?php foreach (flash_lire() as $flash): ?>
-        <div class="alert alert-<?= e($flash['type']) ?> alert-dismissible fade show" role="alert">
-            <?= e($flash['message']) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    <nav class="flex-1 overflow-y-auto px-3 py-4">
+        <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-muted/80">Navigation</p>
+        <ul class="space-y-1">
+            <?php foreach ($menu as [$route, $libelle, $icone, $roles]): ?>
+                <?php if ($roles === null || a_le_role($roles)): ?>
+                    <?php $actif = explode('.', $route)[0] === $moduleActif; ?>
+                    <li>
+                        <a class="nav-link<?= $actif ? ' is-active' : '' ?>"<?= $actif ? ' aria-current="page"' : '' ?>
+                           href="<?= e(url($route)) ?>"><?= icone($icone) ?><?= e($libelle) ?>
+                            <?php if ($roles !== null): ?><span class="ml-auto text-[10px] font-semibold text-muted/70">ADM</span><?php endif; ?>
+                        </a>
+                    </li>
+                <?php endif; ?>
+            <?php endforeach; ?>
+        </ul>
+    </nav>
+
+    <?php if ($employe !== null): ?>
+        <div class="border-t border-line p-3">
+            <div class="flex items-center gap-3 rounded-xl p-2">
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-sm font-semibold text-fg ring-1 ring-line"><?= e($initiales) ?></span>
+                <span class="min-w-0 flex-1 leading-tight">
+                    <span class="block truncate text-sm font-medium"><?= e($employe['prenom'] . ' ' . $employe['nom']) ?></span>
+                    <span class="block truncate text-xs text-muted"><?= e($employe['role_libelle']) ?></span>
+                </span>
+                <form method="post" action="<?= e(url('auth.logout')) ?>" class="m-0">
+                    <?= csrf_champ() ?>
+                    <button type="submit" class="btn btn-ghost btn-icon" aria-label="Déconnexion" title="Déconnexion"><?= icone('deconnexion', 'size-[18px]') ?></button>
+                </form>
+            </div>
         </div>
-    <?php endforeach; ?>
+    <?php endif; ?>
+</aside>
+<div class="sidebar-overlay" data-sidebar-close></div>
 
-    <?= $contenu ?>
-</main>
+<div class="flex min-h-screen flex-col lg:pl-64">
+    <header class="topbar">
+        <button type="button" class="btn btn-ghost btn-icon lg:hidden" data-sidebar-open aria-controls="menu-principal" aria-label="Ouvrir le menu">
+            <?= icone('menu', 'size-5') ?>
+        </button>
+        <span class="truncate text-sm font-medium text-muted"><?= e($titre ?? $titreDefaut) ?></span>
+        <div class="ml-auto flex items-center gap-2">
+            <span class="hidden text-sm text-muted sm:inline"><?= e(date('d/m/Y')) ?></span>
+            <?php require VIEW_PATH . '/partials/theme_toggle.php'; ?>
+        </div>
+    </header>
 
-<footer class="container-xl pb-4 text-secondary small">
-    <?= e(APP_NAME) ?> — intranet<?= APP_ENV === 'dev' ? ' · environnement de développement, authentification ' . e(AUTH_MODE) : '' ?>
-</footer>
+        <main class="contenu-page mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <?php require VIEW_PATH . '/partials/flash.php'; ?>
+        <?= $contenu ?>
+    </main>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <footer class="mx-auto w-full max-w-7xl px-4 pb-6 text-xs text-muted sm:px-6 lg:px-8">
+        <?= e(APP_NAME) ?> — intranet<?= APP_ENV === 'dev' ? ' · environnement de développement, authentification ' . e(AUTH_MODE) : '' ?>
+    </footer>
+</div>
 </body>
 </html>

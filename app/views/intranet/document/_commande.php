@@ -9,21 +9,21 @@ $saisieDoc = $saisie ?? [];
 $moi = employe_connecte();
 $formatsAcceptes = '.' . implode(',.', array_keys(UPLOAD_TYPES_AUTORISES)) . (isset(UPLOAD_TYPES_AUTORISES['jpg']) ? ',.jpeg' : '');
 ?>
-<div class="card border-0 shadow-sm mt-4" id="documents">
+<section class="card anim-entree mt-6" style="--i:5" id="documents">
     <div class="card-body">
-        <h2 class="h5">Documents</h2>
+        <h2 class="section-title">Documents</h2>
 
         <?php if ($documents === []): ?>
-            <p class="text-secondary">Aucun document pour cette commande.</p>
+            <p class="text-sm text-muted">Aucun document pour cette commande.</p>
         <?php else: ?>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle">
+            <div class="overflow-x-auto">
+                <table class="table">
                     <thead>
                     <tr>
                         <th scope="col">Titre</th>
                         <th scope="col">Déposé</th>
                         <th scope="col">Partenaire</th>
-                        <th scope="col" class="text-end">Actions</th>
+                        <th scope="col" class="text-right">Actions</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -34,30 +34,35 @@ $formatsAcceptes = '.' . implode(',.', array_keys(UPLOAD_TYPES_AUTORISES)) . (is
                         ?>
                         <tr>
                             <td>
-                                <a href="<?= e(url('document.download', ['id' => $doc['id_document']])) ?>"><?= e($doc['titre']) ?></a>
-                                <br><span class="small text-secondary"><?= e($doc['nom_original']) ?> · <?= e(taille_fichier($doc['taille'])) ?></span>
+                                <div class="flex items-center gap-3">
+                                    <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-2 text-muted"><?= icone('fichier') ?></span>
+                                    <div class="min-w-0">
+                                        <a class="font-medium" href="<?= e(url('document.download', ['id' => $doc['id_document']])) ?>"><?= e($doc['titre']) ?></a>
+                                        <p class="text-xs text-muted"><?= e($doc['nom_original']) ?> · <?= e(taille_fichier($doc['taille'])) ?></p>
+                                    </div>
+                                </div>
                             </td>
-                            <td class="small">
+                            <td class="text-xs text-muted">
                                 <?= e(date_heure_fr($doc['depose_le'])) ?><br>
                                 <?php if ($doc['partenaire_nom'] !== null): ?>
-                                    par <?= e($doc['partenaire_nom']) ?> <span class="badge text-bg-light">partenaire</span>
+                                    par <?= e($doc['partenaire_nom']) ?> <span class="badge badge-light badge-plain">partenaire</span>
                                 <?php elseif ($doc['employe_nom'] !== null): ?>
                                     par <?= e($doc['employe_nom']) ?>
                                 <?php endif; ?>
                             </td>
                             <td>
                                 <?= $doc['visible_partenaire']
-                                    ? '<span class="badge text-bg-success">visible</span>'
-                                    : '<span class="badge text-bg-secondary">interne</span>' ?>
+                                    ? '<span class="badge badge-success">visible</span>'
+                                    : '<span class="badge badge-secondary">interne</span>' ?>
                             </td>
-                            <td class="text-end">
-                                <div class="d-inline-flex flex-wrap gap-1 justify-content-end">
-                                    <a class="btn btn-outline-secondary btn-sm" href="<?= e(url('document.download', ['id' => $doc['id_document']])) ?>">Télécharger</a>
+                            <td class="text-right">
+                                <div class="inline-flex flex-wrap justify-end gap-1.5">
+                                    <a class="btn btn-secondary btn-sm" href="<?= e(url('document.download', ['id' => $doc['id_document']])) ?>"><?= icone('telecharger') ?>Télécharger</a>
                                     <?php if ($peutGerer): ?>
                                         <form method="post" action="<?= e(url('document.visibilite', ['id' => $doc['id_document']])) ?>" class="m-0">
                                             <?= csrf_champ() ?>
-                                            <button type="submit" class="btn btn-outline-secondary btn-sm">
-                                                <?= $doc['visible_partenaire'] ? 'Rendre interne' : 'Montrer au partenaire' ?>
+                                            <button type="submit" class="btn btn-secondary btn-sm">
+                                                <?= icone($doc['visible_partenaire'] ? 'cadenas' : 'oeil') ?><?= $doc['visible_partenaire'] ? 'Rendre interne' : 'Montrer au partenaire' ?>
                                             </button>
                                         </form>
                                         <?= bouton_suppression(
@@ -77,36 +82,38 @@ $formatsAcceptes = '.' . implode(',.', array_keys(UPLOAD_TYPES_AUTORISES)) . (is
         <?php endif; ?>
 
         <!-- Envoi d'un fichier (multipart : le fichier part avec le formulaire) -->
-        <h3 class="h6 mt-3">Ajouter un document</h3>
-        <form method="post" action="<?= e(url('document.store', ['id' => $commande['id_commande']])) ?>#documents"
-              enctype="multipart/form-data" class="row g-3" novalidate>
-            <?= csrf_champ() ?>
-            <div class="col-md-5">
-                <label for="doc_titre" class="form-label">Titre</label>
-                <input type="text" class="form-control<?= f_classe($erreursDoc, 'doc_titre') ?>" id="doc_titre" name="titre"
-                       maxlength="150" required value="<?= f_valeur($saisieDoc, 'doc_titre') ?>">
-                <?= f_erreur($erreursDoc, 'doc_titre') ?>
-            </div>
-            <div class="col-md-7">
-                <label for="doc_fichier" class="form-label">Fichier</label>
-                <input type="file" class="form-control<?= f_classe($erreursDoc, 'doc_fichier') ?>" id="doc_fichier" name="fichier"
-                       accept="<?= e($formatsAcceptes) ?>" required>
-                <?= f_erreur($erreursDoc, 'doc_fichier') ?>
-                <div class="form-text"><?= e(strtoupper(implode(', ', array_keys(UPLOAD_TYPES_AUTORISES)))) ?> · <?= e(intdiv(UPLOAD_TAILLE_MAX, 1024 * 1024)) ?> Mo maximum</div>
-            </div>
-            <div class="col-12">
-                <div class="form-check">
-                    <input class="form-check-input" type="checkbox" id="doc_visible" name="visible_partenaire" value="1"
-                        <?= f_checked(($saisieDoc['doc_visible'] ?? '') === '1') ?>>
-                    <label class="form-check-label" for="doc_visible">
-                        Visible par le partenaire (<?= e($commande['organisation']) ?>)
-                    </label>
-                    <div class="form-text">Laissez décoché pour un document interne : le partenaire ne le verra pas.</div>
+        <div class="mt-6 border-t border-line pt-6">
+            <h3 class="mb-4 text-sm font-semibold">Ajouter un document</h3>
+            <form method="post" action="<?= e(url('document.store', ['id' => $commande['id_commande']])) ?>#documents"
+                  enctype="multipart/form-data" class="grid gap-4 md:grid-cols-12" novalidate>
+                <?= csrf_champ() ?>
+                <div class="md:col-span-5">
+                    <label for="doc_titre" class="label">Titre</label>
+                    <input type="text" class="input<?= f_classe($erreursDoc, 'doc_titre') ?>" id="doc_titre" name="titre"
+                           maxlength="150" required value="<?= f_valeur($saisieDoc, 'doc_titre') ?>">
+                    <?= f_erreur($erreursDoc, 'doc_titre') ?>
                 </div>
-            </div>
-            <div class="col-12">
-                <button type="submit" class="btn btn-inventaire">Envoyer le document</button>
-            </div>
-        </form>
+                <div class="md:col-span-7">
+                    <label for="doc_fichier" class="label">Fichier</label>
+                    <input type="file" class="input<?= f_classe($erreursDoc, 'doc_fichier') ?>" id="doc_fichier" name="fichier"
+                           accept="<?= e($formatsAcceptes) ?>" required>
+                    <?= f_erreur($erreursDoc, 'doc_fichier') ?>
+                    <p class="help"><?= e(strtoupper(implode(', ', array_keys(UPLOAD_TYPES_AUTORISES)))) ?> · <?= e(intdiv(UPLOAD_TAILLE_MAX, 1024 * 1024)) ?> Mo maximum</p>
+                </div>
+                <div class="md:col-span-12">
+                    <label class="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 transition-colors hover:bg-surface-2/60" for="doc_visible">
+                        <input class="checkbox mt-0.5" type="checkbox" id="doc_visible" name="visible_partenaire" value="1"
+                            <?= f_checked(($saisieDoc['doc_visible'] ?? '') === '1') ?>>
+                        <span class="text-sm">
+                            <span class="font-medium">Visible par le partenaire (<?= e($commande['organisation']) ?>)</span>
+                            <span class="block text-xs text-muted">Laissez décoché pour un document interne : le partenaire ne le verra pas.</span>
+                        </span>
+                    </label>
+                </div>
+                <div class="md:col-span-12">
+                    <button type="submit" class="btn btn-primary"><?= icone('envoyer') ?>Envoyer le document</button>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
+</section>

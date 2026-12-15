@@ -1,21 +1,24 @@
 <?php
 /** Connexion partenaire. Variables : $emailSaisi. */
 ?>
-<div class="card shadow-sm">
-    <div class="card-body p-4">
-        <h1 class="h4 mb-3">Connexion partenaire</h1>
-        <form method="post" action="<?= e(url('auth.connexion')) ?>" novalidate>
+<div class="card anim-entree" style="--i:1">
+    <div class="card-body sm:p-8">
+        <h1 class="text-xl font-semibold">Connexion partenaire</h1>
+        <p class="mt-1 mb-6 text-sm text-muted">Suivez vos commandes et demandez une nouvelle série.</p>
+        <form method="post" action="<?= e(url('auth.connexion')) ?>" class="space-y-5" novalidate>
             <?= csrf_champ() ?>
-            <div class="mb-3">
-                <label for="email" class="form-label">Adresse e-mail</label>
-                <input type="email" class="form-control" id="email" name="email" value="<?= e($emailSaisi) ?>" autocomplete="username" required autofocus>
+            <div>
+                <label for="email" class="label">Adresse e-mail</label>
+                <input type="email" class="input" id="email" name="email" value="<?= e($emailSaisi) ?>" autocomplete="username" required autofocus>
             </div>
-            <div class="mb-4">
-                <label for="mot_de_passe" class="form-label">Mot de passe</label>
-                <input type="password" class="form-control" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>
+            <div>
+                <label for="mot_de_passe" class="label">Mot de passe</label>
+                <input type="password" class="input" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>
             </div>
-            <button type="submit" class="btn btn-inventaire w-100">Se connecter</button>
+            <button type="submit" class="btn btn-primary w-full py-3">Se connecter<?= icone('fleche') ?></button>
         </form>
     </div>
 </div>
-<p class="text-center mt-3"><a href="<?= e(url('accueil.index')) ?>">Retour à l'accueil</a></p>
+<p class="anim-entree mt-6 text-center text-sm" style="--i:2">
+    <a class="inline-flex items-center gap-1.5 text-muted hover:text-fg" href="<?= e(url('accueil.index')) ?>"><?= icone('retour') ?>Retour à l'accueil</a>
+</p>

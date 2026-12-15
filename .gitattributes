@@ -4,3 +4,7 @@ database/seed_dev_comptes_locaux.sql export-ignore
 .gitignore export-ignore
 docs/ export-ignore
 outils/generer_diagrammes.py export-ignore
+# Sources du front : seul le CSS compilé (public_*/assets/) part sur les serveurs
+front/ export-ignore
+package.json export-ignore
+package-lock.json export-ignore

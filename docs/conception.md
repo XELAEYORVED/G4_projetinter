@@ -75,7 +75,7 @@ Parcours d'une requête, par exemple « la coordination valide la commande 12 »
 | Routeur | procédural (`switch`) | `public_intranet/index.php`, `public_extranet/index.php` |
 | Contrôleur | procédural (fonctions `module_action()`) | `app/controllers/{intranet,extranet}/` |
 | **Modèle** | **POO** (classes) | `app/models/` |
-| Vue | templates PHP + Bootstrap 5 | `app/views/` |
+| Vue | templates PHP + Tailwind CSS (sources dans `front/`) | `app/views/` |
 
 ## 4. Diagramme de classes (UML — couche Modèle)
 

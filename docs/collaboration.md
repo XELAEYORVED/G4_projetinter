@@ -62,7 +62,7 @@ Base MySQL commune : SRV-DB 10.20.20.20. Serveurs **AlmaLinux 10** (Apache + PHP
 Navigateur → public_intranet/index.php (ROUTEUR : switch sur le module)
                → app/controllers/intranet/xxx_controller.php  (FONCTIONS xxx_action())
                    → app/models/XxxModel.php                  (CLASSES, POO, PDO)
-                   → render('intranet/xxx/vue', [...])         (VUES PHP + gabarit Bootstrap 5)
+                   → render('intranet/xxx/vue', [...])         (VUES PHP + gabarit, Tailwind CSS)
 ```
 
 - **POO uniquement dans les modèles** :
@@ -73,7 +73,7 @@ Navigateur → public_intranet/index.php (ROUTEUR : switch sur le module)
 - **Routeur = `switch ($module)`** + `match ($action)` dans `public_*/index.php`. **Pas de classe Router.**
 - **URL** : `index.php?route=module.action&id=N`. Actions : `index`, `show`, `create` (GET), `store` (POST), `edit` (GET), `update` (POST), `delete` (POST), plus des actions métier en POST (`valider`, `remettre`…).
 - **Vues** : `render($vue, $donnees, $gabarit)` ; gabarits dans `app/views/layouts/` (`intranet`, `extranet`, `simple`).
-- PHP **8.2+**, compatible **8.3**, `declare(strict_types=1);` en tête de chaque fichier PHP. Pas de framework, Bootstrap 5 par CDN (avec SRI).
+- PHP **8.2+**, compatible **8.3**, `declare(strict_types=1);` en tête de chaque fichier PHP. Pas de framework PHP ; front en Tailwind CSS compilé (voir « Front » ci-dessous).
 
 ### Fichiers existants à connaître
 
@@ -89,6 +89,22 @@ Navigateur → public_intranet/index.php (ROUTEUR : switch sur le module)
 | `app/models/ElementModel.php` | `findAllAvecStock()`, `findAvecStock($id)` (stock, réservé, libre, alerte), `compterAlertes()`, `ajouterStock()`, `corrigerStock()` |
 
 **Module de référence à imiter** : `app/controllers/intranet/commande_controller.php` + `app/views/intranet/commande/`.
+
+### Front (Tailwind CSS, mode sombre, animations)
+
+- **Sources** dans `front/` : `front/app.css` (design system : couleurs, composants `.btn`, `.card`, `.badge-*`, `.input`, `.table`, `.alert-*`…) et `front/js/` (`theme.js`, `app.js`, `impression.js`).
+- **Compiler** (Node 18+, une seule fois `npm install`) :
+  - `npm run build` : génère `public_intranet/assets/` et `public_extranet/assets/` (CSS minifié, JS, police Inter) ;
+  - `npm run dev` : recompile à chaque modification d'une vue ou de `front/`.
+- Les fichiers générés de `public_*/assets/` **sont commités** (les serveurs n'ont pas Node). **Ne jamais les modifier à la main** : modifier `front/`, puis `npm run build`, puis commiter les deux.
+- **Une classe Tailwind ajoutée dans une vue n'existe dans le CSS qu'après `npm run build`.**
+- **Composants à réutiliser** dans les vues : `page-header` / `page-title`, `card` + `card-body`, `btn btn-primary|secondary|ghost|danger…`, `badge badge-<couleur>` (les couleurs de `CommandeModel::STATUTS`), `label` + `input` + `help`, `table-wrap` + `table table-hover`, `alert alert-<type>`, `empty`.
+- **Icônes** : `icone('commandes')`, `icone('alerte', 'size-5')` (`app/helpers/view.php`, liste des noms dans la fonction).
+- **Logo** : `logo('size-9')` (SVG en ligne : attaquant qui célèbre, numéro 9 ; prend la couleur du texte) ; fichier `front/img/logo.svg` (aussi utilisé comme favicon).
+- **Animations** : `anim-entree` + `style="--i:N"` (apparition en cascade), `anim-lignes` sur une table, `data-compteur="42"` (compteur animé). Les transitions entre pages sont automatiques (CSS `@view-transition`). Tout est coupé si le système demande de réduire les animations.
+- **Confirmation** avant une action destructive : `<button data-dialog-open="id">` + `<dialog class="dialog" id="id">` (voir `bouton_suppression()` dans `app/helpers/form.php`).
+- **Couleurs** : interface neutre (noir / gris), la couleur est réservée à l'information (statuts, alertes). Utiliser `bg-surface`, `text-fg`, `text-muted`, `border-line` (elles changent avec le thème clair / sombre) plutôt que `bg-white` / `text-gray-*`.
+- CSP : **aucun JavaScript dans les vues** (ni `<script>` en ligne, ni `onclick`) : tout passe par `front/js/app.js` et des attributs `data-*`.
 
 ---
 

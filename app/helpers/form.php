@@ -26,7 +26,7 @@ function f_valeur(array $donnees, string $champ): string
     return e($donnees[$champ] ?? '');
 }
 
-/** Classe Bootstrap « is-invalid » si le champ a une erreur. */
+/** Classe « is-invalid » si le champ a une erreur (définie dans front/app.css). */
 function f_classe(array $erreurs, string $champ): string
 {
     return isset($erreurs[$champ]) ? ' is-invalid' : '';
@@ -96,22 +96,23 @@ function erreur_sql(PDOException $e): ?int
 }
 
 /**
- * Bouton « Supprimer » + fenêtre de confirmation (formulaire POST avec jeton CSRF).
+ * Bouton « Supprimer » + fenêtre de confirmation (<dialog> natif ouvert par assets/js/app.js,
+ * formulaire POST avec jeton CSRF).
  */
 function bouton_suppression(string $idModal, string $action, string $titre, string $texte, string $libelle = 'Supprimer'): string
 {
     $idTitre = $idModal . '-titre';
 
-    return '<button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#' . e($idModal) . '">' . e($libelle) . '</button>'
-        . '<div class="modal fade" id="' . e($idModal) . '" tabindex="-1" aria-labelledby="' . e($idTitre) . '" aria-hidden="true">'
-        . '<div class="modal-dialog"><form method="post" action="' . e($action) . '" class="modal-content">'
+    return '<button type="button" class="btn btn-danger-outline btn-sm" data-dialog-open="' . e($idModal) . '">'
+        . icone('poubelle') . e($libelle) . '</button>'
+        . '<dialog class="dialog text-left" id="' . e($idModal) . '" aria-labelledby="' . e($idTitre) . '">'
+        . '<form method="post" action="' . e($action) . '">'
         . csrf_champ()
-        . '<div class="modal-header"><h2 class="modal-title h5" id="' . e($idTitre) . '">' . e($titre) . '</h2>'
-        . '<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>'
-        . '<div class="modal-body">' . e($texte) . '</div>'
-        . '<div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>'
+        . '<div class="dialog-body"><h2 class="dialog-title" id="' . e($idTitre) . '">' . e($titre) . '</h2>'
+        . '<p class="text-sm text-muted whitespace-normal">' . e($texte) . '</p></div>'
+        . '<div class="dialog-footer"><button type="button" class="btn btn-secondary" data-dialog-close>Annuler</button>'
         . '<button type="submit" class="btn btn-danger">' . e($libelle) . '</button></div>'
-        . '</form></div></div>';
+        . '</form></dialog>';
 }
 
 /**
@@ -123,10 +124,12 @@ function fil_ariane(array $elements): string
 {
     $morceaux = [];
     foreach ($elements as [$libelle, $lien]) {
-        $morceaux[] = $lien === null ? e($libelle) : '<a href="' . e($lien) . '">' . e($libelle) . '</a>';
+        $morceaux[] = $lien === null
+            ? '<span class="font-medium text-fg" aria-current="page">' . e($libelle) . '</span>'
+            : '<a href="' . e($lien) . '">' . e($libelle) . '</a>';
     }
 
-    return '<nav aria-label="Fil d\'Ariane" class="small mb-2">' . implode(' › ', $morceaux) . '</nav>';
+    return '<nav aria-label="Fil d\'Ariane" class="breadcrumb anim-entree">' . implode(icone('chevron'), $morceaux) . '</nav>';
 }
 
 /** Taille lisible d'un fichier : 2 048 → « 2 Ko », 3 500 000 → « 3,3 Mo ». */
