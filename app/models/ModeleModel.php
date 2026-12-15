@@ -44,8 +44,8 @@ class ModeleModel extends Model
     /**
      * Tous les modèles avec leur nombre de boîtes possibles et leur pièce limitante.
      *
-     * @return array<int, array<string, mixed>> chaque ligne : id_modele, code_modele, nom,
-     *                                           boites_possibles, piece_limitante
+     * @return array<int, array<string, mixed>> chaque ligne : id_modele, code_modele, nom, nb_pieces,
+     *                                           boites_possibles, piece_limitante, id_piece_limitante
      */
     public function findAllAvecBoitesPossibles(): array
     {
@@ -53,8 +53,10 @@ class ModeleModel extends Model
         foreach ($modeles as &$modele) {
             $pieces = $this->findPiecesAvecBoitesPossibles($modele['id_modele']);
             // Pièces triées de la plus limitante à la moins limitante : la première fixe le maximum.
-            $modele['boites_possibles'] = $pieces === [] ? 0 : (int) $pieces[0]['boites_possibles'];
-            $modele['piece_limitante']  = $pieces === [] ? null : $pieces[0]['libelle'];
+            $modele['boites_possibles']   = $pieces === [] ? 0 : (int) $pieces[0]['boites_possibles'];
+            $modele['piece_limitante']    = $pieces === [] ? null : $pieces[0]['libelle'];
+            $modele['id_piece_limitante'] = $pieces === [] ? null : $pieces[0]['id_element'];
+            $modele['nb_pieces']          = count($pieces);
         }
         unset($modele);   // casse la référence créée par le foreach (&$modele)
 

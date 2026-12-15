@@ -157,7 +157,7 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
                 <h2 class="h5">Demande</h2>
                 <dl class="row mb-0">
                     <dt class="col-sm-5">Modèle</dt>
-                    <dd class="col-sm-7"><?= e($commande['modele_nom']) ?> <span class="text-secondary">(<?= e($commande['code_modele']) ?>)</span></dd>
+                    <dd class="col-sm-7"><a href="<?= e(url('modele.show', ['id' => $commande['id_modele']])) ?>"><?= e($commande['modele_nom']) ?></a> <span class="text-secondary">(<?= e($commande['code_modele']) ?>)</span></dd>
 
                     <dt class="col-sm-5">Boîtes demandées</dt>
                     <dd class="col-sm-7"><?= e($commande['nb_boites_demandees']) ?></dd>

@@ -10,7 +10,7 @@ $moduleActif = is_string($_GET['route'] ?? null) ? explode('.', $_GET['route'])[
 $menu = [
     ['dashboard.index', 'Tableau de bord', null],
     ['commande.index', 'Commandes', null],
-    // ['modele.index', 'Modèles de boîte', null],
+    ['modele.index', 'Modèles', null],
     ['element.index', 'Stock', null],
     // ['journal.index', 'Journal', ['ADM']],
 ];

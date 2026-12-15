@@ -100,7 +100,17 @@ try {
             };
             break;
 
-        // --- Modules à venir : document, modele, journal
+        // --- Modèles de boîte (lecture seule) --------------------------------
+        case 'modele':
+            require CTRL . '/modele_controller.php';
+            match ($action) {
+                'index' => modele_index(),
+                'show'  => modele_show(),
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Modules à venir : document, journal
 
         default:
             afficher_erreur(404, 'Cette page n\'existe pas (ou pas encore).');
