@@ -119,6 +119,15 @@ try {
             };
             break;
 
+        // --- Parc informatique (ADM, lecture seule) ---------------------------
+        case 'materiel':
+            require CTRL . '/materiel_controller.php';
+            match ($action) {
+                'index' => materiel_index(),
+                default => afficher_erreur(404),
+            };
+            break;
+
         // --- Modules à venir : document
 
         default:
