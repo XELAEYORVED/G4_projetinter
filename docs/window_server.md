@@ -3,7 +3,7 @@
 ## 1. Objectif et architecture
 
 - Domaine : `inventaire.lan`
-- Serveur : **SRV-AD** (Windows Server, VM Hyper-V), IP `10.20.20.10`
+- Serveur : **SRV-AD** (Windows Server, VM Hyper-V), IP `10.20.20.10`, Vlan 20
 - Roles installés : Active Directory (AD DS), DNS, DHCP
 - Clients : VLAN 40 (ACC), 50 (ATL), 60 (RES), adresses données par DHCP
 
@@ -26,9 +26,6 @@
 2. Promotion en contrôleur de domaine : **nouvelle forêt** `inventaire.lan`, DNS installé avec, nom NetBIOS `INVENTAIRE`
 3. Redémarrage, connexion avec `INVENTAIRE\Administrateur`
 
-![Installation du rôle AD DS](screens/02_install_adds.png)
-![Promotion en contrôleur de domaine](screens/03_promotion_dc.png)
-
 ## 4. DHCP
 
 Le serveur DHCP est dans le VLAN 20, les clients dans d'autres VLAN : le switch relaie les demandes vers `10.20.20.10` (`ip helper address`). Il y a **une étendue par VLAN** qui utilise le DHCP.
@@ -43,9 +40,7 @@ Le serveur DHCP est dans le VLAN 20, les clients dans d'autres VLAN : le switch 
 - Le VLAN 70 (imprimantes) et les VLAN 10, 20, 30, 80 n'ont pas d'étendue : adresses fixes.
 - Le rôle DHCP est **autorisé dans l'AD**.
 
-![Serveur DHCP autorisé](screens/04_dhcp_autorise.png)
-![Liste des étendues](screens/05_etendues_dhcp.png)
-![Options de l'étendue du VLAN 40](screens/06_options_vlan40.png)
+<img width="283" height="158" alt="image" src="https://github.com/user-attachments/assets/264dbcbd-5cc7-451d-8c20-0999ace341ea" />
 
 Relais DHCP sur le switch (à faire sur le switch réel) :
 
