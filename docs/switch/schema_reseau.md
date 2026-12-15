@@ -15,6 +15,8 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 
 ## Schéma des VLAN
 
+Le même schéma existe en image : [schema_reseau.svg](schema_reseau.svg), pour le dossier et la présentation.
+
 ```mermaid
 flowchart TB
     MGMT["<b>VLAN 10 · MGMT</b><br/>10.20.10.0/24<br/>PC-ADMIN 10.20.10.50<br/>Administration en SSH"]
