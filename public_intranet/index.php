@@ -110,7 +110,55 @@ try {
             };
             break;
 
-        // --- Modules à venir : document, journal
+        // --- Journal des actions (ADM, lecture seule) -------------------------
+        case 'journal':
+            require CTRL . '/journal_controller.php';
+            match ($action) {
+                'index' => journal_index(),
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Parc informatique (ADM, lecture seule) ---------------------------
+        case 'materiel':
+            require CTRL . '/materiel_controller.php';
+            match ($action) {
+                'index' => materiel_index(),
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Documents joints aux commandes ------------------------------------
+        case 'document':
+            require CTRL . '/document_controller.php';
+            match ($action) {
+                'store'      => document_store(),       // POST
+                'download'   => document_download(),
+                'visibilite' => document_visibilite(),  // POST
+                'delete'     => document_delete(),      // POST
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Fiche de fabrication (interne) et bon de retrait -----------------
+        case 'fiche':
+            require CTRL . '/fiche_controller.php';
+            match ($action) {
+                'show'   => fiche_show(),
+                'update' => fiche_update(),    // POST
+                default => afficher_erreur(404),
+            };
+            break;
+
+        case 'bon':
+            require CTRL . '/bon_controller.php';
+            match ($action) {
+                'show'  => bon_show(),
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Modules à venir
 
         default:
             afficher_erreur(404, 'Cette page n\'existe pas (ou pas encore).');

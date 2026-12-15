@@ -83,7 +83,26 @@ try {
             };
             break;
 
-        // --- Modules à venir : document
+        // --- Documents de mes commandes ---------------------------------------
+        case 'document':
+            require CTRL . '/document_controller.php';
+            match ($action) {
+                'store'    => document_store(),     // POST
+                'download' => document_download(),
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Bon de retrait d'une de mes commandes ------------------------------
+        case 'bon':
+            require CTRL . '/bon_controller.php';
+            match ($action) {
+                'show'  => bon_show(),
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Modules à venir
 
         default:
             afficher_erreur(404, 'Cette page n\'existe pas.');

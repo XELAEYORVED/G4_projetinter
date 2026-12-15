@@ -174,6 +174,7 @@ def mcd():
     s.boite("MATERIEL", 140, 930, E("code_materiel", "type", "usage", "connecte_reseau"))
     s.boite("DOCUMENT", 1030, 930, E("id_document", "titre", "nom_original", "contenu",
                                      "type_mime", "taille", "visible_partenaire", "depose_le"))
+    s.boite("FICHE_FABRICATION", 760, 290, E("id_fiche", "consignes", "modifie_le"))
     s.boite("PARTENAIRE", 1530, 930, E("id_partenaire", "organisation", "prenom", "nom",
                                        "email", "mot_de_passe_hash", "telephone", "actif", "cree_le"))
 
@@ -193,6 +194,7 @@ def mcd():
     s.association("COMPOSER", 1530, 405, ["unites_par_boite"])
     s.association("PASSER", 1290, 735)
     s.association("TRANSMETTRE", 1290, 930)
+    s.association("DÉCRIRE", 760, 395)
 
     b = s.bord
     # EMPLOYE — ROLE / DEPARTEMENT / MATERIEL
@@ -235,6 +237,9 @@ def mcd():
     s.lien([p, (1530, 735), b("PASSER", "d")], "0,n")
     s.lien([b("DOCUMENT", "d"), b("TRANSMETTRE", "g")], "0,1")
     s.lien([b("PARTENAIRE", "g"), b("TRANSMETTRE", "d")], "0,n")
+    # FICHE_FABRICATION — COMMANDE (une fiche au plus par commande)
+    s.lien([b("FICHE_FABRICATION", "b"), b("DÉCRIRE", "h")], "1,1")
+    s.lien([s.bord_a("COMMANDE", "h", 965), (965, 395), b("DÉCRIRE", "d")], "0,1")
 
     legende(s, 20, 1045, [
         "Rectangle = entité (identifiant souligné) · Ellipse = association (attribut porté sous le trait) · "
@@ -286,6 +291,8 @@ def mld():
     s.boite("document", 1080, 1010, T("PK id_document", "titre", "nom_original", "contenu",
                                       "type_mime", "taille", "visible_partenaire", "depose_le",
                                       "FK id_commande", "FK id_employe", "FK id_partenaire"), "#e6f4ea")
+    s.boite("fiche_fabrication", 760, 300, T("PK id_fiche", "consignes", "modifie_le",
+                                             "FK id_commande"), "#e6f4ea")
     s.boite("partenaire", 1760, 1010, T("PK id_partenaire", "organisation", "prenom", "nom", "email",
                                         "mot_de_passe_hash", "telephone", "actif", "cree_le"), "#e6f4ea")
 
@@ -308,6 +315,8 @@ def mld():
     L([b("document", "h"), ba("commande", "b", 1080)], "1,1", "0,n", "id_commande")
     L([ba("document", "g", 1040), (530, 1040), ba("employe", "b", 530)], "0,1", "0,n", "id_employe")
     L([b("document", "d"), b("partenaire", "g")], "0,1", "0,n", "id_partenaire")
+    # fiche_fabrication (UNIQUE sur id_commande : une fiche au plus par commande)
+    L([b("fiche_fabrication", "d"), (1020, 300), ba("commande", "h", 1020)], "1,1", "0,1", "id_commande")
     # commande -> partenaire / modele
     L([ba("commande", "b", 1150), (1150, 800), (1760, 800), b("partenaire", "h")],
       "1,1", "0,n", "id_partenaire")
@@ -402,9 +411,9 @@ def mvc():
     cadre(s, "CTRL", 960, 340, 340, 250, "CONTRÔLEUR — fonctions", [
         ("app/controllers/intranet/", "g"),
         ("auth  dashboard  modele  element", "m"),
-        ("commande  controle  document  journal", "m"),
+        ("commande  document  fiche  bon  journal  materiel", "m"),
         ("app/controllers/extranet/", "g"),
-        ("auth  commande  document", "m"),
+        ("auth  accueil  commande  document  bon", "m"),
         ("", ""),
         ("1 fonction = 1 action, ex. :", "i"),
         ("commande_valider($id)", "m"),
@@ -489,7 +498,8 @@ def classes():
             ("JournalModel", "journal", [
                 "+ajouter(action, cible, ip,",
                 "      ?idEmploye, ?idPartenaire) : int",
-                "+findRecents(int limite) : array",
+                "+findRecents(int limite, array filtres) : array",
+                "+findActions() : string[]",
                 "+compterEchecsRecents(string login,",
                 "      int secondes) : int",
                 "+update(…) : bool  «interdit»",
@@ -510,7 +520,10 @@ def classes():
                 "+remplacerPourModele(int idModele,",
                 "      array elements) : bool",
                 "+findById / update / delete «interdit»"]),
-            ("MaterielModel", "materiel", ["+findAllAvecDepartementEtEmploye() : array"]),
+            ("MaterielModel", "materiel", [
+                "+findAllAvecDetails(?string dep,",
+                "      ?string type) : array",
+                "+compterParDepartementEtType() : array"]),
             ("PartenaireModel", "partenaire", ["+findByEmail(string email) : ?array"]),
         ]),
         ("Commandes, contrôles et documents", [
@@ -532,11 +545,19 @@ def classes():
                 "+findByCommande(int idCommande) : array",
                 "+dernierControle(int idCommande) : ?array"]),
             ("DocumentModel", "document", [
-                "+findByCommande(int idCommande,",
-                "      bool visiblesPartenaire) : array",
+                "+findDeCommande(int idCommande) : array",
+                "+findVisiblesDuPartenaire(int idCommande,",
+                "      int idPartenaire) : array",
                 "+findPourPartenaire(int idDocument,",
                 "      int idPartenaire) : ?array",
-                "+findContenu(int idDocument) : ?array"]),
+                "+findContenu(int idDocument) : ?string",
+                "+ajouter(…) : int  [contenu en PARAM_LOB]",
+                "+changerVisibilite(int id, bool v) : void"]),
+            ("FicheFabricationModel", "fiche_fabrication", [
+                "+findDeCommande(int idCommande) : ?array",
+                "+enregistrer(int idCommande,",
+                "      string consignes) : void",
+                "   [INSERT … ON DUPLICATE KEY UPDATE]"]),
         ]),
     ]
 
@@ -652,7 +673,7 @@ def navigation():
              ("i_elm", 880, "Stock des éléments", "element.index", ["TOUS"]),
              ("i_jrn", 1140, "Journal", "journal.index", ["ADM"])]
     for nom, cx, t, r, ro in menus:
-        page(s, nom, cx, MENU_Y, t, r, ro, w=210 if nom != "i_cmd" else 250, fond="#eef4fc")
+        page(s, nom, cx, MENU_Y, t, r, ro, w={"i_cmd": 250, "i_jrn": 180}.get(nom, 210), fond="#eef4fc")
         s.lien([(cx, BUS_Y), b(nom, "h")], fleche=True)
     s.lien([(200, BUS_Y), (1140, BUS_Y)])
     s.lien([b("i_dash", "b"), (640, BUS_Y)])
@@ -664,10 +685,10 @@ def navigation():
     actions = [
         ("a_val", "Valider + engager les pièces", "commande.valider (POST)", ["RES"]),
         ("a_prep", "Passer en préparation", "commande.preparer (POST)", ["ATL"]),
-        ("a_fiche", "Fiche de fabrication (imprimable)", "commande.fiche&id=N", ["ATL", "RES"]),
+        ("a_fiche", "Fiche de fabrication (ATL modifie)", "fiche.show / update", ["ACC", "ATL", "RES"]),
         ("a_ctrl", "Enregistrer un contrôle", "controle.create / store", ["ATL", "RES"]),
         ("a_doc", "Documents : déposer / télécharger", "document.store / download", ["TOUS"]),
-        ("a_bon", "Bon de retrait (imprimable)", "commande.bon&id=N", ["ACC"]),
+        ("a_bon", "Bon de retrait (imprimable)", "bon.show&id=N", ["ACC", "RES"]),
         ("a_rem", "Remettre le lot (si contrôle conforme)", "commande.remettre (POST)", ["ACC"]),
         ("a_ann", "Annuler", "commande.annuler (POST)", ["RES"]),
     ]
@@ -701,7 +722,11 @@ def navigation():
     s.parts.append('<text x="890" y="440" font-size="11" fill="#333">réserve · engagé · disponible</text>')
 
     # Journal
-    s.parts.append('<text x="1045" y="465" font-size="11" fill="#333">actions critiques (lecture seule)</text>')
+    s.parts.append('<text x="1045" y="440" font-size="11" fill="#333">filtres : action, employé, dates</text>')
+    # Parc informatique (entrée de menu ADM, sous le journal faute de place sur la barre)
+    page(s, "i_parc", 1140, 520, "Parc informatique", "materiel.index", ["ADM"], w=180, fond="#eef4fc")
+    s.lien([(1140, BUS_Y), (1242, BUS_Y), (1242, 520), b("i_parc", "d")], fleche=True)
+    s.parts.append('<text x="1045" y="580" font-size="11" fill="#333">matériel du CSV (lecture seule)</text>')
 
     # Déconnexion
     page(s, "i_logout", 1100, 980, "Déconnexion", "auth.logout (POST)", ["TOUS"], w=200, fond="#f1f1f1")
@@ -729,7 +754,7 @@ def navigation():
     s.parts.append('<text x="1655" y="642" font-size="11" fill="#333">• uniquement SES commandes</text>')
     page(s, "e_doc", 1760, 760, "Documents de la commande", "document.download / store", ["PAR"], w=220,
          fond="#f6eefa", bord="#7b1fa2")
-    page(s, "e_bon", 1760, 900, "Bon de retrait", "commande.bon&id=N", ["PAR"], w=220, fond="#f6eefa", bord="#7b1fa2")
+    page(s, "e_bon", 1760, 900, "Bon de retrait", "bon.show&id=N", ["PAR"], w=220, fond="#f6eefa", bord="#7b1fa2")
     s.lien([ba("e_show", "b", 1845), ba("e_doc", "h", 1845)], fleche=True)
     s.lien([ba("e_show", "d", 575), (1890, 575), (1890, 900), ba("e_bon", "d", 900)], fleche=True)
     s.parts.append('<text x="1660" y="822" font-size="11" fill="#333">visibles seulement (pas les fiches</text>')

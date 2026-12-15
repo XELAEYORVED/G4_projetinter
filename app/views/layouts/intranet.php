@@ -12,7 +12,8 @@ $menu = [
     ['commande.index', 'Commandes', null],
     ['modele.index', 'Modèles', null],
     ['element.index', 'Stock', null],
-    // ['journal.index', 'Journal', ['ADM']],
+    ['journal.index', 'Journal', ['ADM']],
+    ['materiel.index', 'Parc', ['ADM']],
 ];
 ?>
 <!DOCTYPE html>

@@ -14,6 +14,12 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
     <h1 class="h3 mb-0"><?= e($commande['code_commande']) ?></h1>
     <span class="badge fs-6 text-bg-<?= e($couleurStatut) ?>"><?= e($libelleStatut) ?></span>
 
+    <!-- Fiche de fabrication (interne) et bon de retrait (feature/fiche-fabrication) -->
+    <a class="btn btn-outline-secondary btn-sm" href="<?= e(url('fiche.show', ['id' => $commande['id_commande']])) ?>">Fiche de fabrication</a>
+    <?php if (in_array($commande['statut'], ['controlee', 'remise'], true) && a_le_role(['ACC', 'RES', 'ADM'])): ?>
+        <a class="btn btn-outline-success btn-sm" href="<?= e(url('bon.show', ['id' => $commande['id_commande']])) ?>">Bon de retrait</a>
+    <?php endif; ?>
+
     <?php if (in_array($commande['statut'], CommandeModel::STATUTS_ANNULABLES, true) && a_le_role(['RES', 'ADM'])): ?>
         <!-- Annulation avec fenêtre de confirmation (formulaire POST + jeton CSRF) -->
         <button type="button" class="btn btn-outline-danger btn-sm ms-auto" data-bs-toggle="modal" data-bs-target="#modal-annuler">
@@ -258,3 +264,6 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
         <?php endif; ?>
     </div>
 </div>
+
+<?php // Documents joints (feature/documents) : liste, envoi, visibilité ?>
+<?php require VIEW_PATH . '/intranet/document/_commande.php'; ?>

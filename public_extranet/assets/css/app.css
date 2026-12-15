@@ -30,3 +30,13 @@
     color: var(--inventaire);
     letter-spacing: -0.02em;
 }
+
+/* Impression (fiche de fabrication, bon de retrait) : seulement le contenu utile */
+.zone-signature { min-height: 8rem; }
+@media print {
+    body { background: #fff !important; }
+    .navbar, footer, .alert-dismissible { display: none !important; }
+    .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; break-inside: avoid; }
+    .page-impression { box-shadow: none !important; padding: 0 !important; max-width: none !important; }
+    a { color: inherit; text-decoration: none; }
+}

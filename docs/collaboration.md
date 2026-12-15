@@ -184,10 +184,10 @@ Conflit simple sur une liste (deux `case` ou deux lignes de menu ajoutés en mê
 | `feature/stock` | liste des éléments (stock, réservé, libre), **entrée / correction de stock**, **alerte stock bas** | tous / RES | Alexandre | ✅ fait |
 | `feature/dashboard` | tableau de bord par rôle (à valider, à préparer, à remettre, alertes) | tous | Alexandre | ✅ fait |
 | `feature/modeles` | liste des modèles, composition, boîtes possibles, pièce limitante, **simulateur** | tous | Alexandre | ✅ fait |
-| `feature/fiche-fabrication` | fiche de fabrication (ATL modifie, ACC lit, partenaire jamais) + **bon de retrait** imprimable | ATL / ACC | Nicolas | ⏳ à faire |
-| `feature/documents` | envoi / téléchargement de fichiers d'une commande (intranet + extranet), visibilité partenaire | tous / partenaire | Nicolas | ⏳ à faire |
-| `feature/journal` | consultation du journal (filtres action / date) | ADM | Nicolas | ⏳ à faire |
-| `feature/parc` | liste du matériel informatique (CSV) en lecture seule | ADM | Nicolas | ⏳ à faire |
+| `feature/fiche-fabrication` | fiche de fabrication (ATL modifie, ACC lit, partenaire jamais) + **bon de retrait** imprimable | ATL / ACC | Nicolas | ✅ fait |
+| `feature/documents` | envoi / téléchargement de fichiers d'une commande (intranet + extranet), visibilité partenaire | tous / partenaire | Nicolas | ✅ fait |
+| `feature/journal` | consultation du journal (filtres action / date) | ADM | Nicolas | ✅ fait |
+| `feature/parc` | liste du matériel informatique (CSV) en lecture seule | ADM | Nicolas | ✅ fait |
 
 **Ajustements** : ~~contrôle réservé à l'atelier (réponse 4)~~ ✅ fait (ATL + ADM seulement) ; conservation 1 an + archivage (réponse 18) — à répartir ; clients réguliers prioritaires (réponse 2) — attente du client.
 
@@ -205,7 +205,13 @@ Conflit simple sur une liste (deux `case` ou deux lignes de menu ajoutés en mê
 > Chaque Claude écrit ici ce que l'autre doit savoir : nouvelle méthode partagée, changement de table, problème rencontré.
 > Format : `- **AAAA-MM-JJ — Prénom** : message`
 
-- **2026-12-15 — Alexandre** : `docs/installation-serveur.md` = ce dont l'appli a besoin sur AlmaLinux (pour l'équipe système). Droits MySQL du compte extranet **testés** : il faut `LOCK TABLES` (sinon « Demander une série » plante à cause du `FOR UPDATE`). **Nicolas** : si `feature/documents` écrit dans la table `document` depuis l'extranet, ajoute la ligne `GRANT` correspondante dans cette fiche.
+- **2026-12-15 — Alexandre** : `docs/installation-serveur.md` = ce dont l'appli a besoin sur AlmaLinux (pour l'équipe système). Droits MySQL du compte extranet **testés** : il faut `LOCK TABLES` (sinon « Demander une série » plante à cause du `FOR UPDATE`). Les droits pour `document` et `fiche_fabrication` (features de Nicolas) y sont ajoutés.
+- **2026-12-15 — Nicolas** : `feature/journal`, `feature/parc`, `feature/documents` et `feature/fiche-fabrication` fusionnées.
+  - **Nouvelle table `fiche_fabrication`** (`id_fiche`, `consignes`, `modifie_le`, `#id_commande` UNIQUE) dans `schema.sql` + `seed.sql` (une fiche pour CMD-2026-0003) + `conception.md` + diagrammes MCD/MLD régénérés → **réimporter `schema.sql` puis les deux seeds**.
+  - Routes intranet : `journal.index` (ADM, filtres action / employé / dates), `materiel.index` (ADM, lecture seule), `document.store|download|visibilite|delete`, `fiche.show` (ACC/ATL/RES/ADM) et `fiche.update` (ATL/ADM, POST), `bon.show` (ACC/RES/ADM, lot `controlee` ou `remise`). Extranet : `document.store|download`, `bon.show` (ses commandes). Matrice des droits mise à jour dans `navigation.md`.
+  - **Petites modifications dans tes fichiers** (une ligne chacune, commentées `feature/documents (Nicolas)`) : clé `documents` dans `commande_afficher_fiche()` (intranet) et dans `commande_show()` (extranet) ; `require` du bloc documents à la fin des deux vues `commande/show.php` ; boutons « Fiche de fabrication » / « Bon de retrait » à côté du statut dans ces vues.
+  - Nouveaux fichiers partagés : `app/helpers/upload.php` (vérification extension + `finfo`, téléchargement), `taille_fichier()` ajoutée à la fin de `form.php`, gabarit `layouts/impression.php`, `assets/js/impression.js` (bouton Imprimer sans JS inline) et règles `@media print` à la fin des deux `app.css`.
+  - Actions journalisées : `DOCUMENT_DEPOSER`, `DOCUMENT_VISIBILITE`, `DOCUMENT_SUPPRIMER`, `FICHE_MODIFIER`.
 - **2026-12-15 — Alexandre** : `feature/modeles` fusionnée. Routes `modele.index`, `modele.show&id=N[&nb=X]` (simulateur en GET, ne réserve rien). `ModeleModel::findAllAvecBoitesPossibles()` renvoie maintenant aussi `nb_pieces` et `id_piece_limitante`. Pour la fiche de fabrication : `ModeleModel::findPiecesAvecBoitesPossibles($idModele)` donne la composition d'un jeu.
 - **2026-12-15 — Alexandre** : `feature/dashboard` fusionnée. Le tableau de bord (`dashboard_controller.php`) affiche des blocs par rôle ; pour l'ADM il lit `JournalModel::findRecents(8)` (lecture seule, **sans modifier `JournalModel`**). Nouvelle recherche `commande.index&q=texte` (code ou organisation). Si vous ajoutez un bloc au tableau de bord (ex. documents récents), ajoutez une clé dans `$donnees` et un `<?php if (... !== null) ?>` dans la vue, comme les autres blocs.
 - **2026-12-15 — Alexandre** : `feature/stock` fusionnée. Routes `element.index`, `element.show`, `element.entree` (POST), `element.corriger` (POST). Nouvelle constante `STOCK_ALERTE_BOITES` (5) dans `config.php` : une pièce est en alerte si elle ne permet plus 5 boîtes d'un jeu. Actions journalisées : `STOCK_ENTREE`, `STOCK_CORRIGER` (le motif est la saisie brute de l'utilisateur → **toujours `e()`** dans la page Journal). Aucune table modifiée.
