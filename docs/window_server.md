@@ -8,14 +8,21 @@
 - Clients : VLAN 40 (ACC), 50 (ATL), 60 (RES), adresses données par DHCP
 
 ```mermaid
-flowchart LR
-    U1[Utilisateurs Accueil] --> GG_acc
-    U2[Utilisateurs Assemblage] --> GG_ass
-    U3[Utilisateurs Reserve] --> GG_res
-    GG_acc --> GL_acc_r
-    GG_ass --> GL_ass_rw
-    GL_acc_r -->|Lecture| D[Fiches de fabrication]
-    GL_ass_rw -->|Modification| D
+inventaire.lan
+├── Admin (UO)
+├── Accueil (UO)
+├── Assemblage (UO)
+├── Reserve (UO)
+└── Groups (UO)
+    ├── Groupes globaux (GG)
+    │   ├── GG_acc
+    │   ├── GG_ass
+    │   ├── GG_res
+    │   └── GG_adm
+    └── Groupes locaux (GL)
+        ├── GL_acc_r
+        ├── GL_ass_rw
+        └── GL_adm_rw
 ```
 
 ## 2. Préparation de SRV-AD
