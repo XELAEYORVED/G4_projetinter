@@ -161,16 +161,16 @@ function icone(string $nom, string $classe = ''): string
 }
 
 /**
- * Logo de L'Inventaire (même dessin que assets/img/logo.svg) : silhouette d'un joueur qui célèbre,
- * de dos, avec le 09 sur le maillot, découpée dans une tuile. Prend la couleur du texte (currentColor).
+ * Logo de L'Inventaire (même dessin que assets/img/logo.svg) : silhouette d'un attaquant qui célèbre
+ * (poing levé, main à l'oreille), de dos, numéro 9, découpée dans une tuile. Prend la couleur du texte.
  */
 function logo(string $classe = 'size-9'): string
 {
     static $n = 0;
-    $id = 'logo-09-' . ++$n;   // identifiant unique si le logo apparaît plusieurs fois dans la page
+    $id = 'logo-9-' . ++$n;   // identifiant unique si le logo apparaît plusieurs fois dans la page
 
     return '<svg class="' . e($classe) . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="' . e(APP_NAME) . '">'
-        . '<defs><mask id="' . $id . '"><rect width="64" height="64" fill="#fff"/><g transform="translate(32 33) scale(.86) translate(-32 -33)"><g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="12" r="5.6" stroke="none"/><path d="M24.5 23.5 15 13.5 11 4.5" fill="none" stroke-width="5.4"/><path d="M39.5 23.5 49 13.5 53 4.5" fill="none" stroke-width="5.4"/><path d="M20.5 21.8Q32 17.2 43.5 21.8L40.5 40H23.5Z" stroke-width="1.5"/><path d="M23.8 39H40.2L41.4 47H33.6L32 43.8 30.4 47H22.6Z" stroke-width="1.5"/><path d="M27 46.5 24.8 59.5" fill="none" stroke-width="5.6"/><path d="M37 46.5 39.2 59.5" fill="none" stroke-width="5.6"/></g><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="25" y="25" width="5.6" height="10" rx="2.8"/><circle cx="36.2" cy="27.9" r="2.8"/><path d="M39 28v4.2c0 1.8-1.3 2.8-2.9 2.8-1 0-1.9-.4-2.4-1.1"/></g></g></mask></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="currentColor" mask="url(#' . $id . ')"/></svg>';
+        . '<defs><mask id="' . $id . '"><rect width="64" height="64" fill="#fff"/><g transform="translate(32 33) scale(.84) translate(-32 -32)"><g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="11.5" r="6" stroke="none"/><path d="M28.3 15.5h7.4v6h-7.4Z" stroke="none"/><path d="M44 23 50.5 13.5 51 4.5" fill="none" stroke-width="6.6"/><circle cx="51" cy="4" r="3.7" stroke="none"/><path d="M20 23 10.5 17.5 22.8 10.6" fill="none" stroke-width="6.4"/><path d="M16.5 22.6Q32 16.4 47.5 22.6L43 41H21Z" stroke-width="1.5"/><path d="M21.6 40H42.4L44 48.8H34.2L32 45.2 29.8 48.8H20Z" stroke-width="1.5"/><path d="M26.4 47.8 24.2 59.8" fill="none" stroke-width="6.6"/><path d="M37.6 47.8 39.8 59.8" fill="none" stroke-width="6.6"/></g><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="27.4" r="3.7"/><path d="M35.7 27.6v5c0 2.4-1.7 3.8-3.8 3.8-1.3 0-2.4-.5-3.1-1.4"/></g></g></mask></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="currentColor" mask="url(#' . $id . ')"/></svg>';
 }
 
 /**
