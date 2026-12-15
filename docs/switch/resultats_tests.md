@@ -117,3 +117,22 @@ Imprimante testée : `10.20.70.11`.
 Compteurs ACL pendant les tests : `r_admin` +20, `r_ping_admin` +2, `r_retour_tcp` +5, `r_bloque` +4
 
 Note : le PC du serveur Linux était débranché pendant cette étape (port 1/2 `inactive` dans `show vlan port 1/2`). Les trois échecs vers SRV-LINUX viennent de là, pas de l'ACL : `r_admin` a laissé passer les connexions. Ces trois tests sont à refaire.
+
+## 15/12/2026 11:49 · VLAN 40 ACCUEIL, port 1/5, Mac en `10.20.40.100`
+
+Imprimante testée : `10.20.70.11`.
+
+| Test | Cible | Attendu | Résultat | Verdict |
+|---|---|---|---|---|
+| Passerelle | `ping 10.20.40.1` | OK | ouvert | **OK** |
+| DNS de SRV-AD | `intranet.inventaire.lan via 10.20.20.10` | OK | ouvert | **OK** |
+| SRV-AD : SMB 445 | `10.20.20.10:445` | OK | ouvert | **OK** |
+| Intranet en HTTPS | `https://intranet.inventaire.lan (10.20.30.20)` | OK | bloqué | **ÉCHEC** |
+| Extranet 443 | `10.20.30.10:443` | Bloqué | bloqué | **OK** |
+| Imprimante 9100 | `10.20.70.11:9100` | OK | bloqué | **ÉCHEC** |
+| Imprimante 631 (IPP) | `10.20.70.11:631` | OK | bloqué | **ÉCHEC** |
+| SSH du switch | `10.20.40.1:22` | Bloqué | bloqué | **OK** |
+
+Compteurs ACL pendant les tests : `r_admin` +8, `r_retour_tcp` +5, `r_retour_ad` +7, `r_gestion` +3, `r_sw_ping` +2, `r_sw_dhcp` +3, `r_sw_ntp` +3, `r_ping_gw` +2, `r_postes_adt` +1, `r_postes_adu` +1, `r_postes_intra` +4, `r_postes_impr` +6, `r_bloque` +17
+
+Note : test fait pendant la sécurisation (entrée 21 du cahier), pour vérifier que la protection des ports ne bloque pas le DHCP. C'est le cas : l'adresse est reçue, et le DNS et SRV-AD répondent. L'intranet et l'imprimante échouent parce qu'ils étaient débranchés (port 1/2 `inactive`, pas d'imprimante) : l'ACL les a laissés passer (`r_postes_intra`, `r_postes_impr`).

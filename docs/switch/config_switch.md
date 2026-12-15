@@ -1,6 +1,7 @@
 # Configuration du switch : OS6450-P48L
 
-Version du 14 décembre 2026, appliquée sur le switch. Les tests restants sont indiqués à l'étape 7.
+Version du 15 décembre 2026, appliquée sur le switch, avec la sécurisation (étape 8). Les tests restants sont indiqués à l'étape 7.
+La copie exacte du fichier de configuration du switch est dans [boot.cfg](boot.cfg).
 Syntaxe vérifiée dans le guide CLI officiel AOS 6.7.1 (OmniSwitch 6250/6350/6450). Le switch est en AOS 6.6.5.77.R02, une version un peu plus ancienne : en cas d'erreur, vérifier la commande concernée.
 
 Se connecter par le **port console**, pas par le réseau. Appliquer une étape, la tester, puis passer à la suivante.
@@ -255,6 +256,105 @@ write memory
 copy working certified
 ```
 
+## Étape 8 : sécurisation
+
+Appliquée et testée le 15 décembre 2026 (entrée 21 du cahier de bord). Syntaxe vérifiée avec l'aide intégrée du switch (`commande ?`), donc pour sa version exacte, AOS 6.6.5. Hors champ : la mise à jour d'AOS, qui dépend de l'administrateur du matériel.
+
+### Services et ports inutiles
+
+SNMP, l'interface web (HTTPS) et AMAP (annonce du switch à ses voisins) ne servent pas. Les ports libres des départements sont coupés : on les rallume avec `interfaces 1/x admin up` le jour où un poste s'y branche.
+
+```
+no ip service snmp
+no ip service secure-http
+amap disable
+interfaces 1/4 admin down
+interfaces 1/15 admin down
+interfaces 1/27 admin down
+interfaces 1/39 admin down
+interfaces 1/48 admin down
+```
+
+Ne pas couper `ip service udp-relay` : c'est le relais DHCP.
+
+### Mots de passe et verrouillage
+
+Un nouveau mot de passe doit contenir une majuscule, une minuscule, un chiffre et un caractère spécial, sans le nom d'utilisateur (8 caractères minimum, déjà réglé). Le mot de passe actuel n'est pas touché : la règle s'applique au prochain changement. Après 5 échecs en 5 minutes, le compte est bloqué 10 minutes.
+
+```
+user password-policy cannot-contain-username enable
+user password-policy min-uppercase 1
+user password-policy min-lowercase 1
+user password-policy min-digit 1
+user password-policy min-nonalpha 1
+user lockout-window 5
+user lockout-threshold 5
+user lockout-duration 10
+```
+
+Le verrouillage est rangé avec les comptes (`/flash/network/lockoutSetting`) : il n'apparaît pas dans `show configuration snapshot`. Vérifier avec `show user lockout-setting`.
+
+### Sécurité de port : un appareil par port
+
+Chaque port retient le premier appareil (adresse MAC) qui s'y branche et refuse les autres. Ports 1/1 et 1/2 : deux appareils, car un PC avec une VM Hyper-V en montre deux. Les appareils retenus sont gardés même câble débranché (`no-aging`, `learn-as-static`) et enregistrés dans la configuration. Un appareil retenu sur un port ne peut pas apparaître sur un autre port du même VLAN (`mac-move` désactivé). En cas de violation (`restrict`, par défaut), le trafic de l'appareil refusé est bloqué, mais le port reste actif pour l'appareil autorisé.
+
+```
+port-security 1/3-48 admin-status enable
+port-security 1/3-48 maximum 1
+port-security 1/3-48 violation restrict
+port-security 1/1-2 admin-status enable
+port-security 1/1-2 maximum 2
+port-security 1/1-2 violation restrict
+port-security shutdown 0 no-aging enable learn-as-static enable
+port-security 1/3 mac 6c:1f:f7:6c:25:9a vlan 10
+```
+
+- `shutdown 0` : pas de limite de temps pour apprendre (`Infinite Window`). Le premier appareil d'un port vide est donc toujours accepté.
+- La dernière ligne attache PC-ADMIN (le Mac du groupe) au port 1/3. Avec un autre PC d'administration, remplacer l'adresse MAC.
+- Remplacer un poste : retirer l'ancien appareil avec `port-security 1/x no mac <adresse> vlan <vlan>`, puis brancher le nouveau. Voir ce qui est retenu : `show port-security brief`, puis `show port-security 1/x`.
+- La syntaxe `port-security 1/x enable` est refusée par cette version : utiliser `admin-status enable`.
+
+### Horloge par NTP
+
+Le switch prend l'heure de SRV-AD. Avant, son horloge revenait au 31 décembre 1999 à chaque coupure de courant. La règle `r_sw_ntp` autorise sa requête : les ACL filtrent aussi ce que le switch envoie lui-même. La réponse passe par `r_retour_ad`.
+
+```
+ntp server 10.20.20.10
+ntp client enable
+policy condition c_sw_ntp source ip 10.20.20.1 destination ip 10.20.20.10 destination udp port 123
+policy rule r_sw_ntp precedence 976 condition c_sw_ntp action autorise
+qos apply
+```
+
+Vérifier avec `show ntp server status` : `synchronization peer`. Au début, le switch affiche `rejected`, le temps de recevoir plusieurs réponses (quelques minutes).
+
+### Protection des ports des postes
+
+Sur les ports 1/3 à 1/48, le switch jette les réponses d'un faux serveur DHCP ou DNS et les paquets qui usurpent l'adresse du switch. Il coupe le port si on y branche un switch (paquets spanning tree, `bpdu`). Les ports 1/1 et 1/2 (serveurs) sont exclus : les vraies réponses DHCP et DNS de SRV-AD arrivent par le port 1/1.
+
+```
+policy port group UserPorts 1/3-48
+qos user-port filter spoof dhcp-server dns-reply
+qos user-port shutdown bpdu
+qos apply
+```
+
+### Tests
+
+| Test | Résultat |
+|---|---|
+| Poste de l'Accueil (1/5) : DHCP, DNS, SRV-AD avec la protection des ports | Conforme |
+| PC-ADMIN (1/3) : ping et SSH du switch | Conforme |
+| Le Mac, retenu sur le port 1/5, branché sur le port 1/6 (même VLAN) | Bloqué : pas d'adresse, pas d'accès. Conforme |
+| Horloge par NTP | Synchronisée sur SRV-AD (écart inférieur à 0,01 s). Conforme |
+
+Puis :
+
+```
+write memory
+copy working certified
+```
+
 ## Restaurer la configuration
 
 En cas de perte de la configuration, `restaurer_switch.py` renvoie toutes les commandes de ce document par la console.
@@ -272,5 +372,7 @@ python3 restaurer_switch.py --envoyer
 ## Limites connues
 
 - Le réseau n'a pas de sortie Internet. L'accès depuis l'extérieur est simulé par le VLAN 80.
-- Les ACL filtrent aussi les paquets envoyés par le switch lui-même. Les règles `r_sw_ping` et `r_sw_dhcp` autorisent ses réponses au ping et son relais DHCP.
+- Les ACL filtrent aussi les paquets envoyés par le switch lui-même. Les règles `r_sw_ping`, `r_sw_dhcp` et `r_sw_ntp` autorisent ses réponses au ping, son relais DHCP et sa mise à l'heure.
+- La sécurité de port est liée aux appareils : en restaurant sur un switch vide, les ports réapprennent les premiers appareils branchés. Seul PC-ADMIN est écrit en dur (port 1/3).
+- AOS 6.6.5 n'accepte qu'une clé SSH DSA de 512 bits, trop faible. Mesure recommandée : mise à jour d'AOS par l'administrateur du matériel. En attendant, le SSH est réservé à PC-ADMIN par les ACL.
 - Le switch ne suit pas les connexions. Le retour TCP est reconnu par `established` (drapeaux ACK ou RST), et le retour UDP par le port source du serveur AD.

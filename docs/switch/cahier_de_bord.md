@@ -2,7 +2,7 @@
 
 Chaque entrée suit le même modèle : **choix**, **problème**, **résolution**. Le modèle à recopier est en bas de page.
 
-Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switch](config_switch.md), [journal IA](journal_ia.md), [schéma réseau](schema_reseau.md), [configuration finale exportée](config_finale_switch.txt), [résultats des tests](resultats_tests.md).
+Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switch](config_switch.md), [journal IA](journal_ia.md), [schéma réseau](schema_reseau.md), [configuration finale exportée](config_finale_switch.txt), [résultats des tests](resultats_tests.md), [copie exacte de la configuration](boot.cfg).
 
 ## État au 15 décembre 2026
 
@@ -14,9 +14,10 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Adresses IP et routage | Fait, testé depuis les VLAN 10, 40, 50, 60 et 80 |
 | Relais DHCP | Fait, testé dans les VLAN 40, 50 et 60 |
 | Accès administrateur sécurisé | Fait : mot de passe d'usine changé, SSH testé |
-| Redémarrage | Testé, la configuration revient seule |
+| Redémarrage | Testé, la configuration revient seule. Horloge réglée par NTP depuis le 15/12 |
 | ACL | Actives, enregistrées et certifiées. Testées le 15/12 depuis chaque VLAN (entrée 20). Reste : flux de SRV-LINUX vers SRV-AD, accès de PC-ADMIN à SRV-LINUX |
-| Schéma réseau et export de la configuration | Fait : `schema_reseau.md` et `config_finale_switch.txt` |
+| Schéma réseau et export de la configuration | Fait : `schema_reseau.md`, `config_finale_switch.txt` et copie exacte `boot.cfg` |
+| Sécurisation | Faite, testée, enregistrée et certifiée (entrée 21). Hors champ : mise à jour d'AOS |
 
 ## Lundi 14 décembre 2026
 
@@ -180,6 +181,27 @@ Le PC d'administration (`10.20.10.50`) garde l'accès au switch et à SRV-AD. Re
 | PC-ADMIN (1/3) | | | | | OK |
 
 Tous les résultats sont conformes à l'attendu. Les compteurs confirment les règles utilisées : `r_postes_intra`, `r_postes_impr`, `r_ext_extra`, `r_gestion` et `r_bloque`. L'intranet et l'extranet répondent en HTTPS (code 200), mais les sites eux-mêmes ne sont pas encore terminés : seul l'accès réseau est validé. Restent à tester : les flux de SRV-LINUX vers SRV-AD (DNS, NTP, LDAPS), avec les commandes affichées par `python3 tester_reseau.py liste`, et l'accès de PC-ADMIN à SRV-LINUX, car le PC Linux était débranché pendant l'étape 10. Le compteur `r_lin_dnsu` a déjà augmenté pendant les tests : les requêtes DNS du serveur Linux vers SRV-AD passent.
+
+### 21. Sécurisation du switch
+
+- **Choix :** appliquer toutes les mesures possibles sans mettre à jour le système (AOS). Une mise à jour demande les fichiers du constructeur et l'accord de l'administrateur du matériel, et un échec pourrait rendre le switch inutilisable. Les mesures sont appliquées par lots et testées une à une, sans enregistrer avant la fin : en cas de problème, un redémarrage suffisait à revenir à la configuration certifiée. La syntaxe est vérifiée avec l'aide intégrée du switch (`commande ?`), car le site qui héberge le guide CLI avait un certificat invalide. Le détail est à l'étape 8 de `config_switch.md`.
+- **Problème :**
+  - SNMP et l'interface web (HTTPS) étaient actifs par défaut, sans qu'on s'en serve.
+  - L'horloge revenait en 1999 à chaque coupure de courant.
+  - N'importe qui pouvait brancher un appareil à la place d'un poste, un faux serveur DHCP ou un switch.
+  - `show qos config` indiquait des modifications d'ACL en attente, d'origine inconnue.
+  - La commande `port-security 1/x enable` est refusée par cette version.
+  - Un premier test a montré que la sécurité de port, par défaut, oublie l'appareil dès qu'on débranche le câble : on pouvait donc encore remplacer un poste par un autre appareil.
+  - Le professeur demande une copie de la configuration extraite du switch, pas seulement les commandes. L'affichage par la console coupe les lignes à 80 caractères : impossible d'en tirer une copie fidèle.
+- **Résolution :**
+  - SNMP, l'interface web et AMAP sont coupés. Les ports libres 1/4, 1/15, 1/27, 1/39 et 1/48 sont désactivés.
+  - Mots de passe : majuscule, minuscule, chiffre et caractère spécial obligatoires au prochain changement. Le compte est bloqué 10 minutes après 5 échecs.
+  - Le switch prend l'heure de SRV-AD par NTP, avec une nouvelle règle ACL, `r_sw_ntp`. Vérifié : `synchronization peer`, écart inférieur à 0,01 s.
+  - Sur les ports des postes (1/3 à 1/48) : réponses d'un faux DHCP ou DNS et adresses usurpées jetées, port coupé si un switch y est branché. Test : un poste de l'Accueil reçoit toujours son adresse et joint SRV-AD.
+  - Les modifications d'ACL en attente ont été annulées avec `qos revert`, après avoir vérifié que les 19 règles actives ne changeaient pas.
+  - Sécurité de port activée avec la nouvelle syntaxe (`admin-status enable`) : un appareil par port (deux pour les serveurs Hyper-V). Avec `no-aging` et `learn-as-static`, les appareils retenus sont gardés et enregistrés dans la configuration. PC-ADMIN est attaché au port 1/3. Test : le Mac, retenu sur le port 1/5, est refusé sur le port 1/6 du même VLAN (pas d'adresse, pas d'accès). Ses entrées de test ont ensuite été retirées des ports 1/5 et 1/6.
+  - Configuration enregistrée et certifiée (`CERTIFIED`, `SYNCHRONIZED`). Le fichier `/flash/working/boot.cfg` a été copié en SFTP avec `pscp -sftp` (le switch refuse le mode `scp`). Copie de 12 195 octets, la taille indiquée par `ls` sur le switch, et identique à `show configuration snapshot all`. Elle est dans `boot.cfg`, et l'export texte `config_finale_switch.txt` a été mis à jour.
+  - Restent dans l'audit : la clé SSH DSA de 512 bits, qui demande une mise à jour d'AOS, et le fait que le changement d'un poste demande maintenant de retirer l'ancien appareil du port (`port-security 1/x no mac`).
 
 ## Modèle d'entrée
 

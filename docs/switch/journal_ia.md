@@ -4564,6 +4564,632 @@ ouais je veux egalement le svg stp
 <details>
 <summary>Réponse de l'IA</summary>
 
+J'ai remis le SVG dans le dépôt : il est sur la branche `feature/config-switch`, dans `docs/switch/schema_reseau.svg` (commit `1dc661c`, poussé), mais pas encore dans `develop`.
+
+Avec lui :
+- **`schema_reseau.md`** : sous le titre « Schéma des VLAN », une ligne renvoie vers l'image. Le schéma Mermaid reste affiché dans la page.
+- **Cahier de bord** : une phrase dans l'entrée 19 explique pourquoi on garde aussi le SVG (image pour le dossier et la présentation).
+- **Journal IA** : régénéré (108 prompts), sans donnée personnelle.
+
+C'est exactement le même schéma que tout à l'heure. Son contenu est toujours juste : 19 règles ACL, mêmes ports, mêmes adresses.
+
+Pour que le SVG arrive dans `develop`, il faut refusionner `feature/config-switch`. Ce commit ne touche qu'à `docs/switch/`, donc pas de conflit à prévoir.
+
+Tu veux que je fusionne `feature/config-switch` dans `develop` et que je pousse ?
+
+</details>
+
+## Prompt 109 : 15/12/2026 à 10:03
+
+````text
+oui pas de soucis
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+`develop` sur GitHub a 9 nouveaux commits des coéquipiers. Je mets d'abord ta copie locale à jour (avance rapide), puis je fusionne. Le test ne montre aucun conflit.
+
+J'ai fusionné `feature/config-switch` dans `develop` et poussé sur GitHub (commit `e5189a0`), sans conflit. Le SVG est maintenant dans `develop`, dans `docs/switch/schema_reseau.svg`.
+
+Avant de fusionner, j'ai mis ta copie locale de `develop` à jour : les coéquipiers y avaient poussé 9 commits. Ce que j'ai fusionné ne touche qu'à `docs/switch/` : le SVG, le lien dans `schema_reseau.md`, la phrase du cahier et le journal IA.
+
+Il reste les tests du serveur Linux pour cocher la dernière case de l'issue #11. Une fois faits, il faudra fusionner `feature/config-switch` dans `develop` une dernière fois.
+
+</details>
+
+## Prompt 110 : 15/12/2026 à 10:38
+
+````text
+reexplique un peut tout les acl mise en place
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Les ACL du switch, c'est **19 règles** : elles laissent passer seulement les échanges utiles entre les VLAN et bloquent tout le reste. Elles sont actives, enregistrées et certifiées, et je te les explique telles qu'elles sont sur le switch (relevé du 15/12).
+
+## Comment ça fonctionne
+
+- **Une règle = une condition + une action.** La condition dit quel trafic est concerné (source, destination, ports), l'action dit quoi en faire : `autorise` ou `bloque`.
+- **Chaque règle a une priorité** (`precedence`). Le switch prend les règles de la plus haute à la plus basse, et **la première qui correspond décide**.
+- **La dernière règle (`r_bloque`, priorité 100) bloque tout le trafic interne** (`10.20.0.0/16` vers `10.20.0.0/16`). Tout ce qu'aucune règle au-dessus n'a autorisé est donc refusé.
+- **Le switch ne retient pas les connexions.** Il regarde chaque paquet tout seul. Si un poste a le droit d'aller vers un serveur, le switch ne sait pas que la réponse du serveur appartient à cette connexion. Il faut donc aussi des règles pour les réponses.
+
+## Les règles, de la plus prioritaire à la moins prioritaire
+
+### 1. Administration (priorités 1000 et 995)
+
+| Règle | Ce qu'elle fait |
+|---|---|
+| `r_admin` | **PC-ADMIN (`10.20.10.50`) peut tout atteindre**, partout : switch, serveurs, postes. Elle est en tête pour qu'aucune autre règle ne le bloque. |
+| `r_ping_admin` | Les machines peuvent répondre aux pings de PC-ADMIN, pour le dépannage. |
+
+### 2. Réponses (990 et 985)
+
+| Règle | Ce qu'elle fait |
+|---|---|
+| `r_retour_tcp` | Laisse passer les **réponses TCP**. Le switch les reconnaît aux drapeaux `ACK` ou `RST` (mot-clé `established`), présents dans tous les paquets d'une connexion déjà ouverte. Le premier paquet, celui qui ouvre la connexion, n'a pas ce drapeau : il doit être autorisé par une autre règle. |
+| `r_retour_ad` | Laisse passer les **réponses UDP de SRV-AD** : DNS (53), DHCP (67), Kerberos (88), NTP (123), LDAP (389), changement de mot de passe (464). Le switch les reconnaît à leur **port source**. |
+
+### 3. Protection du switch (980)
+
+| Règle | Ce qu'elle fait |
+|---|---|
+| `r_gestion` | **Bloque l'accès à l'administration du switch** (FTP 21, SSH 22, Telnet 23, HTTP 80, HTTPS 443) sur toutes ses adresses `.1`. Seul PC-ADMIN passe, grâce à `r_admin` qui est au-dessus. |
+
+### 4. Trafic du switch lui-même (978 à 960)
+
+| Règle | Ce qu'elle fait |
+|---|---|
+| `r_sw_ping` | Le switch peut **répondre aux pings**. |
+| `r_sw_dhcp` | Le switch peut **renvoyer les réponses DHCP** aux postes, grâce au relais. |
+| `r_ping_gw` | Tout le monde peut **pinger sa passerelle** `.1`, pour le dépannage. |
+| `r_vlan10` | Les machines du VLAN 10 (administration) peuvent communiquer entre elles. |
+
+`r_sw_ping` et `r_sw_dhcp` ont été ajoutées après les premiers tests (entrée 15 du cahier). Les ACL filtraient aussi ce que le switch envoie lui-même : la passerelle ne répondait plus au ping.
+
+### 5. Postes des départements (900 à 885)
+
+Ces règles valent pour les VLAN 40, 50 et 60 (Accueil, Assemblage, Réserve).
+
+| Règle | Vers | Ports | Pourquoi |
+|---|---|---|---|
+| `r_postes_adt` | SRV-AD | TCP 53, 88, 135, 389, 445, 464, 636, 3268, 49152-65535 | Connexion au domaine, partages, ouverture de session |
+| `r_postes_adu` | SRV-AD | UDP 53, 67, 88, 123, 389, 464 | DNS, DHCP, Kerberos, heure |
+| `r_postes_intra` | Intranet `10.20.30.20` | TCP 443 | Intranet en HTTPS |
+| `r_postes_impr` | Imprimantes `10.20.70.0/24` | TCP 631, 9100 | Impression |
+
+Les postes **n'ont pas accès à l'extranet** (`10.20.30.10`) : seul l'intranet leur est ouvert.
+
+### 6. Partenaires externes (800)
+
+| Règle | Ce qu'elle fait |
+|---|---|
+| `r_ext_extra` | Le VLAN 80 peut atteindre **uniquement l'extranet** (`10.20.30.10`, port 443). Pas l'intranet, pas SRV-AD, pas les imprimantes. Pas de DHCP non plus : le PC partenaire a une adresse fixe, pour qu'il n'ait jamais besoin de joindre SRV-AD. |
+
+### 7. Serveur Linux (700 à 685)
+
+| Règle | Vers SRV-AD | Pourquoi |
+|---|---|---|
+| `r_lin_ldaps` | TCP 636 | Vérifier les comptes Active Directory, en chiffré |
+| `r_lin_dnst` / `r_lin_dnsu` | TCP et UDP 53 | Résolution de noms |
+| `r_lin_ntp` | UDP 123 | Mise à l'heure |
+
+Le serveur Linux est accessible aux partenaires : c'est la machine la plus exposée. Si quelqu'un en prend le contrôle, il ne peut atteindre que ces 4 services de SRV-AD, et rien d'autre.
+
+### 8. Tout le reste (100)
+
+| Règle | Ce qu'elle fait |
+|---|---|
+| `r_bloque` | Bloque tout le trafic interne qui n'a été autorisé par aucune règle au-dessus. |
+
+## Exemple : un poste de l'Accueil ouvre l'intranet
+
+1. Le poste envoie la demande de connexion vers `10.20.30.20:443`. `r_postes_intra` (890) l'autorise.
+2. Le serveur répond. Sa réponse porte le drapeau `ACK` : `r_retour_tcp` (990) l'autorise.
+3. Le même poste essaie l'extranet `10.20.30.10:443`. Aucune règle ne l'autorise, donc `r_bloque` (100) le refuse.
+
+C'est ce qu'on a vu dans les compteurs pendant les tests.
+
+## Limites, à citer dans l'audit
+
+- **`established` n'est pas un vrai suivi de connexion.** Un attaquant peut fabriquer des paquets avec le drapeau `ACK` pour passer `r_retour_tcp`. Il ne peut pas ouvrir de connexion de cette façon, mais il peut sonder le réseau. Seul un vrai pare-feu, qui retient les connexions, évite ça.
+- **La plage 49152-65535 vers SRV-AD** est large. Windows en a besoin pour le RPC, mais c'est une ouverture importante.
+- **Les ACL ne filtrent qu'à l'intérieur de `10.20.0.0/16`.** Il n'y a pas d'accès Internet dans le labo. Avec un routeur, il faudrait filtrer aussi sur le routeur ou un pare-feu.
+- **Point à vérifier (non testé) :** sur ce switch, les règles s'appliquent probablement aussi au trafic à l'intérieur d'un même VLAN. C'est sans doute pour ça qu'il existe une règle `r_vlan10`. Si c'est le cas, deux postes de l'Accueil ne peuvent pas communiquer directement entre eux. C'est plutôt une bonne chose pour la sécurité, mais il faut le savoir. On peut le vérifier avec deux machines dans le même VLAN.
+
+</details>
+
+## Prompt 111 : 15/12/2026 à 10:49
+
+````text
+c'est quoi encore le relai dhcp
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le relais DHCP, c'est ce qui permet à un poste de recevoir son adresse automatiquement **alors que le serveur DHCP n'est pas dans son VLAN**.
+
+## Le problème qu'il résout
+
+1. Un poste qui démarre n'a pas d'adresse. Il ne connaît pas non plus le serveur DHCP.
+2. Il crie donc à tout le monde : « quelqu'un peut me donner une adresse ? ». C'est un **broadcast** : un message envoyé à toutes les machines du réseau.
+3. **Un broadcast ne sort pas de son VLAN.** Chaque VLAN est un réseau séparé, et le switch ne fait pas passer ces messages de l'un à l'autre.
+
+Chez nous, SRV-AD, le serveur DHCP (`10.20.20.10`), est dans le **VLAN 20**, alors que les postes sont dans les **VLAN 40, 50 et 60**. Sans relais, leur demande n'arriverait jamais jusqu'à lui.
+
+## Ce que fait le switch
+
+Le switch a une patte dans chaque VLAN : sa passerelle `.1`. Il entend donc la demande du poste, et il la **relaie** :
+
+```
+Poste (VLAN 40)                Switch                     SRV-AD (VLAN 20)
+  « une adresse ? »  ──►  reçoit le broadcast
+                          le renvoie directement  ──►  voit que la demande vient
+                          à 10.20.20.10                du VLAN 40 (10.20.40.1)
+                                                       choisit une adresse
+                                                       en 10.20.40.x
+                          ◄──  renvoie l'offre au switch
+  ◄──  le switch la transmet au poste
+  reçoit 10.20.40.100, passerelle 10.20.40.1, DNS 10.20.20.10
+```
+
+Le switch ajoute dans la demande l'adresse de la passerelle du VLAN d'origine, ici `10.20.40.1`. C'est grâce à ça que SRV-AD sait **dans quelle plage** choisir l'adresse : un poste de l'Accueil reçoit une adresse en `10.20.40.x`, et un poste de l'Assemblage en `10.20.50.x`.
+
+## Sur notre switch
+
+```
+ip helper per-vlan only
+ip helper address 10.20.20.10 vlan 40
+ip helper address 10.20.20.10 vlan 50
+ip helper address 10.20.20.10 vlan 60
+```
+
+- `per-vlan only` : le relais est activé VLAN par VLAN, seulement là où on l'a demandé.
+- **Le VLAN 80 (partenaires) n'est volontairement pas relayé.** Un partenaire externe ne doit avoir aucun échange avec SRV-AD : son PC a une adresse fixe.
+- Les VLAN 10, 20, 30 et 70 n'en ont pas besoin non plus : les machines y ont des adresses fixes.
+
+## Le lien avec les ACL
+
+La règle `r_sw_dhcp` laisse passer les réponses DHCP que le switch renvoie aux postes. Sans elle, `r_bloque` les arrêtait, car les ACL filtrent aussi le trafic du switch lui-même. Pendant les tests de ce matin, le Mac a reçu `10.20.40.100`, `10.20.50.100` et `10.20.60.100` selon le port : c'est le relais qui fonctionne.
+
+</details>
+
+## Prompt 112 : 15/12/2026 à 10:59
+
+````text
+c'est quoi la commande pour ssh
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Pour le switch** depuis le Mac, il faut passer par plink :
+
+```
+plink -ssh admin@10.20.10.1
+```
+
+Le `ssh` du Mac ne marche pas avec ce switch. Le switch utilise une vieille méthode de chiffrement (une clé `ssh-dss`) que macOS ne gère plus (entrée 14 du cahier). plink, l'outil en ligne de commande de PuTTY, l'accepte encore.
+
+**Le Mac doit d'abord redevenir PC-ADMIN.** Il est revenu sur le réseau de l'école, et les ACL réservent le SSH du switch à l'adresse `10.20.10.50`. Branche-le sur le **port 1/3**, puis :
+
+```
+python3 docs/switch/tester_reseau.py retour
+```
+
+Cette commande se lance depuis le dossier `G4_projetinter`. Elle remet l'adresse `10.20.10.50` et la route vers le switch.
+
+**Pour le serveur Linux**, depuis PC-ADMIN également, le `ssh` normal du Mac fonctionne :
+
+```
+ssh NOM_UTILISATEUR@10.20.30.20
+```
+
+Remplace `NOM_UTILISATEUR` par le compte créé sur AlmaLinux.
+
+Après plusieurs connexions ratées au switch, il refuse les nouvelles pendant un moment : attends un peu avant de réessayer. Pour revenir ensuite au réseau de l'école, remets la carte Ethernet en DHCP.
+
+</details>
+
+## Prompt 113 : 15/12/2026 à 11:01
+
+````text
+plink -ssh admin@10.20.10.1
+Unable to open connection:
+Network is unreachable
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le Mac n'est plus configuré en PC-ADMIN : je l'avais remis en DHCP pour le réseau de l'école. Je vérifie son état, puis je le remets en `10.20.10.50`.
+
+C'est réparé : tu peux relancer `plink -ssh admin@10.20.10.1`.
+
+Le câble était déjà sur le port 1/3, mais la carte Ethernet était restée en DHCP depuis que je l'avais remise pour l'école. Le VLAN 10 n'a pas de DHCP, donc le Mac n'avait reçu aucune adresse, juste une adresse de secours en `169.254.x.x`, et il ne voyait pas le switch. J'ai lancé `tester_reseau.py retour` : le Mac est de nouveau en `10.20.10.50`, avec sa route vers le switch, et le ping de `10.20.10.1` répond.
+
+Ce va-et-vient entre l'école et le switch va revenir souvent. Je peux ajouter une commande `ecole` au script pour le retour à l'école, en face de `retour` pour le switch.
+
+</details>
+
+## Prompt 114 : 15/12/2026 à 11:16
+
+````text
+explique Kerberos, ldap pouruqoi snmp est toujours est activer et le prof a dis que y plein de securiter a activer encore. et a barrer changement de port et je ne vois pas ce que ca veut dire
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+## Kerberos
+
+C'est **le système de connexion d'Active Directory**. Quand un employé ouvre sa session sur un poste du domaine :
+
+1. Le poste demande à SRV-AD : « je suis Marie, voici la preuve que je connais mon mot de passe ». Le mot de passe lui-même ne passe jamais sur le réseau, seule une preuve chiffrée avec lui.
+2. SRV-AD lui donne un **ticket**, une sorte de badge valable quelques heures.
+3. Pour accéder à un partage ou à un autre service, le poste montre ce badge au lieu de redemander le mot de passe. On s'identifie donc une seule fois.
+
+**Ports :** 88 pour les tickets, 464 pour changer de mot de passe. **Point important :** Kerberos refuse les connexions si l'horloge du poste et celle du serveur ont plus de 5 minutes d'écart. C'est pour ça que les postes ont accès au NTP (port 123) de SRV-AD.
+
+## LDAP
+
+C'est **la façon d'interroger l'annuaire** d'Active Directory, c'est-à-dire la base qui contient les utilisateurs, les groupes, les ordinateurs et les mots de passe. Par exemple : « Marie existe-t-elle ? Est-elle dans le groupe Atelier ? Son mot de passe est-il correct ? »
+
+**Ports :** 389 en clair, **636 pour LDAPS**, la version chiffrée, et 3268 pour le catalogue global, l'index de tout l'annuaire. Chez nous, le serveur Linux n'a droit qu'au 636. L'intranet doit vérifier les comptes AD, et un mot de passe ne doit pas circuler en clair.
+
+En résumé : **Kerberos sert à se connecter, LDAP sert à chercher des informations dans l'annuaire.**
+
+## Pourquoi SNMP est toujours activé
+
+**Personne ne l'a activé : il est actif par défaut** sur le switch, et on ne l'a jamais coupé. On a désactivé Telnet, FTP et HTTP, mais pas SNMP ni `secure-http`, l'interface web d'administration en HTTPS.
+
+SNMP sert à superviser le switch à distance : lire son état, ses ports, ses compteurs. On ne s'en sert pas. Les ACL bloquent déjà son accès depuis les autres VLAN, mais un service inutile doit être coupé :
+
+```
+no ip service snmp
+no ip service secure-http
+```
+
+Ne pas toucher à `ip service udp-relay` : c'est lui qui fait fonctionner le relais DHCP.
+
+## « Bloquer le changement de port »
+
+Je pense que ton prof parle de la **sécurité de port** (port security). Aujourd'hui, n'importe qui peut débrancher un PC de l'Accueil et brancher le sien à la place, ou aller brancher son portable sur un port de la Réserve. Le switch l'accepte et lui donne une adresse du VLAN de ce port. C'est d'ailleurs exactement ce qu'on a fait avec le Mac pendant les tests.
+
+La sécurité de port **verrouille chaque port sur l'adresse MAC de la machine** qui doit y être branchée, ou limite le nombre de machines par port. Si une autre machine se branche, le port bloque le trafic ou se coupe.
+
+**Attention :** une fois activée, on ne pourra plus faire les tests en déplaçant le Mac de port en port. Il faudra la mettre en place **après** les derniers tests.
+
+## Autres sécurités possibles sur ce switch
+
+| Mesure | Contre quoi | Effort |
+|---|---|---|
+| Couper SNMP et l'interface web | Services inutiles exposés | 2 commandes |
+| Sécurité de port sur les ports des postes | PC non autorisé, changement de port | Moyen |
+| Désactiver les ports libres (1/4, 1/15, 1/27, 1/39, 1/46, 1/48) | Branchement sauvage | Facile, à rallumer si besoin |
+| DHCP snooping (port de confiance : 1/1, celui de SRV-AD) | Faux serveur DHCP branché par un poste | Moyen |
+| Blocage des messages de spanning tree sur les ports des postes | Faux switch branché, boucle réseau | Moyen |
+| Délai de déconnexion et bannière d'avertissement | Session admin laissée ouverte | Facile |
+| NTP vers SRV-AD | L'horloge qui revient en 1999 à chaque coupure | Facile, mais il faut une règle ACL en plus |
+| Mise à jour d'AOS | La clé SSH DSA de 512 bits, trop faible (entrée 14) | Dépend des fichiers disponibles |
+
+**Avant de taper quoi que ce soit, je dois vérifier la syntaxe exacte** de chaque commande dans le guide CLI d'AOS 6.7.1, comme pour le reste de la config. À part `no ip service snmp`, je ne suis pas sûr à 100 % de la syntaxe sur la version 6.6.5 de votre switch.
+
+Je peux préparer une **étape 8 « Sécurisation »** dans `config_switch.md`, avec les commandes vérifiées et les tests à faire pour chacune. Ensuite, on l'appliquerait mesure par mesure, comme pour les ACL. Tu veux que je la prépare ?
+
+</details>
+
+## Prompt 115 : 15/12/2026 à 11:20
+
+````text
+je suis pas sur de pouvoir update le switch comme ca
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Tu as raison d'hésiter, et ça dépend de quelle mise à jour on parle.
+
+**Mettre à jour le système du switch (AOS) : non, ne le faites pas vous-mêmes.**
+- Il faut les fichiers officiels d'Alcatel-Lucent, normalement réservés aux clients sous contrat.
+- Le switch appartient à l'école. Si la mise à jour échoue, il peut ne plus démarrer, et il sert sans doute à d'autres groupes.
+- Il faudrait au minimum l'accord du support technique.
+
+Le mieux est de **l'écrire dans l'audit comme une recommandation** : « La version AOS 6.6.5 n'accepte que des clés SSH DSA de 512 bits, trop faibles. Mesure recommandée : mise à jour d'AOS par l'administrateur du matériel. En attendant, l'accès SSH est limité à PC-ADMIN par les ACL. » C'est une réponse valable pour un audit : un risque identifié, une mesure proposée, et une protection en place en attendant.
+
+**Les autres sécurités du tableau sont de simples changements de config**, comme les VLAN ou les ACL que vous avez déjà faits. Elles sont réversibles :
+- elles ne s'appliquent qu'à la config en cours tant qu'on ne fait pas `write memory` ;
+- la dernière config validée reste dans la zone **certifiée**. En cas de problème, on revient à `CERTIFIED` et on redémarre.
+
+Couper SNMP ou l'interface web, c'est le même genre de changement que couper Telnet, ce que vous avez déjà fait.
+
+Si tu as un doute sur ce que vous avez le droit de changer sur le matériel de l'école, demande à ton prof ou au support. Je peux te préparer la liste des changements, pour que tu la montres avant de toucher à quoi que ce soit.
+
+</details>
+
+## Prompt 116 : 15/12/2026 à 11:30
+
+````text
+Bah go commencer a faire tout sauf la maj du coup et tout renseigner dans une nouvelle branche avec journal IA + cahier de bord. (hors journal ia) le prof ne veux pas juste les commandes pour la config mais l'extrere du switch est avoir une copie
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je commence par retrouver le guide CLI officiel pour vérifier la syntaxe de chaque commande, et par regarder l'état de la console.
+
+Le guide n'est pas sur le disque. Je cherche dans le journal IA l'adresse utilisée lors de la vérification précédente.
+
+Les résultats de recherche ne donnent pas la syntaxe exacte. Le site miroir alcadis.nl héberge les manuels de l'OS6450 : je cherche le guide de référence CLI dans son répertoire.
+
+La branche `feature/securite-switch` est créée à partir de `develop`, dans une copie séparée : ta copie locale n'a pas bougé.
+
+**Pour continuer, il faut que tu rouvres la console du switch**, que tu avais fermée :
+```
+screen /dev/cu.usbserial-11310 9600
+```
+Connecte-toi jusqu'à l'invite `->`, puis laisse la fenêtre ouverte et dis-moi « ok ».
+
+Voici comment je vais procéder :
+1. **Vérifier la syntaxe** de chaque commande avec l'aide `?` du switch. Ça n'exécute rien.
+2. **Appliquer les mesures une par une, en testant chacune**, sans enregistrer. Le switch démarre toujours sur la config enregistrée : si quelque chose casse, il suffit de le redémarrer pour revenir en arrière. Les mesures prévues :
+   - couper SNMP et l'interface web ;
+   - désactiver les ports libres ;
+   - mettre un délai de déconnexion ;
+   - régler l'horloge par NTP, avec sa règle ACL ;
+   - bloquer les faux serveurs DHCP et les faux switchs sur les ports des postes ;
+   - **en dernier, la sécurité de port**, puisqu'elle empêchera de déplacer le Mac d'un port à l'autre.
+3. **Enregistrer et certifier** seulement quand tout fonctionne.
+4. **Extraire la vraie config du switch** pour ton prof. En plus de `show configuration snapshot all`, je récupérerai si possible une copie du fichier de configuration lui-même (`/flash/working/boot.cfg`). On pourra le copier en SSH avec `pscp`, l'outil de copie de PuTTY. Il demandera le mot de passe : c'est toi qui le taperas.
+5. Documenter dans `config_switch.md` (nouvelle étape 8), le cahier de bord et le journal IA, puis commiter sur la nouvelle branche.
+
+Pour le point 2, **certaines mesures demanderont de brancher le Mac sur un autre port** pour vérifier que le DHCP fonctionne toujours. Je te le dirai au moment voulu.
+
+Sources consultées, qui ne donnaient pas la syntaxe exacte :
+- [OmniSwitch 6250/6450 CLI 6.6.4 (Scribd)](https://www.scribd.com/doc/303607546/Os-Cli-664-RevD1)
+- [OS6450 AOS 6.7.1.45 R02 Release Notes](https://support.alcadis.nl/Support_files/Alcatel-Lucent//OmniSwitch/OS6450/Manuals/OS6450%20AOS%206.7.1%20R02/OS6450%20AOS%206.7.1.45%20R02%20GA%20Release%20Notes.pdf)
+- [OmniSwitch 6600, sécurité de port (ManualsOnline)](https://audio.manualsonline.com/manuals/mfg/alcatellucent/6600_1.html?p=73)
+- [OmniSwitch AOS 6, profil UserPorts (ManualsOnline)](https://lawnandgarden.manualsonline.com/manuals/mfg/alcatellucent/9000.html?p=20)
+
+</details>
+
+## Prompt 117 : 15/12/2026 à 11:35
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Il était resté un « p » sur la ligne : c'est sans gravité, le switch a refusé la commande. Je teste l'aide `?` pas à pas pour voir comment elle se comporte.
+
+`qos revert` existe. Je l'exécute, puis je vérifie qu'il n'y a plus rien en attente.
+
+Il n'y a plus rien en attente, et les 19 règles actives n'ont pas bougé. Je vérifie encore la syntaxe des options de mot de passe et de verrouillage de compte.
+
+Toute la syntaxe est vérifiée. **J'applique le premier lot** : rien n'est enregistré, et ces commandes ne touchent ni le routage, ni le DHCP, ni les ACL. Je m'arrête à la première erreur.
+
+Le script n'a rien affiché, même pas l'écho des commandes : sa capture n'a pas fonctionné. Je vérifie directement sur le switch ce qui a été appliqué.
+
+Les 4 commandes sont parties, mais l'affichage a encore planté : sur Mac, `wc -l` ajoute des espaces. Je corrige et je regarde l'écran de la console.
+
+La protection des ports des postes est active (`Filter : spoof dhcp-server dns-reply`, `Shutdown : bpdu`, ports 1/3 à 1/48). Depuis PC-ADMIN, le switch répond toujours au ping et au SSH.
+
+**Où on en est**, toujours **sans rien avoir enregistré** :
+
+| Lot | Mesures | État |
+|---|---|---|
+| 1 | SNMP et interface web coupés, AMAP coupé, ports libres 1/4, 1/15, 1/27, 1/39 et 1/48 désactivés, mots de passe plus solides, verrouillage du compte après 5 échecs | Fait |
+| 2 | Heure par NTP depuis SRV-AD, avec la règle ACL `r_sw_ntp` | Fait, synchronisation en cours |
+| 3 | Faux DHCP, faux DNS, adresses usurpées et switchs pirates bloqués sur les ports des postes | Fait, **à tester** |
+| 4 | Sécurité de port (un seul appareil par port) | À faire |
+
+Avant le lot 4, il faut vérifier que **les postes reçoivent toujours leur adresse par DHCP** avec le lot 3. C'est le seul risque de ce lot.
+
+**Branche le Mac sur le port 1/5 et dis « ok ».** Je relancerai l'étape 40 complète.
+
+</details>
+
+## Prompt 118 : 15/12/2026 à 11:47
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le switch a bien retenu un appareil par port : le Mac (`6c:1f:…`) sur le port 1/5, la VM Windows Server sur le port 1/1. Deux réglages par défaut comptent pour la suite :
+- `Mac Move : DISABLED` : un appareil retenu sur un port **ne peut pas réapparaître sur un autre port** tant que le switch se souvient de lui. C'est exactement « bloquer le changement de port ».
+- Le switch oublie un appareil au bout de 5 minutes d'absence environ (`No Aging : DISABLED`, durée de rétention habituelle). Après ce délai, le port peut retenir un nouvel appareil.
+
+**On peut le tester tout de suite avec le Mac.** Il est retenu sur le port 1/5. Si tu le branches maintenant sur le port 1/3, le switch devrait le bloquer, alors que c'est le port de PC-ADMIN. Ce sera la preuve pour le cahier. Ensuite, soit on attend environ 5 minutes que le switch l'oublie, soit je libère le port 1/5 depuis la console, qui reste accessible quoi qu'il arrive.
+
+**Branche le Mac sur le port 1/3 et dis « ok ».**
+
+</details>
+
+## Prompt 119 : 15/12/2026 à 11:52
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le Mac est maintenant attaché en `STATIC` au port 1/3, et le switch répond toujours.
+
+**Test du changement de port :** branche le Mac sur le **port 1/5** et dis « ok ». Comme le Mac est attaché au port 1/3, le switch devrait le bloquer sur le 1/5 : pas d'adresse DHCP, pas d'accès. Je vérifierai ce que le switch enregistre comme violation. Ensuite, tu le remettras sur le port 1/3 et tout devrait remarcher.
+
+</details>
+
+## Prompt 120 : 15/12/2026 à 11:54
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Pas bloqué non plus : le Mac a reçu `10.20.40.100`, et le switch l'a aussi **attaché au port 1/5** (`STATIC`). Le switch suit les appareils **VLAN par VLAN** : le Mac dans le VLAN 10 sur le 1/3 et le Mac dans le VLAN 40 sur le 1/5 comptent pour lui comme deux entrées différentes.
+
+Le cas qui nous intéresse marche quand même : **le port 1/5 est maintenant verrouillé sur le Mac.** N'importe quel autre appareil branché dessus sera refusé, puisque la limite est d'un appareil par port. Le premier appareil branché sur chaque port y reste attaché.
+
+Pour prouver le blocage avec un seul appareil, on peut déplacer le Mac **dans le même VLAN** : du port 1/5 au port 1/6, tous deux dans le VLAN 40. Comme il est attaché au 1/5, il devrait être refusé sur le 1/6.
+
+**Branche le Mac sur le port 1/6 et dis « ok ».** Après les tests, je retirerai les attaches du Mac sur les ports des postes, pour que les vrais postes puissent s'y brancher.
+
+</details>
+
+## Prompt 121 : 15/12/2026 à 11:56
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le port 1/5 est libéré, et aucun port ne garde de trace du Mac, sauf le 1/3, comme prévu. Le serveur Windows est retenu normalement sur le port 1/1.
+
+**Remets vite le Mac sur le port 1/3** et dis « ok ». S'il reste sur le 1/6, le switch risque de l'attacher à ce port dès que le Mac enverra quelque chose. Je vérifierai ensuite que l'accès administrateur remarche, puis je nettoierai si besoin.
+
+</details>
+
+## Prompt 122 : 15/12/2026 à 11:58
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+La capture s'est coupée avant la fin : la sortie est longue. Je relance en attendant plus longtemps.
+
+Le switch a bien la commande `more`, qui affiche un fichier. Je récupère `boot.cfg` tel quel. S'il s'affiche page par page, j'appuie sur Espace jusqu'à la fin.
+
+Le fichier entier est passé, sans pagination. Je nettoie les codes d'affichage du terminal pour retrouver le fichier exact, puis je le compare à `show configuration snapshot`.
+
+Le script de restauration vérifie que la dernière commande du document est `qos apply`. Je remonte donc la section « Sécurité de port » avant les deux sections qui se terminent par `qos apply`.
+
+La documentation est prête :
+- `config_switch.md` a une nouvelle **étape 8 « Sécurisation »**, avec chaque commande, pourquoi elle est là, comment la vérifier et les résultats des tests ;
+- `restaurer_switch.py` sait maintenant renvoyer ces nouvelles commandes, et son essai à blanc les liste toutes dans le bon ordre.
+
+**À toi pour la copie exacte du fichier.** Dans ton terminal, le Mac toujours sur le port 1/3 :
+
+```
+pscp -scp admin@10.20.10.1:/flash/working/boot.cfg ~/Desktop/boot.cfg
+```
+
+- Il demande le mot de passe admin. Si c'est la première fois, il te demande aussi d'accepter la clé du switch : réponds `y`.
+- **Attention au nouveau verrouillage : après 5 erreurs de mot de passe en 5 minutes, le compte `admin` est bloqué 10 minutes.** La console reste ouverte de toute façon.
+- Si `-scp` ne marche pas, essaie avec `-sftp` à la place.
+
+Dis-moi « ok » quand le fichier est sur le Bureau. Je vérifierai sa taille (12 195 octets d'après le switch), je le mettrai dans `docs/switch/boot.cfg`, puis je finirai le cahier de bord et le journal IA et je pousserai la branche.
+
+</details>
+
+## Prompt 123 : 15/12/2026 à 12:06
+
+````text
+-> pscp -scp admin@10.20.10.1:/flash/working/boot.cfg ~/Desktop/boot.cfg
+   ^
+ERROR: Invalid entry: "pscp"
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Tu as tapé la commande dans la **console du switch** (l'invite `->`), qui ne connaît pas `pscp`. Ça n'a rien changé, le switch a juste refusé la commande.
+
+`pscp` est un programme du **Mac** : il faut le lancer dans un terminal du Mac, pas dans la fenêtre `screen`.
+
+1. Ouvre une **nouvelle fenêtre ou un nouvel onglet du Terminal** (Cmd+N ou Cmd+T). Laisse la fenêtre de la console du switch ouverte à côté.
+2. Dans ce nouveau terminal, l'invite ressemble à `nicolasnauts@MacBook-Air ~ %`, et pas à `->`. Tape :
+   ```
+   pscp -scp admin@10.20.10.1:/flash/working/boot.cfg ~/Desktop/boot.cfg
+   ```
+3. Réponds `y` si on te demande d'accepter la clé du switch, puis entre le mot de passe admin.
+
+Dis-moi « ok » quand le fichier est sur le Bureau.
+
+</details>
+
+## Prompt 124 : 15/12/2026 à 12:07
+
+````text
+➜  ~ pscp -scp admin@10.20.10.1:/flash/working/boot.cfg ~/Desktop/boot.cfg   
+Keyboard-interactive authentication prompts from server:
+| admin's password for keyboard-interactive method: 
+|  
+End of keyboard-interactive prompts from server
+FATAL ERROR: Server refused to start a shell/command
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le mot de passe a été accepté : la connexion est passée. C'est ensuite le switch qui a refusé le mode `scp`, qu'il ne gère pas. Il accepte en revanche le **SFTP**. Relance la même commande avec `-sftp` :
+
+```
+pscp -sftp admin@10.20.10.1:/flash/working/boot.cfg ~/Desktop/boot.cfg
+```
+
+Une ligne de progression avec `100%` doit s'afficher à la fin. Dis-moi « ok » ensuite.
+
+</details>
+
+## Prompt 125 : 15/12/2026 à 12:07
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le fichier `boot.cfg` et le relevé du switch sont identiques, à part les commentaires. Je mets à jour l'export texte, puis le cahier de bord.
+
+</details>
+
+## Prompt 126 : 15/12/2026 à 12:02
+
+````text
+<command-name>/clear</command-name>
+            <command-message>clear</command-message>
+            <command-args></command-args>
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
 *Réponse en cours.*
+
+</details>
+
+## Prompt 127 : 15/12/2026 à 12:03
+
+````text
+il faudrait refaire le frontend pour le faire en full moderne avec des belles animation  oublie pas de recupe les changements de la branche et demande moi pour les changements ainsi on fait un plan
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je viens de regarder la structure du front (PHP + Bootstrap via CDN). Il me reste à vérifier la CSP et les contraintes de déploiement avant de te poser les questions.
+
+Plan approuvé, je commence. Étape 0 : récupérer la branche.
+
+Je lis maintenant toutes les vues avant de les réécrire.
+
+J'ai lu toutes les vues. Étape 1 : l'outillage Tailwind.
 
 </details>
