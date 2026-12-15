@@ -6,7 +6,7 @@
 $etapes = [
     'demandee'       => 'Demande reçue',
     'validee'        => 'Quantité confirmée',
-    'en_preparation' => 'En fabrication',
+    'en_preparation' => 'En préparation',
     'controlee'      => 'Prête (contrôlée)',
     'remise'         => 'Remise',
 ];

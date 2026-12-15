@@ -380,4 +380,6 @@
     .card, .table-wrap { box-shadow: none !important; break-inside: avoid; }
     .anim-entree, .anim-lignes tbody tr { animation: none !important; }
     a { color: inherit; text-decoration: none; }
+    /* Variantes « dark: » désactivées sur papier */
+    .text-emerald-700 { color: var(--color-emerald-700) !important; }
 }
