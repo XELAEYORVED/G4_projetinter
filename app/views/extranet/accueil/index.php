@@ -22,9 +22,9 @@
     <div class="card border-0 shadow-sm">
         <div class="card-body">
             <h2 class="h5">Bonjour <?= e($partenaire['prenom']) ?></h2>
-            <p class="mb-0 text-secondary">
-                Le suivi de vos commandes (<?= e($partenaire['organisation']) ?>) arrive bientôt ici.
-            </p>
+            <p class="text-secondary">Espace de <?= e($partenaire['organisation']) ?>.</p>
+            <a class="btn btn-inventaire" href="<?= e(url('commande.create')) ?>">Demander une série</a>
+            <a class="btn btn-outline-secondary" href="<?= e(url('commande.index')) ?>">Suivre mes commandes</a>
         </div>
     </div>
 <?php endif; ?>
