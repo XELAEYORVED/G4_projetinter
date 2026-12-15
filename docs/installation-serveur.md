@@ -1,0 +1,194 @@
+# Installation sur les serveurs AlmaLinux — fiche pour l'équipe système
+
+But : que la migration MAMP → serveurs se passe **sans surprise**.
+Ce document dit **ce dont l'application a besoin** ; la façon de configurer les serveurs reste votre choix.
+
+| Serveur | IP | Rôle pour l'application |
+|---|---|---|
+| SRV-AD | 10.20.20.10 | Connexion des employés (LDAPS, port 636) |
+| SRV-DB | 10.20.20.20 | MySQL, base `inventaire` |
+| SRV-INTRA | 10.20.20.30 | Apache + PHP, dossier `public_intranet/` |
+| SRV-EXTRA (DMZ) | 10.20.30.10 | Apache + PHP, dossier `public_extranet/` |
+
+---
+
+## ⚠️ Les 8 pièges qui font planter la migration (à lire en premier)
+
+| # | Piège | Symptôme si on l'oublie | Solution |
+|---|---|---|---|
+| 1 | **HTTPS obligatoire** : en prod, le cookie de session est `Secure` | La connexion « réussit » mais on revient **toujours sur la page de login** | `dnf install mod_ssl` (crée un certificat auto-signé) et accéder en `https://` |
+| 2 | `DocumentRoot` sur la **racine du projet** | `app/`, `env.php`, `database/` lisibles depuis le navigateur | `DocumentRoot` = `…/public_intranet` (ou `public_extranet`) |
+| 3 | Pas de `app/config/env.php` | L'appli essaie MySQL en `root/root` sur 127.0.0.1:8889 (valeurs MAMP) → erreur 500 | Copier `env.exemple.php` en `env.php` et le remplir |
+| 4 | **SELinux** bloque Apache vers MySQL / l'AD | Erreur 500, `Permission denied` / `SQLSTATE[HY000] [2002]` | `setsebool -P httpd_can_network_connect_db on` (+ `httpd_can_connect_ldap on` sur l'intra) |
+| 5 | `storage/` pas inscriptible | En prod l'erreur est **masquée** et le journal d'erreurs ne s'écrit pas → impossible de déboguer | Propriétaire `apache` + contexte SELinux `httpd_sys_rw_content_t` |
+| 6 | Compte MySQL extranet **sans `LOCK TABLES`** | Tout marche… sauf **« Demander une série »** → 500 (`SELECT with locking clause command denied`) | Voir les droits exacts en section 1 (testé) |
+| 7 | Mots de passe partenaires | `seed.sql` met `!` comme mot de passe : **aucun partenaire ne peut se connecter** | Définir un mot de passe par partenaire (section 4) |
+| 8 | Employés AD mal placés | « Identifiants incorrects » alors que le mot de passe AD est bon | Login AD = colonne `identifiant`, bon groupe `GG_Inventaire_*`, bonne OU (section 3) |
+
+---
+
+## 1. SRV-DB (MySQL)
+
+**Importer la base** (une seule fois — `schema.sql` **supprime et recrée** les tables, `seed.sql` les **vide**) :
+```bash
+mysql -u root -p < schema.sql
+mysql -u root -p inventaire < seed.sql
+# JAMAIS seed_dev_comptes_locaux.sql en production (comptes de test, mot de passe connu de tous)
+```
+
+**Deux comptes, deux niveaux de droits** (le serveur extranet est en DMZ : s'il est piraté, il ne doit pas pouvoir tout modifier) :
+```sql
+-- Intranet : lecture / écriture sur la base, pas de DROP ni d'ALTER
+CREATE USER 'inventaire_intra'@'10.20.20.30' IDENTIFIED BY 'mot_de_passe_long_1';
+GRANT SELECT, INSERT, UPDATE, DELETE ON inventaire.* TO 'inventaire_intra'@'10.20.20.30';
+
+-- Extranet (DMZ) : uniquement ce dont il a besoin
+CREATE USER 'inventaire_extra'@'10.20.30.10' IDENTIFIED BY 'mot_de_passe_long_2';
+GRANT SELECT ON inventaire.partenaire         TO 'inventaire_extra'@'10.20.30.10';
+GRANT UPDATE (mot_de_passe_hash) ON inventaire.partenaire TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT ON inventaire.modele             TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT ON inventaire.composition_modele TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT ON inventaire.element            TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT ON inventaire.employe            TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT ON inventaire.controle           TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT, INSERT ON inventaire.commande   TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT, INSERT ON inventaire.engagement TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT, INSERT ON inventaire.journal    TO 'inventaire_extra'@'10.20.30.10';
+-- Indispensable : la demande d'une série verrouille les pièces (SELECT … FOR UPDATE)
+-- pour que deux partenaires ne réservent pas les mêmes. LOCK TABLES autorise le verrou, PAS la modification.
+GRANT LOCK TABLES ON inventaire.* TO 'inventaire_extra'@'10.20.30.10';
+```
+> Quand le module **documents** (Nicolas) sera fusionné, l'extranet aura aussi besoin de droits sur la table `document`.
+
+**Réseau** :
+- MySQL doit écouter sur le réseau (`bind-address` ≠ `127.0.0.1`).
+- Pare-feu : le port **3306 ouvert seulement** pour 10.20.20.30 et 10.20.30.10 :
+```bash
+firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.20.20.30" port port="3306" protocol="tcp" accept'
+firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.20.30.10" port port="3306" protocol="tcp" accept'
+firewall-cmd --reload
+```
+- AlmaLinux 10 fournit MySQL **8.4** (développé sur 8.0) : rien de spécial attendu, mais à vérifier avec les tests de la section 5.
+
+---
+
+## 2. SRV-INTRA et SRV-EXTRA (Apache + PHP)
+
+**Paquets** : `httpd mod_ssl php php-fpm php-mysqlnd php-mbstring` + **`php-ldap` sur l'intra**. PHP **8.3** (testé en 8.3).
+Vérifier : `php -m | grep -E 'pdo_mysql|mbstring|ldap'`.
+
+**Copier le code** (depuis un poste avec le dépôt) — l'archive exclut automatiquement `docs/` et `seed_dev_comptes_locaux.sql` :
+```bash
+git archive --format=tar.gz -o inventaire.tar.gz develop
+# sur le serveur :
+sudo mkdir -p /var/www/inventaire && sudo tar -xzf inventaire.tar.gz -C /var/www/inventaire
+```
+
+**VirtualHost HTTPS** (exemple intra ; extra = même chose avec `public_extranet`) :
+```apache
+<VirtualHost *:443>
+    ServerName intranet.inventaire.lan
+    DocumentRoot /var/www/inventaire/public_intranet
+    SSLEngine on
+    SSLCertificateFile    /etc/pki/tls/certs/localhost.crt
+    SSLCertificateKeyFile /etc/pki/tls/private/localhost.key
+    <Directory /var/www/inventaire/public_intranet>
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
+<VirtualHost *:80>
+    ServerName intranet.inventaire.lan
+    Redirect permanent / https://intranet.inventaire.lan/
+</VirtualHost>
+```
+(`localhost.crt` = certificat auto-signé créé par `mod_ssl` ; un certificat de l'AD est mieux si vous avez le temps.)
+
+**`app/config/env.php`** (une copie différente par serveur) :
+```bash
+cd /var/www/inventaire/app/config
+sudo cp env.exemple.php env.php && sudo nano env.php     # DB_USER / DB_PASS du bon compte
+sudo chown root:apache env.php && sudo chmod 640 env.php
+```
+- Intra : `DB_USER = inventaire_intra`, `AUTH_MODE = ldap`, `APP_ENV = prod`.
+- Extra : `DB_USER = inventaire_extra`, `APP_ENV = prod` (pas d'AD : la ligne LDAP est ignorée).
+- **Ne jamais mettre `APP_ENV = dev` en prod** : les erreurs SQL s'afficheraient aux visiteurs.
+
+**Droits de fichiers + SELinux** :
+```bash
+sudo chown -R root:apache /var/www/inventaire
+sudo chown -R apache:apache /var/www/inventaire/storage
+sudo semanage fcontext -a -t httpd_sys_rw_content_t '/var/www/inventaire/storage(/.*)?'
+sudo restorecon -Rv /var/www/inventaire
+sudo setsebool -P httpd_can_network_connect_db on      # les deux serveurs
+sudo setsebool -P httpd_can_connect_ldap on            # SRV-INTRA seulement
+sudo firewall-cmd --permanent --add-service=http --add-service=https && sudo firewall-cmd --reload
+sudo systemctl enable --now php-fpm httpd
+```
+
+**Navigateurs** : Bootstrap est chargé depuis `cdn.jsdelivr.net`. Si les postes clients n'ont pas Internet, le site marche mais **sans mise en forme**.
+
+---
+
+## 3. Active Directory (connexion des employés, intra seulement)
+
+L'application **ne crée pas** les employés : elle vérifie le mot de passe auprès de l'AD, puis cherche la fiche dans la table `employe`.
+
+| Condition | Valeur attendue |
+|---|---|
+| Login AD (sAMAccountName) | = colonne `employe.identifiant` (ex. `nbailly`, `admin.app`) |
+| Groupe AD → rôle | `GG_Inventaire_Accueil` (ACC), `GG_Inventaire_Atelier` (ATL), `GG_Inventaire_Reserve` (RES), `GG_Inventaire_Admin` (ADM) |
+| OU → département | `OU=ACC`, `OU=ATL` ou `OU=RES` sous `OU=Inventaire,DC=inventaire,DC=lan` |
+| `admin.app` | doit exister dans l'AD, groupe `GG_Inventaire_Admin`, rangé dans `OU=RES` |
+| LDAPS | `ldaps://srv-ad.inventaire.lan:636` → le **certificat de l'AC de l'AD** doit être approuvé par SRV-INTRA, et le nom `srv-ad.inventaire.lan` doit se résoudre (DNS = 10.20.20.10) |
+
+Installer le certificat de l'AC sur SRV-INTRA :
+```bash
+sudo cp ca-inventaire.crt /etc/pki/ca-trust/source/anchors/ && sudo update-ca-trust
+echo 'TLS_CACERT /etc/pki/tls/certs/ca-bundle.crt' | sudo tee -a /etc/openldap/ldap.conf
+sudo systemctl restart php-fpm
+# test hors application :
+openssl s_client -connect srv-ad.inventaire.lan:636 -brief </dev/null    # doit dire « Verification: OK »
+```
+Si un employé est refusé alors que son mot de passe AD est bon, la raison exacte est écrite dans `storage/logs/php_errors.log` (« fiche, groupe ou OU de l'application manquant »).
+
+---
+
+## 4. Mots de passe des partenaires (extranet)
+
+`seed.sql` crée les partenaires avec le mot de passe `!` (= **connexion impossible**). Sur un serveur avec PHP :
+```bash
+php -r 'echo password_hash("MotDePasseDuPartenaire", PASSWORD_DEFAULT), PHP_EOL;'
+```
+Puis sur SRV-DB (guillemets **simples** : le hash contient des `$`) :
+```sql
+UPDATE partenaire SET mot_de_passe_hash = '$2y$12$…colle-ici…' WHERE email = 'camille.verhaegen@ludo-campus.test';
+```
+
+---
+
+## 5. Tests après migration (10 minutes)
+
+| # | Test | Résultat attendu |
+|---|---|---|
+| 1 | `https://` intra → login avec un compte AD (ex. `nbailly`) | Tableau de bord avec son rôle |
+| 2 | Rester connecté, cliquer sur **Commandes**, **Stock**, **Modèles** | Pas de retour au login (sinon : piège 1) |
+| 3 | `https://…/app/config/env.php` et `https://…/../database/schema.sql` | **404 / 403** (sinon : piège 2) |
+| 4 | Extranet → login partenaire → **Demander une série** de 1 boîte | Commande créée (sinon : piège 6) |
+| 5 | Intra en RES → la commande apparaît → **Valider** | Statut « Validée » |
+| 6 | Mauvais mot de passe 5 fois | Blocage 15 min, ligne `LOGIN_ECHEC` dans le journal |
+| 7 | `ls -l /var/www/inventaire/storage/logs/` | `php_errors.log` créé si une erreur a eu lieu (sinon : piège 5) |
+
+---
+
+## 6. Dépannage rapide
+
+| Symptôme | Où regarder | Cause probable |
+|---|---|---|
+| Page blanche / « Erreur interne » | `storage/logs/php_errors.log`, puis `/var/log/php-fpm/www-error.log` | Message exact de l'erreur |
+| `SQLSTATE[HY000] [2002]` | `getsebool httpd_can_network_connect_db`, pare-feu SRV-DB | SELinux ou port 3306 fermé |
+| `SQLSTATE[HY000] [1045] Access denied` | `env.php`, `SELECT user,host FROM mysql.user` | Mauvais mot de passe ou mauvaise IP dans `'user'@'IP'` |
+| `command denied … for table` | droits de la section 1 | Droit manquant pour le compte de ce serveur |
+| Login employé refusé | `php_errors.log` | AD injoignable, certificat LDAPS, groupe ou OU |
+| Retour permanent au login | barre d'adresse | Site ouvert en `http://` au lieu de `https://` |
+| `AVC denied` | `sudo ausearch -m avc -ts recent` | Règle SELinux manquante |
