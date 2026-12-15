@@ -75,8 +75,10 @@ try {
         case 'commande':
             require CTRL . '/commande_controller.php';
             match ($action) {
-                'index' => commande_index(),
-                'show'  => commande_show(),
+                'index'  => commande_index(),
+                'show'   => commande_show(),
+                'create' => commande_create(),
+                'store'  => commande_store(),    // POST
                 default => afficher_erreur(404),
             };
             break;

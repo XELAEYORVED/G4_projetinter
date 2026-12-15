@@ -3,6 +3,7 @@
 ?>
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Mes commandes</h1>
+    <a class="btn btn-inventaire" href="<?= e(url('commande.create')) ?>">Demander une série</a>
 </div>
 
 <?php if ($commandes === []): ?>
