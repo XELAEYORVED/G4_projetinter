@@ -1,7 +1,7 @@
 # Conception — L'Inventaire
 
 > Sources : `docs/cdcinventaire.md` (demande client) et les fichiers `docs/*.csv`.
-> Version 3 : MCD, MLD, MVC et diagramme de classes — à valider avant de coder.
+> Version 4 : MCD, MLD, MVC et diagramme de classes, **à jour avec le code livré** (le diagramme de classes reprend les vraies classes et méthodes de `app/models/`).
 
 ## 1. MCD (Merise)
 
@@ -65,8 +65,8 @@ Notation textuelle (PK en gras, FK précédée de `#`) :
 Parcours d'une requête, par exemple « la coordination valide la commande 12 » :
 
 1. Le navigateur envoie `POST index.php?route=commande.valider&id=12` à `public_intranet/index.php`.
-2. Le `switch ($route)` appelle la fonction `commande_valider(12)` de `app/controllers/intranet/commande_controller.php`.
-3. Le contrôleur vérifie dans l'ordre : `exiger_post()`, `csrf_verifier()`, `require_role([...])`, puis la saisie. Il appelle ensuite `(new CommandeModel())->valider(12, $idEmploye, $nbBoites)`.
+2. Le routeur découpe la route en module et action : `switch ($module)` charge `app/controllers/intranet/commande_controller.php`, puis `match ($action)` appelle la fonction `commande_valider()` (qui lit l'id avec `saisie_id($_GET, 'id')`).
+3. Le contrôleur vérifie dans l'ordre : `exiger_post()`, `csrf_verifier()`, `require_role([...])`, puis la saisie. Il appelle ensuite `(new CommandeModel())->valider(12, $nbBoites, $idValidateur)`.
 4. Le modèle exécute les requêtes préparées (dans une transaction) et renvoie le résultat.
 5. Le contrôleur fait `flash()` puis `redirect()` (Post/Redirect/Get). La page suivante est affichée par `render('intranet/commande/show', $donnees)`, qui insère la vue dans un gabarit de `layouts/`.
 
@@ -87,18 +87,21 @@ Notions POO à savoir expliquer :
 |---|---|
 | **Singleton** | `Database` : constructeur et `__clone()` privés, une seule instance PDO dans `self::$instance` (attribut statique, souligné en UML). |
 | **Classe abstraite** | `Model` ne s'instancie pas (`new Model()` est impossible) : elle sert de base commune. |
-| **Héritage** | Les 15 classes `XxxModel extends Model` récupèrent `findAll`, `findById`, `create`, `update`, `delete`, `count` sans les réécrire. |
-| **Redéfinition** | `JournalModel` redéfinit `update()` et `delete()` pour lever une exception (journal en ajout seul). `CompositionModeleModel` et `EngagementModel` font de même pour `findById/update/delete`, car leur clé primaire est composée. |
-| **Encapsulation** | `#` protected : `$db`, `query()` et `filtrer()` ne sont utilisables que par `Model` et ses filles. Le contrôleur n'écrit jamais de SQL. `-` private : `construireOrderBy()`. |
+| **Héritage** | Les 13 classes `XxxModel extends Model` récupèrent `findAll`, `findById`, `create`, `update`, `delete`, `count` sans les réécrire. Exemple extrême : `ControleModel` n'a **aucune** méthode propre, `CommandeModel` l'utilise avec le `create()` hérité. |
+| **Redéfinition** | `JournalModel` redéfinit `update()` et `delete()` pour lever une exception (journal en ajout seul). |
+| **Encapsulation** | `#` protected : `$db`, `query()` et `filtrer()` ne sont utilisables que par `Model` et ses filles. Le contrôleur n'écrit jamais de SQL. `-` private : `construireOrderBy()`, `CommandeModel::verifierStock()`, `ElementModel::sqlStock()`. |
+| **Membres statiques et constantes** | `Database::$instance` et `getConnection()` (statiques, soulignés en UML) ; constantes de classe `CommandeModel::STATUTS_ENGAGES`, `ElementModel::QUANTITE_MAX`. |
+| **Tables d'association sans classe** | `composition_modele` et `engagement` (clé primaire composée) n'ont pas de classe : elles sont lues et écrites par `ModeleModel` et `CommandeModel`, dans des requêtes avec jointures. |
 | **Dépendance** | `Model` utilise `Database::getConnection()` (flèche en pointillé). |
 
 Méthodes métier qui répondent au CDC :
-- `ModeleModel::boitesRealisables()` → nombre de boîtes possibles + **pièce limitante**.
-- `ElementModel::disponible()` → réserve − quantités engagées.
-- `CommandeModel::creer()` → crée la commande **et** réserve ses pièces dans une même transaction (tout ou rien) ; refusée si une pièce manque.
+- `ModeleModel::findAllAvecBoitesPossibles()` / `findPiecesAvecBoitesPossibles()` → nombre de boîtes possibles + **pièce limitante**.
+- `ElementModel::findAllAvecStock()` (requête `sqlStock()`) → réservé, disponible (= réserve − quantités engagées) et alerte « stock bas ».
+- `CommandeModel::creer()` → crée la commande **et** réserve ses pièces dans une même transaction (tout ou rien), avec les pièces verrouillées (`FOR UPDATE`) ; refusée si une pièce manque.
 - `CommandeModel::valider()` → confirme le nombre de boîtes et recalcule les engagements à la baisse, dans une transaction.
-- `ControleModel::dernierControle()` → la remise est refusée si le dernier contrôle n'est pas conforme.
-- `DocumentModel::findPourPartenaire()` → ne renvoie un document que s'il appartient à une commande du partenaire **et** qu'il est visible.
+- `CommandeModel::enregistrerControle()` → enregistre le contrôle (via `ControleModel::create()`) ; conforme → `controlee`, sinon la commande reste en préparation.
+- `CommandeModel::remettre()` → remise refusée si la commande n'est pas `controlee` **ou** si son dernier contrôle n'est pas conforme (double vérification, dans une transaction).
+- `CommandeModel::findDetailDuPartenaire()` / `DocumentModel::findPourPartenaire()` → ne renvoient une donnée que si elle appartient au partenaire connecté.
 
 ## 5. Choix de conception
 
