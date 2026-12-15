@@ -83,6 +83,15 @@ try {
             };
             break;
 
+        // --- Bon de retrait d'une de mes commandes ------------------------------
+        case 'bon':
+            require CTRL . '/bon_controller.php';
+            match ($action) {
+                'show'  => bon_show(),
+                default => afficher_erreur(404),
+            };
+            break;
+
         // --- Modules à venir : document
 
         default:
