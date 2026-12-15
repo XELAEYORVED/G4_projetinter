@@ -31,8 +31,10 @@ function commande_show(): void
     }
 
     render('extranet/commande/show', [
-        'titre'    => 'Commande ' . $commande['code_commande'],
-        'commande' => $commande,
+        'titre'     => 'Commande ' . $commande['code_commande'],
+        'commande'  => $commande,
+        // feature/documents (Nicolas) : documents visibles de cette commande
+        'documents' => (new DocumentModel())->findVisiblesDuPartenaire($id, partenaire_connecte()['id']),
     ], 'extranet');
 }
 

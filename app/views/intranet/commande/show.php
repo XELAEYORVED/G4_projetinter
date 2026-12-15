@@ -258,3 +258,6 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
         <?php endif; ?>
     </div>
 </div>
+
+<?php // Documents joints (feature/documents) : liste, envoi, visibilité ?>
+<?php require VIEW_PATH . '/intranet/document/_commande.php'; ?>
