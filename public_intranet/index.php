@@ -110,7 +110,16 @@ try {
             };
             break;
 
-        // --- Modules à venir : document, journal
+        // --- Journal des actions (ADM, lecture seule) -------------------------
+        case 'journal':
+            require CTRL . '/journal_controller.php';
+            match ($action) {
+                'index' => journal_index(),
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Modules à venir : document
 
         default:
             afficher_erreur(404, 'Cette page n\'existe pas (ou pas encore).');
