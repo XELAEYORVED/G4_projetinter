@@ -1,0 +1,4340 @@
+# Journal IA : configuration du switch
+
+Outil utilisé : Claude Code (modèle Claude Opus 5.5).
+
+Les prompts et les réponses sont recopiés tels quels depuis l'historique de l'outil. Seules modifications : le dossier personnel est remplacé par `~`, et les balises techniques ajoutées par l'outil sont retirées. Les images et les actions de l'outil (commandes, fichiers modifiés) ne sont pas reproduites.
+
+## Prompt 1 : 14/12/2026 à 11:42
+
+````text
+sur le project fais une us et dans cette us tu mets ce que tu as creer en sous tache
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+C'est fait : l'US [**#14 « Réseau segmenté par département (switch) »**](https://github.com/XELAEYORVED/G4_projetinter/issues/14) est dans le projet, et vos 9 tâches (#5 à #13) y sont rattachées en sous-tâches. Elle est « In progress », à votre nom, avec le 18 décembre comme date cible. GitHub affiche 1 tâche sur 9 terminée.
+
+> **En tant qu'**équipe de L'Inventaire, **nous voulons** un réseau qui sépare l'accueil, l'assemblage, la réserve, les imprimantes, les serveurs et les visiteurs, **afin que** chacun accède à ses outils depuis son poste et que les documents internes restent protégés.
+
+J'ai aussi ajouté 6 critères d'acceptation, par exemple : un visiteur accède à l'extranet, mais pas à l'intranet. Relisez-les, car ils peuvent servir de base à votre démonstration de vendredi. Certains dépendent du travail des autres membres (DHCP, intranet, extranet).
+
+Les sous-tâches apparaissent toujours aussi comme des cartes séparées dans le projet. Pour les voir sous l'US, regroupez une vue en tableau par **Parent issue**.
+
+</details>
+
+## Prompt 2 : 14/12/2026 à 11:45
+
+````text
+ok issues #6
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+On passe à l'issue #6. Je peux vérifier moi-même le premier point, le masque du réseau de l'école, si votre Mac y est connecté.
+
+**Le masque est vérifié : votre plan en `10.20` peut rester.** Votre Mac est sur le Wi-Fi de l'école, avec le masque `255.255.224.0`. Ce réseau va de `10.10.32.0` à `10.10.63.255`, donc il ne touche pas `10.20.x.x`.
+
+Je n'ai vu que le Wi-Fi. L'école pourrait utiliser `10.20` ailleurs, par exemple sur les prises du labo, donc faites-le confirmer.
+
+J'ai coché ce point dans l'issue #6, puis mis à jour et publié le plan, le cahier de bord et le journal IA.
+
+## Il reste 3 réponses à obtenir
+Voici deux tickets à poster sur Discord.
+
+**Ticket Support technique :**
+> Bonjour, nous sommes le groupe 4 et nous préparons le réseau sur un OmniSwitch OS6450-P48L.
+> 1. La plage 10.20.0.0/16 est-elle libre, ou utilisée ailleurs à l'école ?
+> 2. De quel matériel disposons-nous : serveurs physiques ou hôte de machines virtuelles, routeur ou pare-feu, point d'accès Wi-Fi ?
+> 3. Sur quelle prise pouvons-nous nous raccorder pour avoir Internet, et avec quelle adresse (DHCP ou fixe) ?
+
+**Ticket Client :**
+> Bonjour, votre liste de matériel comprend 8 portables. Sont-ils utilisés à un bureau avec un câble réseau, ou en Wi-Fi dans les locaux ?
+> Vos partenaires suivent-ils leur dossier seulement sur place, ou aussi depuis l'extérieur ?
+
+La question sur l'accès des partenaires n'est pas dans l'issue, mais elle est toujours ouverte et influence le réseau.
+
+## En attendant
+Ces réponses ne bloquent pas l'issue **#7 (VLAN et ports)**. Seuls les ports 1 à 3 pourraient changer, ainsi que les ports des portables.
+
+Collez-moi les réponses dès que vous les avez : je mettrai le plan à jour et l'issue #6 pourra être fermée. Si les VLAN sont déjà créés sur le switch, envoyez-moi `show vlan` et on avance sur la #7.
+
+</details>
+
+## Prompt 3 : 14/12/2026 à 11:51
+
+````text
+40    ACCUEIL    10.20.40.0/24    10.20.40.1    .100 à .200    Poste partagé, remise des lots
+50    ASSEMBLAGE    10.20.50.0/24    10.20.50.1    .100 à .200    Postes de préparation, responsable qualité 
+
+Pourquoi de .100 a .200 et pas a 99
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Pour **séparer les adresses fixes des adresses automatiques**. C'est un choix d'organisation, pas une obligation technique.
+
+| Plage | Usage |
+|---|---|
+| `.1` | Passerelle (le switch) |
+| `.2` à `.99` | Adresses fixes, données à la main |
+| `.100` à `.200` | Adresses données par le DHCP |
+| `.201` à `.254` | Réserve, pour agrandir plus tard |
+
+**Pourquoi c'est utile :**
+- **Éviter les conflits :** si le DHCP distribuait aussi de `.2` à `.99`, il pourrait donner à un PC une adresse que vous avez déjà mise à la main sur une autre machine. Les deux auraient alors des problèmes de réseau.
+- **Dépanner plus vite :** en voyant `10.20.40.112`, vous savez tout de suite que c'est un poste en DHCP. En voyant `10.20.40.15`, vous savez que l'adresse est fixe.
+
+**Pourquoi 101 adresses pour 10 ou 11 postes ?** C'est plus que nécessaire, mais cela laisse de la marge pour de nouveaux postes ou pour des PC de passage, qui gardent leur adresse un certain temps même après leur départ.
+
+On aurait aussi pu faire l'inverse : DHCP de `.2` à `.99` et adresses fixes à partir de `.100`. Ça marcherait aussi bien. L'important est que **les deux plages ne se chevauchent pas** et que la règle soit la même dans tous les VLAN.
+
+**Si le prof vous pose la question demain :** « On réserve le début de la plage aux adresses fixes et on donne `.100` à `.200` au DHCP, pour éviter les conflits d'adresses et reconnaître facilement le type de machine. »
+
+Pensez à donner ces plages à la personne qui configure le DHCP : les étendues Windows Server doivent aller de `.100` à `.200` dans les VLAN 40, 50 et 60.
+
+</details>
+
+## Prompt 4 : 14/12/2026 à 11:53
+
+````text
+tu as update le doc
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Pas depuis votre dernière question. Les plages étaient déjà dans le plan, mais pas leur explication, et le journal IA n'était pas à jour. Je le fais maintenant.
+
+Oui, c'est à jour et publié sur `feature/config-switch` :
+
+- **`plan_adressage.md`** : j'ai ajouté pourquoi les adresses fixes et le DHCP ont des plages séparées.
+- **`journal_ia.md`** : il contient vos 4 derniers prompts, dont celui-ci. Le message que vous vouliez exclure n'y est pas. Cette réponse-ci sera ajoutée à la prochaine mise à jour.
+- **`config_switch.md` et `cahier_de_bord.md`** : rien à changer, ils étaient déjà à jour avec l'architecture du labo.
+
+À partir de maintenant, je mettrai le journal à jour chaque fois que je modifie les documents du switch, sans que vous ayez à le demander.
+
+Il reste l'issue #7 : envoyez-moi `show vlan` et `show vlan port` quand les étapes 1 et 2 sont faites sur le switch.
+
+</details>
+
+## Prompt 5 : 14/12/2026 à 11:59
+
+````text
+show vlan -> 
+
+
+-> show vlan 
+                              stree                 mble   src        
+ vlan  type  admin   oper   1x1   flat   auth   ip   tag   lrn   name
+-----+-----+------+------+------+------+----+-----+-----+------+----------
+   1    std   on    off     on    on     off   off   off     on   VLAN 1 
+
+
+ show vlan port -> 
+
+
+-> show vlan port
+ vlan   port     type      status
+------+-------+---------+-------------
+    1    1/1    default     inactive
+    1    1/2    default     inactive
+    1    1/3    default     inactive
+    1    1/4    default     inactive
+    1    1/5    default     inactive
+    1    1/6    default     inactive
+    1    1/7    default     inactive
+    1    1/8    default     inactive
+    1    1/9    default     inactive
+    1    1/10   default     inactive
+    1    1/11   default     inactive
+    1    1/12   default     inactive
+    1    1/13   default     inactive
+    1    1/14   default     inactive
+    1    1/15   default     inactive
+    1    1/16   default     inactive
+    1    1/17   default     inactive
+    1    1/18   default     inactive
+    1    1/19   default     inactive
+    1    1/20   default     inactive
+    1    1/21   default     inactive
+    1    1/22   default     inactive
+    1    1/23   default     inactive
+    1    1/24   default     inactive
+    1    1/25   default     inactive
+    1    1/26   default     inactive
+    1    1/27   default     inactive
+    1    1/28   default     inactive
+    1    1/29   default     inactive
+    1    1/30   default     inactive
+    1    1/31   default     inactive
+    1    1/32   default     inactive
+    1    1/33   default     inactive
+    1    1/34   default     inactive
+    1    1/35   default     inactive
+    1    1/36   default     inactive
+    1    1/37   default     inactive
+    1    1/38   default     inactive
+    1    1/39   default     inactive
+    1    1/40   default     inactive
+    1    1/41   default     inactive
+    1    1/42   default     inactive
+    1    1/43   default     inactive
+    1    1/44   default     inactive
+    1    1/45   default     inactive
+    1    1/46   default     inactive
+    1    1/47   default     inactive
+    1    1/48   default     inactive
+    1    1/49   default     inactive
+    1    1/50   default     inactive
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le switch est encore vierge : seul le VLAN 1 existe, et les 50 ports y sont. C'est une bonne base, il n'y a rien à supprimer, donc pas besoin de `no vlan 99`. Les numéros de ports correspondent aussi au plan (1/1 à 1/50).
+
+Collez les blocs **un par un**, en attendant le retour de `->` entre chaque.
+
+**1. Créer les VLAN**
+
+```
+system name SW-L3
+vlan 10 enable name "MGMT"
+vlan 20 enable name "SERVEURS"
+vlan 30 enable name "DMZ"
+vlan 40 enable name "ACCUEIL"
+vlan 50 enable name "ASSEMBLAGE"
+```
+
+```
+vlan 60 enable name "RESERVE"
+vlan 70 enable name "IMPRIMANTES"
+vlan 80 enable name "EXTERNE"
+vlan 999 disable name "INUTILISE"
+show vlan
+```
+
+Vérifiez que vous voyez **10 VLAN** : 1, 10, 20, 30, 40, 50, 60, 70, 80 et 999. S'il en manque un, retapez sa ligne avant de continuer.
+
+**2. Attribuer les ports**
+
+```
+vlan 20 port default 1/1
+vlan 30 port default 1/2
+vlan 10 port default 1/3-4
+vlan 40 port default 1/5-15
+vlan 50 port default 1/16-27
+```
+
+```
+vlan 60 port default 1/28-39
+vlan 70 port default 1/40-46
+vlan 80 port default 1/47-48
+vlan 999 port default 1/49-50
+interfaces 1/49-50 admin down
+```
+
+**3. Vérifier, puis enregistrer**
+
+```
+show vlan port
+```
+
+Plus aucun port ne doit être dans le VLAN 1. Si c'est bon :
+
+```
+write memory
+```
+
+`inactive` et `oper off` sont normaux : rien n'est branché sur les ports pour l'instant. Un VLAN passe à `on` dès qu'une machine allumée est branchée sur un de ses ports.
+
+Si une ligne affiche `ERROR`, copiez-la-moi avec le message. Sinon, envoyez-moi les nouveaux `show vlan` et `show vlan port` : je fermerai l'issue #7 et on passera aux adresses IP (#8).
+
+</details>
+
+## Prompt 6 : 14/12/2026 à 12:06
+
+````text
+pourquoi creer un vlan 999 si on le desactive ?
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Parce qu'**un port appartient toujours à un VLAN**. Si on ne choisit rien, il reste dans le VLAN 1, celui par défaut. Le VLAN 999 sert de « parking » pour les ports inutilisés.
+
+Il y a donc deux protections :
+
+| Protection | Commande | Effet |
+|---|---|---|
+| Port coupé | `interfaces 1/49-50 admin down` | Rien ne passe si on branche un câble |
+| VLAN parking désactivé | `vlan 999 disable` | Même si quelqu'un rallume le port, le trafic n'est pas transmis |
+
+Le VLAN 999 n'a en plus ni adresse IP, ni passerelle, ni DHCP : il ne mène nulle part. Le numéro 999 est une simple habitude, pour le repérer facilement. On aurait pu en prendre un autre.
+
+**Est-ce obligatoire ?** Non. Chez vous, il ne concerne que les 2 ports SFP+ (1/49 et 1/50), et ils sont déjà coupés. Le réseau marcherait pareil sans lui. C'est une bonne pratique de sécurité qui coûte une ligne, et elle sera plus utile si d'autres ports se libèrent.
+
+**Si le prof vous pose la question :** « Les ports inutilisés sont coupés et rangés dans un VLAN désactivé. Si un port est réactivé par erreur, la personne branchée n'accède à aucun réseau. »
+
+</details>
+
+## Prompt 7 : 14/12/2026 à 12:12
+
+````text
+show vlan
+                              stree                 mble   src        
+ vlan  type  admin   oper   1x1   flat   auth   ip   tag   lrn   name
+-----+-----+------+------+------+------+----+-----+-----+------+----------
+   1    std   on    off     on    on     off   off   off     on   VLAN 1                          
+  10    std   on    off     on    on     off   off   off     on   MGMT                            
+  20    std   on    off     on    on     off   off   off     on   SERVEURS                        
+  30    std   on    off     on    on     off   off   off     on   DMZ                             
+  40    std   on    off     on    on     off   off   off     on   ACCUEIL                         
+  50    std   on    off     on    on     off   off   off     on   ASSEMBLAGE                      
+  60    std   on    off     on    on     off   off   off     on   RESERVE                         
+  70    std   on    off     on    on     off   off   off     on   IMPRIMANTES                     
+  80    std   on    off     on    on     off   off   off     on   EXTERNE                         
+ 999    std  off    off     on    on     off   off   off     on   INUTILISE
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Les **10 VLAN sont bien créés**, avec les bons noms. Le 999 est à `admin off`, comme prévu. `oper off` et `ip off` sont normaux : rien n'est branché, et les adresses IP viennent à l'étape suivante.
+
+Enregistrez déjà ce résultat :
+
+```
+write memory
+```
+
+**Attribuez ensuite les ports**, un bloc à la fois :
+
+```
+vlan 20 port default 1/1
+vlan 30 port default 1/2
+vlan 10 port default 1/3-4
+vlan 40 port default 1/5-15
+vlan 50 port default 1/16-27
+```
+
+```
+vlan 60 port default 1/28-39
+vlan 70 port default 1/40-46
+vlan 80 port default 1/47-48
+vlan 999 port default 1/49-50
+interfaces 1/49-50 admin down
+```
+
+**Vérifiez :**
+
+```
+show vlan port
+```
+
+| VLAN | Ports attendus |
+|---|---|
+| 20 | 1/1 |
+| 30 | 1/2 |
+| 10 | 1/3 et 1/4 |
+| 40 | 1/5 à 1/15 |
+| 50 | 1/16 à 1/27 |
+| 60 | 1/28 à 1/39 |
+| 70 | 1/40 à 1/46 |
+| 80 | 1/47 et 1/48 |
+| 999 | 1/49 et 1/50 |
+
+Si vous avez déjà fait cette partie, envoyez-moi directement le résultat de `show vlan port`. S'il est bon, refaites `write memory`. Je mettrai alors l'issue #7 et le cahier de bord à jour, puis on passera aux adresses IP.
+
+</details>
+
+## Prompt 8 : 14/12/2026 à 12:16
+
+````text
+-> show vlan port
+ vlan   port     type      status
+------+-------+---------+-------------
+   10    1/3    default     inactive
+   10    1/4    default     inactive
+   20    1/1    default     inactive
+   30    1/2    default     inactive
+   40    1/5    default     inactive
+   40    1/6    default     inactive
+   40    1/7    default     inactive
+   40    1/8    default     inactive
+   40    1/9    default     inactive
+   40    1/10   default     inactive
+   40    1/11   default     inactive
+   40    1/12   default     inactive
+   40    1/13   default     inactive
+   40    1/14   default     inactive
+   40    1/15   default     inactive
+   50    1/16   default     inactive
+   50    1/17   default     inactive
+   50    1/18   default     inactive
+   50    1/19   default     inactive
+   50    1/20   default     inactive
+   50    1/21   default     inactive
+   50    1/22   default     inactive
+   50    1/23   default     inactive
+   50    1/24   default     inactive
+   50    1/25   default     inactive
+   50    1/26   default     inactive
+   50    1/27   default     inactive
+   60    1/28   default     inactive
+   60    1/29   default     inactive
+   60    1/30   default     inactive
+   60    1/31   default     inactive
+   60    1/32   default     inactive
+   60    1/33   default     inactive
+   60    1/34   default     inactive
+   60    1/35   default     inactive
+   60    1/36   default     inactive
+   60    1/37   default     inactive
+   60    1/38   default     inactive
+   60    1/39   default     inactive
+   70    1/40   default     inactive
+   70    1/41   default     inactive
+   70    1/42   default     inactive
+   70    1/43   default     inactive
+   70    1/44   default     inactive
+   70    1/45   default     inactive
+   70    1/46   default     inactive
+   80    1/47   default     inactive
+   80    1/48   default     inactive
+  999    1/49   default     inactive
+  999    1/50   default     inactive
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Les 50 ports sont tous dans le bon VLAN. Je mets à jour les documents et les issues.
+
+**Les VLAN et les ports sont bons**, tout correspond au plan. J'ai mis à jour le cahier de bord, le journal IA et les issues, puis publié.
+
+Il reste une case à cocher dans l'issue #7, l'enregistrement. Si vous ne l'avez pas fait depuis l'attribution des ports, tapez :
+
+```
+write memory
+```
+
+Confirmez-moi que c'est passé sans erreur, et je fermerai la #7.
+
+## Issue #8 : les adresses IP
+
+Chaque VLAN reçoit l'adresse en `.1`, qui sera la **passerelle** de ses machines. C'est ce qui permet au switch de faire passer le trafic d'un VLAN à l'autre.
+
+```
+ip interface "MGMT" address 10.20.10.1 mask 255.255.255.0 vlan 10
+ip interface "SERVEURS" address 10.20.20.1 mask 255.255.255.0 vlan 20
+ip interface "DMZ" address 10.20.30.1 mask 255.255.255.0 vlan 30
+ip interface "ACCUEIL" address 10.20.40.1 mask 255.255.255.0 vlan 40
+```
+
+```
+ip interface "ASSEMBLAGE" address 10.20.50.1 mask 255.255.255.0 vlan 50
+ip interface "RESERVE" address 10.20.60.1 mask 255.255.255.0 vlan 60
+ip interface "IMPRIMANTES" address 10.20.70.1 mask 255.255.255.0 vlan 70
+ip interface "EXTERNE" address 10.20.80.1 mask 255.255.255.0 vlan 80
+show ip interface
+```
+
+Les interfaces seront sans doute affichées `DOWN` : c'est normal, une interface ne s'active que si une machine est branchée dans son VLAN.
+
+## Premier vrai test
+
+Prenez deux PC :
+
+| | PC 1 | PC 2 |
+|---|---|---|
+| Port | 1/3 | 1/5 |
+| Adresse | 10.20.10.50 | 10.20.40.50 |
+| Masque | 255.255.255.0 | 255.255.255.0 |
+| Passerelle | 10.20.10.1 | 10.20.40.1 |
+
+1. Depuis le PC 1 : `ping 10.20.10.1` (sa passerelle).
+2. Puis `ping 10.20.40.1` (la passerelle de l'autre VLAN).
+3. Enfin `ping 10.20.40.50` (le PC 2).
+
+Si seul le dernier échoue, c'est probablement le pare-feu Windows du PC 2, qui bloque souvent le ping.
+
+Envoyez-moi `show ip interface` et le résultat des pings. Tant que les ACL ne sont pas en place, tous les VLAN peuvent communiquer entre eux : c'est attendu à cette étape.
+
+</details>
+
+## Prompt 9 : 14/12/2026 à 12:17
+
+````text
+write memory passé sans erreur
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+L'issue **#7 est terminée et fermée**, et l'US est à 3 tâches sur 9. Les VLAN et les ports resteront en place même si le switch redémarre. Le cahier de bord et le journal IA sont à jour.
+
+On passe à la **#8, les adresses IP**. Si ce n'est pas encore fait, collez les deux blocs `ip interface` de mon message précédent, puis envoyez-moi :
+
+```
+show ip interface
+```
+
+Je vérifierai les 8 adresses. Ensuite, branchez deux PC (ports 1/3 et 1/5) pour tester le ping entre deux VLAN. **Ce test est important pour demain** : il montre que le switch fait bien le routage, pas seulement que la configuration est écrite.
+
+Refaites `write memory` après les adresses IP : votre dernier enregistrement ne contient que ce qui était configuré à ce moment-là.
+
+</details>
+
+## Prompt 10 : 14/12/2026 à 12:20
+
+````text
+show ip interface
+Total 9 interfaces
+             Name                   IP Address     Subnet Mask   Status Forward  Device
+--------------------------------+---------------+---------------+------+-------+--------
+ACCUEIL                          10.20.40.1      255.255.255.0     DOWN      NO vlan 40 
+ASSEMBLAGE                       10.20.50.1      255.255.255.0     DOWN      NO vlan 50 
+DMZ                              10.20.30.1      255.255.255.0     DOWN      NO vlan 30 
+EXTERNE                          10.20.80.1      255.255.255.0     DOWN      NO vlan 80 
+IMPRIMANTES                      10.20.70.1      255.255.255.0     DOWN      NO vlan 70 
+Loopback                         127.0.0.1       255.0.0.0           UP      NO Loopback
+MGMT                             10.20.10.1      255.255.255.0     DOWN      NO vlan 10 
+RESERVE                          10.20.60.1      255.255.255.0     DOWN      NO vlan 60 
+SERVEURS                         10.20.20.1      255.255.255.0     DOWN      NO vlan 20
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Les 8 adresses sont correctes** : chaque VLAN a bien sa passerelle en `.1`. `Loopback` est une interface interne du switch, elle est là par défaut. J'ai coché ce point dans l'issue #8.
+
+`DOWN` et `Forward NO` sont normaux tant que rien n'est branché. Les deux devraient passer à `UP` et `YES` dès qu'un PC allumé est relié au VLAN.
+
+Enregistrez :
+
+```
+write memory
+```
+
+## Le test entre deux VLAN
+
+**1. Branchez deux PC** et donnez-leur une adresse fixe :
+
+| | PC 1 | PC 2 |
+|---|---|---|
+| Port du switch | 3 | 5 |
+| Adresse IP | 10.20.10.50 | 10.20.40.50 |
+| Masque | 255.255.255.0 | 255.255.255.0 |
+| Passerelle | 10.20.10.1 | 10.20.40.1 |
+
+Votre Mac peut servir de PC 1 avec l'adaptateur USB vers Ethernet : **Réglages Système > Réseau > USB 10/100/1000 LAN > Détails > TCP/IP > Manuellement**. Gardez le câble console branché, les deux fonctionnent en même temps.
+
+**2. Vérifiez sur le switch** que les VLAN 10 et 40 sont passés à `UP` :
+
+```
+show ip interface
+```
+
+**3. Depuis le PC 1, lancez les pings dans cet ordre :**
+
+| Commande | Ce que ça prouve |
+|---|---|
+| `ping 10.20.10.1` | Le PC atteint sa passerelle |
+| `ping 10.20.40.1` | Le switch répond sur l'autre VLAN |
+| `ping 10.20.40.50` | **Le routage entre VLAN fonctionne** |
+
+Sur Mac, arrêtez le ping avec **Ctrl+C**.
+
+**Si ça échoue :**
+- **Au premier ping :** vérifiez le port, le câble et l'adresse du PC 1.
+- **Au troisième seulement :** vérifiez la passerelle du PC 2 et son pare-feu, car Windows bloque souvent le ping.
+- **Si le Mac est aussi sur le Wi-Fi de l'école :** coupez le Wi-Fi pendant le test, sinon les pings vers `10.20.40.x` risquent de partir par là.
+
+Envoyez-moi les résultats des pings. Si vous utilisez votre Mac comme PC 1, dites-le-moi une fois branché : je pourrai lancer les tests moi-même.
+
+</details>
+
+## Prompt 11 : 14/12/2026 à 12:27
+
+````text
+ca marche mais le mac de mon pote sur le port 3 ne passait pas mais le windows sur le port 5 marche
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Bien, le port 5 (VLAN 40) fonctionne. Le port 3 est configuré comme les autres, donc **je soupçonne d'abord le Mac**, et surtout son Wi-Fi.
+
+**Cause la plus probable :** si le Wi-Fi est resté allumé, le Mac envoie par là tout ce qui sort de son propre réseau. Il peut joindre `10.20.10.1`, mais les pings vers `10.20.40.x` partent vers l'école, et ses réponses aussi.
+
+**À faire sur le Mac de votre pote :**
+
+1. Coupez le **Wi-Fi** et le VPN s'il y en a un.
+2. Vérifiez les réglages de l'adaptateur Ethernet : adresse `10.20.10.50`, masque `255.255.255.0`, passerelle **`10.20.10.1`** (et non `10.20.40.1`).
+3. Lancez ces tests :
+   ```
+   ping -c 4 10.20.10.1
+   ping -c 4 10.20.40.1
+   ping -c 4 10.20.40.50
+   ```
+
+| Résultat | Où chercher |
+|---|---|
+| Le 1er échoue | Câble, adaptateur ou adresse du Mac |
+| Le 1er passe, le 2e échoue | Passerelle du Mac ou Wi-Fi encore actif |
+| Seul le 3e échoue | Pare-feu du PC Windows |
+| Tout passe | C'est réglé |
+
+Si c'est le PC Windows qui n'arrive pas à joindre le Mac, regardez aussi **Réglages > Réseau > Coupe-feu > Options > Mode furtif** : activé, il empêche le Mac de répondre aux pings.
+
+**Pour savoir si c'est le port ou le Mac,** regardez sur le switch pendant que le Mac est branché :
+
+```
+show vlan port
+show ip interface
+```
+
+Si `1/3` reste `inactive`, le switch ne voit pas le Mac : essayez un autre câble ou le port 4, qui est dans le même VLAN. Vous pouvez aussi brancher le PC Windows sur le port 3 avec l'adresse `10.20.10.50` : s'il fonctionne, le port est bon et le problème vient du Mac.
+
+Je laisse la case « ping entre deux VLAN » ouverte, car il faut **deux machines dans deux VLAN différents** pour la valider. Dites-moi quels pings passent, et depuis quelle machine.
+
+</details>
+
+## Prompt 12 : 14/12/2026 à 14:40
+
+````text
+check pourquoi je peux plus me co
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je regarde à la fois la console du switch et le réseau de votre Mac.
+
+**J'ai trouvé : une ancienne session `screen` tourne encore en arrière-plan et bloque le port console.** Elle s'est détachée, sans doute parce que la fenêtre Terminal a été fermée. Toute nouvelle connexion est donc refusée, avec un message du genre « Resource busy ».
+
+Le câble et Internet fonctionnent, le problème ne vient pas du switch.
+
+**Pour reprendre votre session**, dans un Terminal :
+
+```
+screen -r 36104
+```
+
+Appuyez ensuite sur **Entrée** : vous devriez retrouver `->` ou `login :`.
+
+**Si ça ne marche pas**, fermez cette session et ouvrez-en une nouvelle :
+
+```
+screen -S 36104 -X quit
+screen /dev/cu.usbserial-1140 9600
+```
+
+Fermer la session ne change rien à la configuration du switch.
+
+**Pour éviter que ça se reproduise**, quittez toujours avec **Ctrl+A**, puis **K**, puis **Y**, au lieu de fermer la fenêtre. Attention à **Ctrl+A** puis **D** : cela détache la session et laisse le port occupé.
+
+**Si vous parliez de la connexion réseau au switch** (ping ou SSH) : votre adaptateur USB vers Ethernet est bien vu, mais **sans lien actif**. Aucun câble n'est détecté au bout, donc votre Mac ne peut pas joindre `10.20.10.1`. Branchez-le sur le port 3 ou 4 du switch, puis mettez l'adresse `10.20.10.50`. SSH ne marchera de toute façon qu'après l'issue #10.
+
+</details>
+
+## Prompt 13 : 14/12/2026 à 14:41
+
+````text
+Authentication failure : Server temporarily unreachable, please try later
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**C'est sans doute encore le login qui est mal passé.** Malgré son texte, ce message ne signifie pas forcément que le switch est en panne : ce matin, il a affiché exactement la même erreur quand il avait reçu un login rempli de caractères d'effacement. Reprendre la session a pu aussi laisser des caractères sur la ligne.
+
+**Réessayez proprement :**
+
+1. Appuyez sur **Entrée** jusqu'à voir une ligne `login :` vide. Si `password :` s'affiche, appuyez encore sur Entrée.
+2. Tapez `admin`, puis Entrée.
+3. Tapez `switch`, puis Entrée (rien ne s'affiche).
+
+Ne touchez pas à **Retour arrière**. Si vous vous trompez, appuyez sur Entrée et recommencez depuis `login :`.
+
+**Pour régler le problème de Retour arrière une fois pour toutes :** dans l'app Terminal, ouvrez **Réglages > Profils > Avancé** et cochez **« Supprimer envoie Contrôle-H »**. Rouvrez ensuite une fenêtre et reconnectez-vous.
+
+**Si ça échoue encore avec un login bien tapé :**
+- **Le mot de passe a-t-il été changé ?** Si quelqu'un du groupe a lancé la commande `password` (étape 5), il faut utiliser le nouveau.
+- **Attendez une minute** avant de réessayer, au cas où le switch limiterait les essais.
+- **Évitez de redémarrer le switch** pour l'instant : vous perdriez ce qui n'a pas été enregistré. Avez-vous refait `write memory` après les adresses IP ?
+
+Si ça bloque toujours, copiez-moi **tout** ce qui s'affiche autour de l'erreur, surtout la ligne qui contient `user "..."` : elle montre exactement le login reçu par le switch. Ne collez pas le mot de passe.
+
+</details>
+
+## Prompt 14 : 14/12/2026 à 14:42
+
+````text
+ok c'est bon je suis co
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Parfait. Vérifiez d'abord que les adresses IP sont toujours là, puis enregistrez-les :
+
+```
+show ip interface
+write memory
+```
+
+**Ensuite, il reste à finir l'issue #8 : le ping entre deux VLAN.** Le PC Windows marche sur le port 5. Il faut maintenant une deuxième machine dans un autre VLAN :
+
+| | Machine 1 | PC Windows |
+|---|---|---|
+| Port | 3 ou 4 | 5 |
+| Adresse | 10.20.10.50 | 10.20.40.50 |
+| Masque | 255.255.255.0 | 255.255.255.0 |
+| Passerelle | 10.20.10.1 | 10.20.40.1 |
+
+Si la machine 1 est un Mac, **coupez son Wi-Fi**. Puis lancez depuis la machine 1 :
+
+```
+ping 10.20.10.1
+ping 10.20.40.1
+ping 10.20.40.50
+```
+
+Si le troisième passe, le routage fonctionne et l'issue #8 est terminée.
+
+**Si vous testez avec votre propre Mac**, couper le Wi-Fi coupera aussi notre conversation. Pour garder les deux, laissez le Wi-Fi allumé et ajoutez une route vers le réseau du switch, une fois le câble branché et l'adresse mise :
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.10.1
+```
+
+Elle disparaît au redémarrage du Mac. C'est aussi une bonne solution pour le Mac de votre pote.
+
+Envoyez-moi le résultat des trois pings et je mettrai à jour l'issue, le cahier de bord et le journal IA.
+
+</details>
+
+## Prompt 15 : 14/12/2026 à 14:47
+
+````text
+Deux machine windows la 1 peut ping 10.20.10.1 mais les deux autres ne marche pas
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Bon indice : la machine 1 atteint sa passerelle, donc son câble, son port et son adresse sont bons. Et comme `10.20.40.1` est **le switch lui-même**, ce n'est pas le pare-feu du PC 2. Il reste deux causes probables.
+
+## 1. Le VLAN 40 est-il actif ?
+
+Sur le switch, avec les deux PC branchés et allumés :
+
+```
+show ip interface
+```
+
+`MGMT` **et** `ACCUEIL` doivent être à `UP` avec `Forward YES`. Si `ACCUEIL` est à `DOWN`, le switch ne voit pas le PC 2 : vérifiez son câble et qu'il est bien sur un port de **5 à 15**.
+
+## 2. La passerelle de la machine 1 est-elle utilisée ?
+
+Si `ACCUEIL` est à `UP`, c'est la cause la plus probable. Sur la **machine 1**, dans l'invite de commandes :
+
+```
+ipconfig
+route print -4
+```
+
+- Dans `ipconfig`, la carte **Ethernet** doit avoir la passerelle `10.20.10.1`. Si la ligne est vide, ajoutez-la.
+- Dans `route print`, regardez les lignes `0.0.0.0`. S'il y en a une vers `10.10.x.x`, le **Wi-Fi de l'école** est encore actif et peut prendre le trafic.
+
+**Le plus simple : coupez le Wi-Fi sur les deux PC**, puis refaites les pings. Pour garder le Wi-Fi, ouvrez l'invite de commandes **en administrateur** et ajoutez une route sur chaque PC :
+
+| PC | Commande |
+|---|---|
+| Machine 1 | `route add 10.20.0.0 mask 255.255.0.0 10.20.10.1` |
+| PC 2 | `route add 10.20.0.0 mask 255.255.0.0 10.20.40.1` |
+
+## 3. Refaites les tests
+
+| Depuis | Commande | Attendu |
+|---|---|---|
+| PC 2 | `ping 10.20.40.1` | OK |
+| Machine 1 | `ping 10.20.40.1` | OK |
+| Machine 1 | `ping 10.20.40.50` | OK |
+
+Si **seul le dernier** échoue, c'est le pare-feu du PC 2. Autorisez le ping sur ce PC, en administrateur :
+
+```
+netsh advfirewall firewall add rule name="Ping test" protocol=icmpv4:8,any dir=in action=allow
+```
+
+Si ça bloque toujours, envoyez-moi `show ip interface` et le `ipconfig` de la machine 1.
+
+</details>
+
+## Prompt 16 : 14/12/2026 à 14:48
+
+````text
+ACCUEIL                          10.20.40.1      255.255.255.0     DOWN      NO vlan 40 
+ASSEMBLAGE                       10.20.50.1      255.255.255.0     DOWN      NO vlan 50 
+DMZ                              10.20.30.1      255.255.255.0     DOWN      NO vlan 30 
+EXTERNE                          10.20.80.1      255.255.255.0     DOWN      NO vlan 80 
+IMPRIMANTES                      10.20.70.1      255.255.255.0     DOWN      NO vlan 70 
+Loopback                         127.0.0.1       255.0.0.0           UP      NO Loopback
+MGMT                             10.20.10.1      255.255.255.0     DOWN      NO vlan 10 
+RESERVE                          10.20.60.1      255.255.255.0     DOWN      NO vlan 60 
+SERVEURS                         10.20.20.1      255.255.255.0     DOWN      NO vlan 20 
+
+
+ du coup la j'ai retirer les deux machine donc c'est normal que c'est down
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, c'est normal : sans machine branchée, toutes les interfaces sont `DOWN`. Les 8 adresses sont toujours là, donc la configuration est bonne. Par contre, cette sortie ne nous dit pas pourquoi le ping échouait : il faut la refaire **avec les deux PC branchés**.
+
+1. Branchez la machine 1 sur le port **3** et le PC 2 sur le port **5**, puis coupez le **Wi-Fi sur les deux**.
+
+2. Attendez une trentaine de secondes, puis tapez sur le switch :
+   ```
+   show ip interface
+   ```
+
+3. Regardez les lignes `MGMT` et `ACCUEIL` :
+
+| MGMT | ACCUEIL | Conclusion |
+|---|---|---|
+| UP | UP | Le switch est prêt, passez aux pings |
+| UP | DOWN | Le PC 2 n'est pas vu : changez de câble ou essayez le port 6 |
+| DOWN | UP | La machine 1 n'est pas vue : changez de câble ou essayez le port 4 |
+
+4. Si les deux sont à `UP`, vérifiez les passerelles avec `ipconfig` :
+   - machine 1 : `10.20.10.1`
+   - PC 2 : `10.20.40.1`
+
+5. Depuis la **machine 1** :
+   ```
+   ping 10.20.40.1
+   ping 10.20.40.50
+   ```
+
+Envoyez-moi le `show ip interface` avec les PC branchés et le résultat des deux pings.
+
+</details>
+
+## Prompt 17 : 14/12/2026 à 14:48
+
+````text
+tu peux pas toi ecrire dans la console et check tout
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui. Votre session `screen` est déjà connectée au switch, donc je peux y envoyer des commandes. Je me limite aux commandes `show`, qui ne modifient rien.
+
+Tout est lu. Un point m'inquiète : `CERTIFY NEEDED`. Je vérifie dans le guide ce que ça implique en cas de redémarrage.
+
+La configuration est bonne, mais j'ai trouvé une erreur dans ma procédure d'enregistrement. Je la corrige dans les documents.
+
+J'ai tout vérifié sur le switch avec des commandes de lecture, sans rien modifier. **La configuration est correcte, mais elle risque de ne pas survivre à un redémarrage.**
+
+| Élément | Résultat |
+|---|---|
+| 9 VLAN créés et 50 ports | Conformes au plan |
+| 8 adresses IP | Correctes |
+| `write memory` | Fait, tout est enregistré |
+| Ports 1/49 et 1/50 | Coupés, comme prévu |
+| Machines branchées | **Aucune** : pas un seul port n'a de lien |
+| Certification | **À faire** (`CERTIFY NEEDED`) |
+
+## À corriger : la certification
+Je vous avais dit que `write memory` suffisait pour garder les VLAN après un redémarrage : **c'était faux**. Le switch a deux dossiers, `working` et `certified`. Normalement, s'ils sont différents, il redémarre sur `certified`, qui ne contient pas encore vos VLAN. Il faut aussi lancer :
+
+```
+copy working certified
+```
+
+**Ne redémarrez pas et ne débranchez pas le switch avant.** J'ai corrigé la procédure dans la documentation et l'ai publiée.
+
+## Le ping
+Je ne peux pas encore trouver la cause, car aucun PC n'est branché. Rien dans la configuration ne bloque le trafic : il n'y a aucune ACL, et le routage s'activera dès que deux VLAN auront une machine. Je soupçonne donc toujours le Wi-Fi ou la passerelle de la machine 1, ou un PC 2 mal relié.
+
+Branchez les deux PC (ports 3 et 5), coupez leur Wi-Fi et dites-moi « c'est branché ». Je regarderai en direct si le switch les voit. Attendez 30 à 60 secondes avant les pings, le temps que les ports s'activent.
+
+## Un détail
+Le switch s'appelle **`SW-L3-Lukaku`** au lieu de `SW-L3`. Si c'est une blague du groupe, changez-le avant l'évaluation de demain : `system name SW-L3`, puis `write memory`.
+
+Voulez-vous que je lance `copy working certified` sur le switch maintenant, via votre console ?
+
+</details>
+
+## Prompt 18 : 14/12/2026 à 14:52
+
+````text
+si je branche mon mac en console et sur le port 3 ca marche
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, les deux fonctionnent en même temps : la console passe par le câble série, le port 3 par l'adaptateur Ethernet. Je regarde si c'est déjà branché.
+
+Oui, ça marche, et **vous pouvez même garder le Wi-Fi** pour continuer à me parler. Pour l'instant, votre adaptateur Ethernet n'a **aucun câble actif**, et il est réglé en DHCP. Il reste trois choses à faire.
+
+**1. Branchez** un câble réseau entre l'adaptateur USB du Mac et le **port 3** du switch. Laissez le câble console en place.
+
+**2. Donnez une adresse fixe à l'adaptateur**, dans le Terminal du Mac (pas dans la console du switch) :
+
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+```
+
+**3. Ajoutez la route vers les autres VLAN.** Sans elle, le Mac envoie les pings vers `10.20.40.x` par le Wi-Fi de l'école. Je viens de le vérifier, et c'est probablement aussi ce qui arrivait au Mac de votre pote :
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.10.1
+```
+
+`sudo` demande le mot de passe de votre Mac, donc c'est à vous de lancer ces deux commandes. La route disparaît si vous débranchez l'adaptateur ou redémarrez : il faudra alors la remettre.
+
+**Pour le PC 2** (Windows, port 5) : adresse `10.20.40.50`, masque `255.255.255.0`, passerelle `10.20.40.1`, Wi-Fi coupé.
+
+Dites-moi **« c'est branché »** quand tout est prêt. Je lancerai les trois pings depuis votre Mac et regarderai en même temps ce que voit le switch.
+
+**Après les tests**, pour remettre l'adaptateur en automatique :
+
+```
+sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+```
+
+Il reste aussi `copy working certified` à lancer sur le switch, pour que la configuration survive à un redémarrage. Vous pouvez le faire dès maintenant, sans attendre les PC.
+
+</details>
+
+## Prompt 19 : 14/12/2026 à 14:52
+
+````text
+la j'ai brancher fait tout les commandes et check si c'est bien up
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le lien est actif côté Mac, mais l'adresse et la route ne sont pas bonnes. Je regarde ce que voit le switch.
+
+**Côté switch, le port 3 est bien `UP`** : il voit votre Mac et le routage du VLAN 10 est actif. Le ping échoue à cause de **deux réglages du Mac**, et le PC 2 n'est pas détecté.
+
+| Élément | État |
+|---|---|
+| Port 3, VLAN 10 (`MGMT`) | `UP`, `Forward YES` |
+| Adresse du Mac | `169.254.140.34` au lieu de `10.20.10.50` : l'adaptateur est resté en DHCP |
+| Route du Mac | Passe par `10.10.99.1` au lieu de `10.20.10.1` |
+| PC 2, port 5 (`ACCUEIL`) | `DOWN` : aucun lien sur les ports 5 à 15 |
+| Certification du switch | Toujours `CERTIFY NEEDED` |
+
+## 1. Corriger le Mac
+Dans le **Terminal du Mac**, pas dans la console du switch, copiez ces lignes une par une :
+
+```
+sudo route -n delete -net 10.20.0.0/16 10.10.99.1
+```
+
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+```
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.10.1
+```
+
+Puis testez :
+
+```
+ping -c 3 10.20.10.1
+```
+
+Ce ping doit passer, même sans le PC 2. En revanche, `10.20.40.1` ne répondra pas tant que le VLAN 40 est `DOWN`.
+
+## 2. Vérifier le PC 2
+- Il doit être **allumé, pas en veille**, et branché sur un port de **5 à 15**.
+- Le voyant du port doit s'allumer. Sinon, changez de câble ou de port.
+- Son adresse : `10.20.40.50`, masque `255.255.255.0`, passerelle `10.20.40.1`, Wi-Fi coupé.
+
+## 3. Certifier la configuration
+Dans la **console du switch** :
+
+```
+copy working certified
+```
+
+Dites-moi quand c'est fait et je revérifie tout.
+
+</details>
+
+## Prompt 20 : 14/12/2026 à 14:55
+
+````text
+ping sont passé
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie des deux côtés avant de valider l'issue.
+
+</details>
+
+## Prompt 21 : 14/12/2026 à 14:55
+
+````text
+mais sans le pc 2
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Compris : sans le PC 2, seul le ping vers `10.20.10.1` peut passer. C'est déjà une bonne nouvelle, car cela montre que **l'adresse du Mac, le câble et le port 3 sont bons**.
+
+Par contre, cela ne prouve pas encore le routage entre deux VLAN. Sans machine branchée dans le VLAN 40, `10.20.40.1` reste inactif, donc je laisse l'issue #8 ouverte.
+
+Ma vérification du Mac et du switch est encore en cours. Je vous donne le résultat dès qu'elle se termine. Évitez de taper dans la console du switch d'ici là, pour ne pas mélanger vos commandes avec les miennes.
+
+**En attendant, préparez le PC 2 :**
+- allumé, Wi-Fi coupé, branché sur le port **5** ;
+- adresse `10.20.40.50`, masque `255.255.255.0`, passerelle `10.20.40.1`.
+
+N'importe quel appareil avec une prise réseau peut le remplacer pour ce test, à condition de lui donner ces réglages.
+
+La vérification est terminée : **la liaison entre votre Mac et le switch fonctionne.**
+
+| Test | Résultat |
+|---|---|
+| Adresse du Mac | `10.20.10.50`, correcte |
+| Ping vers `10.20.10.1` | 3 réponses sur 3, environ 1 ms |
+| Le switch voit le Mac | Oui, sur le port 1/3, dans le VLAN 10 |
+| Interface `MGMT` | `UP`, `Forward YES` |
+| Ping vers `10.20.40.1` | Échec, normal sans machine dans le VLAN 40 |
+
+**Il reste deux choses à corriger avant le test avec le PC 2.**
+
+## 1. La route du Mac est toujours fausse
+Elle passe encore par `10.10.99.1`. Même avec le PC 2 branché, le ping échouerait. Dans le **Terminal du Mac** :
+
+```
+sudo route -n delete -net 10.20.0.0/16 10.10.99.1
+```
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.10.1
+```
+
+Vérifiez ensuite :
+
+```
+route -n get 10.20.40.1
+```
+
+La ligne `gateway` doit afficher **`10.20.10.1`**.
+
+## 2. Le switch n'est toujours pas certifié
+Il affiche encore `CERTIFY NEEDED` : un redémarrage risquerait de faire perdre vos VLAN et vos adresses. Dans la **console du switch** :
+
+```
+copy working certified
+```
+
+Cela peut prendre un moment : ne coupez pas le switch et attendez le retour de `->`.
+
+## Ensuite
+Branchez le PC 2 sur le port 5 et dites-moi **« PC 2 branché »**. Je relancerai les pings depuis votre Mac. Si `10.20.40.50` répond, le routage entre VLAN est prouvé : je fermerai l'issue #8 et mettrai à jour le cahier de bord et le journal IA.
+
+</details>
+
+## Prompt 22 : 14/12/2026 à 14:58
+
+````text
+c'est quoi l'ip passerelle et dns que la personne sur windows doit mettre pour le port 5
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Pour le PC Windows sur le **port 5** (VLAN 40, Accueil) :
+
+| Réglage | Valeur |
+|---|---|
+| Adresse IP | `10.20.40.50` |
+| Masque | `255.255.255.0` |
+| Passerelle | `10.20.40.1` |
+| DNS préféré | `10.20.20.10` |
+| DNS auxiliaire | laisser vide |
+
+Le DNS est l'adresse prévue pour le Windows Server. **Il ne répondra pas tant que ce serveur n'est pas installé et branché**, mais ce n'est pas grave : le ping vers une adresse IP n'utilise pas le DNS. Vous pouvez aussi le laisser vide pour ce test.
+
+**Où le mettre sur Windows :**
+1. Appuyez sur **Windows + R**, tapez `ncpa.cpl`, puis Entrée.
+2. Clic droit sur la carte **Ethernet** (pas le Wi-Fi), puis **Propriétés**.
+3. Double-cliquez sur **Protocole Internet version 4 (TCP/IPv4)**.
+4. Choisissez **Utiliser l'adresse IP suivante** et entrez les valeurs.
+5. Validez avec **OK** deux fois, puis coupez le Wi-Fi.
+
+**Test depuis ce PC :**
+
+```
+ping 10.20.40.1
+ping 10.20.10.1
+```
+
+Si les deux répondent, le PC est bien relié et le switch lui répond aussi sur l'autre VLAN. Pour qu'il puisse répondre à **votre** ping, il faudra peut-être autoriser le ping dans son pare-feu, dans une invite de commandes **en administrateur** :
+
+```
+netsh advfirewall firewall add rule name="Ping test" protocol=icmpv4:8,any dir=in action=allow
+```
+
+C'est un réglage temporaire pour le test. Une fois le DHCP en place, il faudra remettre ce PC en **automatique** : il recevra alors son adresse, sa passerelle et son DNS tout seul.
+
+Avant de lancer le test depuis votre Mac, pensez à corriger sa route vers `10.20.10.1`.
+
+</details>
+
+## Prompt 23 : 14/12/2026 à 14:59
+
+````text
+route corriger normalement juste on attends pour le pc 2
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**La route est bonne** : le trafic vers les autres VLAN passe maintenant par `10.20.10.1`, et votre Mac atteint toujours le switch. Les deux autres adresses ne répondent pas encore, ce qui est normal sans le PC 2.
+
+**Pendant que vous attendez,** si ce n'est pas déjà fait, lancez dans la console du switch :
+
+```
+copy working certified
+show running-directory
+```
+
+La deuxième commande doit afficher `CERTIFIED`, et non plus `CERTIFY NEEDED`.
+
+Gardez votre Mac branché sur le port 3 : si vous débranchez l'adaptateur, la route disparaîtra et il faudra la remettre.
+
+Quand le PC 2 est sur le port 5, dites-moi **« PC 2 branché »**. Je vérifierai que le VLAN 40 passe à `UP`, puis je lancerai les pings.
+
+</details>
+
+## Prompt 24 : 14/12/2026 à 14:59
+
+````text
+-> show running-directory 
+
+CONFIGURATION STATUS
+   Running CMM              : PRIMARY,
+   CMM Mode                 : MONO CMM,
+   Current CMM Slot         : 1,
+   Running configuration    : WORKING,
+   Certify/Restore Status   : CERTIFIED
+SYNCHRONIZATION STATUS
+   Running Configuration    : SYNCHRONIZED,
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Mon contrôle a bloqué la publication : le journal avait pris une notification automatique de l'outil pour un de vos prompts. Je la filtre.
+
+**C'est parfait : `CERTIFIED` et `SYNCHRONIZED`.** Vos VLAN, ports et adresses IP sont enregistrés partout, donc la configuration devrait survivre à un redémarrage du switch.
+
+À refaire **après chaque changement** sur le switch :
+
+```
+write memory
+copy working certified
+```
+
+J'ai noté la certification et le test du VLAN 10 dans le cahier de bord, mis à jour le journal IA et publié le tout.
+
+**Où on en est :**
+
+| Étape | État |
+|---|---|
+| VLAN et ports (#7) | Terminé |
+| Adresses IP (#8) | Faites et enregistrées |
+| Ping dans le VLAN 10 (#8) | Réussi |
+| Ping entre deux VLAN (#8) | En attente du PC 2 |
+
+**En attendant le PC 2**, vous pouvez déjà configurer le relais DHCP (issue #9). Il n'a pas besoin que le Windows Server soit prêt. Dans la console du switch :
+
+```
+ip helper per-vlan only
+ip helper address 10.20.20.10 vlan 40
+ip helper address 10.20.20.10 vlan 50
+ip helper address 10.20.20.10 vlan 60
+show ip helper
+```
+
+**À quoi ça sert :** un PC demande son adresse par un message qui ne sort pas de son VLAN. Le Windows Server est dans le VLAN 20, donc il ne l'entendrait jamais. Le switch transmet la demande à `10.20.20.10` à sa place.
+
+Envoyez-moi le résultat de `show ip helper`, ou dites-moi « PC 2 branché » s'il arrive avant.
+
+</details>
+
+## Prompt 25 : 14/12/2026 à 15:01
+
+````text
+pc deux connecter vasi test ping
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Presque tout fonctionne. Il ne reste qu'un réglage sur le PC 2**, sans doute son pare-feu.
+
+| Test depuis votre Mac | Résultat |
+|---|---|
+| `10.20.10.1` (sa passerelle) | 3 sur 3 |
+| `10.20.40.1` (passerelle du VLAN 40) | **3 sur 3**, le VLAN 40 est actif |
+| `10.20.40.50` (PC 2) | 0 sur 3 |
+
+Le switch voit bien le PC 2 sur le port 5, avec la bonne adresse. Son câble, son port et son adresse IP sont donc corrects.
+
+## À faire sur le PC 2
+**1. Coupez son Wi-Fi** et vérifiez que sa passerelle est `10.20.40.1`. Sinon, il reçoit peut-être le ping, mais sa réponse part ailleurs.
+
+**2. Testez dans l'autre sens :**
+
+```
+ping 10.20.40.1
+ping 10.20.10.1
+```
+
+**3. Autorisez le ping dans son pare-feu**, dans une invite de commandes **en administrateur** :
+
+```
+netsh advfirewall firewall add rule name="Ping test" protocol=icmpv4:8,any dir=in action=allow
+```
+
+| Résultat de l'étape 2 | Cause |
+|---|---|
+| Les deux passent | Pare-feu : l'étape 3 devrait régler le problème |
+| Seul `10.20.40.1` passe | Passerelle du PC 2, ou Wi-Fi encore allumé |
+| Aucun ne passe | Réglages de la carte Ethernet à revoir |
+
+Inutile de couper tout le pare-feu : cette règle suffit, et vous pourrez la supprimer après le test.
+
+Dites-moi quand c'est fait et je relance le ping. **S'il répond, l'issue #8 est terminée.**
+
+**À noter :** le relais DHCP n'est pas encore configuré. Il n'y a aucune adresse de serveur, donc les quatre commandes `ip helper` de mon message précédent restent à faire.
+
+</details>
+
+## Prompt 26 : 14/12/2026 à 15:03
+
+````text
+ping 10.20.40.50
+PING 10.20.40.50 (10.20.40.50): 56 data bytes
+Request timeout for icmp_seq 0
+Request timeout for icmp_seq 1
+Request timeout for icmp_seq 2
+Request timeout for icmp_seq 3
+Request timeout for icmp_seq 4
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je teste depuis le switch lui-même : il est dans le même VLAN que le PC 2, ce qui permet de séparer un problème de pare-feu d'un problème de passerelle.
+
+**Le routage entre les deux VLAN fonctionne. C'est le pare-feu du PC 2 qui bloque le ping.**
+
+| Test | Résultat | Ce que ça montre |
+|---|---|---|
+| Switch vers votre Mac | 6 pings sur 6 | Le VLAN 10 est bon |
+| Switch vers PC 2 | Aucune réponse | Le blocage ne vient pas du routage : ils sont dans le même VLAN |
+| Mac vers PC 2, port TCP 135 | **Connexion réussie** | Le trafic passe du VLAN 10 au VLAN 40, **et revient** |
+| `MGMT` et `ACCUEIL` | `UP`, `Forward YES` | Le switch route entre les deux |
+
+La connexion sur le port 135 montre aussi que l'adresse et la passerelle du PC 2 sont bonnes. Il refuse simplement de répondre au ping, ce qui est courant sur Windows.
+
+## Le plus simple : faire le ping dans l'autre sens
+Depuis le **PC 2**, sans toucher au pare-feu :
+
+```
+ping 10.20.10.50
+```
+
+Votre Mac répond aux pings, donc celui-ci devrait passer, et c'est bien un ping entre deux VLAN.
+
+## Si vous voulez aussi le ping du Mac vers le PC 2
+Sur le PC 2, ouvrez l'invite de commandes avec un clic droit et **Exécuter en tant qu'administrateur**, puis :
+
+```
+netsh advfirewall firewall add rule name="Ping test" protocol=icmpv4:8,any dir=in action=allow
+```
+
+Windows doit répondre `Ok.` S'il demande une élévation, c'est que la fenêtre n'est pas en administrateur. Si un antivirus est installé, il peut avoir son propre pare-feu.
+
+**Faites cette manipulation avant demain**, car un ping qui passe dans les deux sens est plus parlant devant le prof.
+
+Envoyez-moi le résultat du ping depuis le PC 2. S'il passe, je ferme l'issue #8.
+
+</details>
+
+## Prompt 27 : 14/12/2026 à 15:07
+
+````text
+ok c'etait bien sont parfeu et le faite que le wifi etait activer sur son pc maintenant tout marche etape suivante
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je confirme avec un dernier ping, puis je clôture la #8.
+
+Le ping ne répond pas au moment où je le lance. Avant de fermer l'issue, je regarde si le PC 2 est toujours branché.
+
+**L'issue #8 est terminée et fermée.** Le routage entre VLAN fonctionne, et l'US avance à 4 tâches sur 9. Le cahier de bord et le journal IA sont à jour.
+
+# Étape suivante : le relais DHCP (#9)
+
+**1. Dans la console du switch :**
+
+```
+ip helper per-vlan only
+ip helper address 10.20.20.10 vlan 40
+ip helper address 10.20.20.10 vlan 50
+ip helper address 10.20.20.10 vlan 60
+show ip helper
+```
+
+`show ip helper` doit maintenant afficher l'adresse `10.20.20.10` pour ces trois VLAN.
+
+**2. Si c'est bon, enregistrez :**
+
+```
+write memory
+copy working certified
+```
+
+**3. Vérifiez avec la personne qui gère Windows Server.** Sa tâche DHCP est marquée terminée, donc demandez-lui si elle a bien ces valeurs :
+
+| Étendue | Plage | Passerelle (option 003) | DNS (option 006) |
+|---|---|---|---|
+| VLAN 40 | 10.20.40.100 à .200 | 10.20.40.1 | 10.20.20.10 |
+| VLAN 50 | 10.20.50.100 à .200 | 10.20.50.1 | 10.20.20.10 |
+| VLAN 60 | 10.20.60.100 à .200 | 10.20.60.1 | 10.20.20.10 |
+
+Le masque est `255.255.255.0` partout, et les trois étendues doivent être **activées**.
+
+Le serveur lui-même doit avoir une adresse fixe : `10.20.20.10`, masque `255.255.255.0`, passerelle **`10.20.20.1`**. Sans cette passerelle, ses réponses ne reviendraient pas vers les autres VLAN.
+
+**4. Testez :**
+1. Branchez le PC du Windows Server sur le **port 1**, avec la VM en mode **pont** sur sa carte Ethernet.
+2. Remettez le PC 2 en **automatique** (IP et DNS) et branchez-le sur le port 5.
+3. Sur le PC 2 :
+   ```
+   ipconfig /release
+   ipconfig /renew
+   ```
+   Il doit recevoir une adresse entre `10.20.40.100` et `10.20.40.200`.
+
+Envoyez-moi `show ip helper`, et dites-moi quand le Windows Server est branché. Je vérifierai depuis votre Mac s'il répond.
+
+</details>
+
+## Prompt 28 : 14/12/2026 à 15:10
+
+````text
+ip helper per-vlan only explique cette commande $
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Cette commande choisit **comment** le switch relaie les demandes DHCP : seulement pour les VLAN que vous listez.
+
+| Mot | Sens |
+|---|---|
+| `ip helper` | Le relais DHCP du switch |
+| `per-vlan` | Réglage VLAN par VLAN |
+| `only` | Uniquement ceux qui sont configurés, pas les autres |
+
+**À la base, pourquoi un relais ?** Un PC qui démarre n'a pas d'adresse. Il crie donc à tout son VLAN : « y a-t-il un serveur DHCP ? ». Ce message ne sort pas du VLAN, alors que le serveur est dans le VLAN 20. Le switch reçoit la demande et la transmet à `10.20.20.10`. Il indique aussi de quel VLAN elle vient, ce qui permet au serveur de choisir la bonne étendue.
+
+**Les deux modes possibles :**
+
+| Mode | Commande | Effet |
+|---|---|---|
+| Standard (par défaut) | `ip helper address 10.20.20.10` | Un seul réglage global, pour tous les VLAN |
+| Par VLAN | `ip helper per-vlan only`, puis une ligne par VLAN | Relais seulement pour les VLAN choisis |
+
+Les deux modes ne peuvent pas être actifs en même temps.
+
+**Pourquoi le mode par VLAN chez vous ?** Seuls l'Accueil, l'Assemblage et la Réserve (40, 50, 60) ont besoin du DHCP. Le VLAN 80, celui des partenaires externes, ne doit pas pouvoir contacter votre Windows Server. Avec le mode global, ses demandes seraient relayées aussi.
+
+**L'ordre compte :** cette commande passe **avant** les autres. Les lignes `ip helper address ... vlan 40` ne fonctionnent que si ce mode est activé. Seule, elle ne relaie rien : elle prépare le switch, et ce sont les trois lignes suivantes qui activent le relais.
+
+**Si le prof vous pose la question :** « Le DHCP est dans un autre VLAN que les postes, donc le switch relaie leurs demandes. On l'a activé seulement pour les trois VLAN qui en ont besoin, pour que les partenaires externes n'atteignent pas notre serveur. »
+
+</details>
+
+## Prompt 29 : 14/12/2026 à 15:11
+
+````text
+-> show ip helper 
+Ip helper :
+  Forward Delay(seconds) = 3,
+  Max number of hops     = 4,
+  Relay Agent Information            =  Disabled,
+  DHCP Snooping Status               =  Disabled
+  DHCP Snooping Bypass Opt82-Check   =  Disabled,
+  DHCP Snooping Opt82 Format  =  Base MAC,
+  DHCP Snooping Opt82 String  =  e8:e7:32:ea:b3:46,
+  DHCP Snooping Binding DB Status    =  Disabled,
+  PXE support                        =  Disabled,
+  Forward option     = per-vlan only
+  Bootup Option Disable 
+      Forwarding Address :
+     Vlan Number  40
+      Forwarding Address :
+         10.20.20.10
+    Vlan Number  50
+      Forwarding Address :
+         10.20.20.10
+    Vlan Number  60
+      Forwarding Address :
+         10.20.20.10
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Le relais DHCP est bien configuré** : le mode `per-vlan only` est actif et les VLAN 40, 50 et 60 pointent tous vers `10.20.20.10`. J'ai coché ce point dans l'issue #9.
+
+Enregistrez maintenant :
+
+```
+write memory
+copy working certified
+```
+
+## Reste à faire : le test réel
+Il faut le **Windows Server sur le port 1**, avec :
+
+| Réglage | Valeur |
+|---|---|
+| Adresse | `10.20.20.10` |
+| Masque | `255.255.255.0` |
+| Passerelle | `10.20.20.1` |
+| DNS | `10.20.20.10` ou `127.0.0.1` |
+| Carte réseau de la VM | Mode **pont**, sur la carte Ethernet du PC |
+
+Le service DHCP doit être **autorisé dans Active Directory**, et les trois étendues doivent être activées.
+
+**Ensuite, dans cet ordre :**
+
+1. **Vérifiez que le serveur est joignable**, depuis votre Mac :
+   ```
+   ping 10.20.20.10
+   ```
+   S'il ne répond pas, pensez au pare-feu Windows, comme pour le PC 2.
+
+2. **Sur le PC 2** (port 5), remettez l'IP et le DNS en **automatique**, puis :
+   ```
+   ipconfig /release
+   ipconfig /renew
+   ipconfig /all
+   ```
+   Il doit recevoir une adresse entre `10.20.40.100` et `10.20.40.200`, avec `10.20.20.10` comme serveur DHCP.
+
+3. **Déplacez le PC 2** sur le port 16, puis sur le port 28, et refaites `ipconfig /renew`. Il doit recevoir une adresse en `10.20.50.x`, puis en `10.20.60.x`. C'est une très bonne démonstration pour demain.
+
+**Si l'adresse met du temps à arriver :** `Forward Delay = 3` fait que le switch ignore les demandes d'un PC pendant ses 3 premières secondes d'attente. Le premier essai peut donc échouer : relancez `ipconfig /renew`. Si ça échoue à chaque fois, on pourra réduire ce délai avec `ip helper forward delay 1`.
+
+Dites-moi **« serveur branché »** quand il est sur le port 1, et je vérifierai depuis votre Mac et le switch.
+
+**Si le serveur n'est pas encore prêt**, on peut avancer sur l'issue #10 (mot de passe et SSH), qui ne dépend de personne.
+
+</details>
+
+## Prompt 30 : 14/12/2026 à 15:17
+
+````text
+donc la vm windows serveur port 1, mon pc port 3 et c'est bon non ?
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Presque : il faut aussi **un PC client** pour tester le DHCP.
+
+| Port | Machine | Réglage IP |
+|---|---|---|
+| **1** | PC qui héberge la VM Windows Server | VM : `10.20.20.10`, passerelle `10.20.20.1` |
+| **3** | Votre Mac | Déjà bon : `10.20.10.50` |
+| **5** | PC 2, le client | **Automatique** (DHCP) |
+
+Votre Mac ne peut pas servir de client DHCP sur le port 3 : le VLAN 10 n'a volontairement pas de DHCP. Il sert à vérifier que le serveur répond et à surveiller le switch.
+
+**Sans le PC 2, on peut déjà tester la moitié :** branchez le serveur sur le port 1, et depuis votre Mac :
+
+```
+ping 10.20.20.10
+```
+
+Si ça répond, la liaison entre le switch et le serveur est bonne.
+
+**Deux pièges sur le PC de la VM :**
+- **Mode pont sur la bonne carte :** dans VMware ou VirtualBox, choisissez la carte **Ethernet** du PC, pas « Automatique », sinon la VM risque de passer par le Wi-Fi.
+- **L'adresse va dans la VM**, pas sur le PC hôte. Ne donnez pas `10.20.20.10` aux deux, cela créerait un conflit. Le PC hôte n'a pas besoin d'adresse sur cette carte.
+
+Dites-moi quand le serveur est branché sur le port 1 et je lance la vérification.
+
+</details>
+
+## Prompt 31 : 14/12/2026 à 15:17
+
+````text
+bah alors je me mets port 5 pas besoin d'etre port 3
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, bonne idée : sur le port 5, **votre Mac devient le client DHCP**, et plus besoin du PC 2. Vous gardez le câble console, donc je peux toujours surveiller le switch.
+
+Il faut juste repasser l'adaptateur en automatique, sinon il gardera `10.20.10.50`, qui ne marche pas dans le VLAN 40.
+
+**1. Dans le Terminal du Mac :**
+
+```
+sudo route -n delete -net 10.20.0.0/16
+```
+
+```
+sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+```
+
+Si la première répond `not in table`, c'est que la route avait déjà disparu : continuez.
+
+**2. Branchez :**
+- le PC de la VM Windows Server sur le **port 1** ;
+- votre Mac sur le **port 5**.
+
+**3. Attendez environ une minute**, puis regardez l'adresse reçue :
+
+```
+ipconfig getifaddr en5
+```
+
+| Résultat | Ce que ça veut dire |
+|---|---|
+| `10.20.40.100` à `.200` | **Le relais DHCP fonctionne** |
+| `169.254.x.x` ou rien | Pas de réponse du DHCP |
+
+**4. Si l'adresse est bonne**, ajoutez la route pour atteindre les autres VLAN en gardant le Wi-Fi :
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.40.1
+```
+
+Attention, la passerelle est maintenant **`10.20.40.1`**, et plus `10.20.10.1`. Vous pourrez ensuite tester `ping 10.20.20.10`.
+
+Pour tester les deux autres départements, il suffira de déplacer votre câble sur le **port 16**, puis le **port 28**. Supprimez d'abord la route de l'étape 4, car sa passerelle change avec le VLAN.
+
+Vous pourrez revenir sur le port 3 pour l'issue #10, car l'administration en SSH doit se tester depuis le VLAN 10.
+
+Dites-moi **« c'est branché »** et je vérifie l'adresse reçue et ce que voit le switch.
+
+</details>
+
+## Prompt 32 : 14/12/2026 à 15:19
+
+````text
+faut faire un truc sur la vm windows serveur, la personne a config l'ad dhcp deja sur base de notre docu
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Normalement rien à refaire**, si la config suit notre plan. Il reste surtout à vérifier le branchement, car la VM n'était sans doute pas encore reliée au switch.
+
+## Les deux réglages à contrôler
+1. **Carte réseau de la VM en mode pont (bridged)**, sur la carte **Ethernet** du PC. En mode NAT, le switch ne verra jamais la VM. C'est l'oubli le plus probable.
+2. **Adresse fixe dans la VM :** `10.20.20.10`, masque `255.255.255.0`, passerelle **`10.20.20.1`**. Sans cette passerelle, le serveur reçoit les demandes mais ses réponses ne reviennent pas.
+
+## Vérification rapide
+Dans la VM, ouvrez **PowerShell en administrateur** et collez :
+
+```
+ipconfig /all
+Get-Service DHCPServer
+Get-DhcpServerInDC
+Get-DhcpServerv4Scope
+Get-DhcpServerv4Binding
+Get-DhcpServerv4Scope | Get-DhcpServerv4OptionValue
+```
+
+| Commande | Ce qu'il faut voir |
+|---|---|
+| `ipconfig /all` | `10.20.20.10` et passerelle `10.20.20.1` |
+| `Get-Service` | `Running` |
+| `Get-DhcpServerInDC` | Le serveur est dans la liste, donc autorisé dans l'AD |
+| `Get-DhcpServerv4Scope` | 3 étendues (40, 50, 60), toutes `Active`, de `.100` à `.200` |
+| `Get-DhcpServerv4Binding` | `10.20.20.10` avec `True` |
+| Options | Passerelle (3) en `.1` de chaque VLAN, DNS (6) = `10.20.20.10` |
+
+**Si l'adresse IP du serveur a été changée après l'installation du DHCP**, redémarrez le service : `Restart-Service DHCPServer`.
+
+**Pour que je puisse tester le ping**, autorisez-le aussi dans la VM :
+
+```
+netsh advfirewall firewall add rule name="Ping test" protocol=icmpv4:8,any dir=in action=allow
+```
+
+## Test depuis la VM, une fois sur le port 1
+
+```
+ping 10.20.20.1
+```
+
+Si ça répond, la VM est bien reliée au switch. Il ne vous reste plus qu'à brancher votre Mac sur le port 5, en automatique.
+
+Envoyez-moi le résultat des commandes si quelque chose ne correspond pas au tableau.
+
+</details>
+
+## Prompt 33 : 14/12/2026 à 15:21
+
+````text
+windows serveur hyper v carte reseau en interne
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+C'est ça qu'il faut changer. En **interne**, la VM ne parle qu'à son PC hôte : elle ne sort jamais sur le câble, donc notre switch ne la verra pas. Sur Hyper-V, il faut un commutateur **externe**, l'équivalent du mode pont.
+
+## À faire sur le PC hôte (pas dans la VM)
+
+**1. Créer le commutateur externe**
+1. Branchez le PC sur le **port 1** du switch.
+2. Ouvrez le **Gestionnaire Hyper-V**, puis **Gestionnaire de commutateur virtuel** à droite.
+3. Choisissez **Externe**, puis **Créer le commutateur virtuel**.
+4. Nommez-le `LAN-Switch`.
+5. Dans **Réseau externe**, choisissez la carte **Ethernet**, surtout pas le Wi-Fi.
+6. Décochez **« Autoriser le système d'exploitation de gestion à partager cette carte réseau »**. Le PC hôte gardera Internet par son Wi-Fi, et le câble servira seulement à la VM.
+7. Ne cochez **pas** l'identification VLAN : c'est le switch Alcatel qui gère les VLAN.
+8. Validez avec **OK**.
+
+**2. Y connecter la VM**
+1. Clic droit sur la VM, puis **Paramètres**.
+2. **Carte réseau**, puis **Commutateur virtuel** : choisissez `LAN-Switch`.
+3. Validez. La VM peut rester allumée.
+
+L'ancien commutateur interne peut rester, ne le supprimez pas.
+
+## Puis dans la VM
+L'adresse fixe est normalement conservée. Vérifiez quand même :
+
+```
+ipconfig /all
+ping 10.20.20.1
+```
+
+Il faut `10.20.20.10`, passerelle `10.20.20.1`, et une réponse au ping. **Si le ping passe, le serveur est relié au switch.**
+
+| Problème | Cause probable |
+|---|---|
+| La carte Ethernet n'apparaît pas dans la liste | Adaptateur débranché ou désactivé |
+| Le ping échoue | Mauvaise carte choisie, ou câble pas sur le port 1 |
+| La VM a perdu son adresse | La remettre à la main dans la VM |
+
+Branchez ensuite votre Mac sur le **port 5** en automatique et dites-moi « c'est branché ». J'ajouterai le passage d'interne à externe dans le cahier de bord une fois le test réussi.
+
+</details>
+
+## Prompt 34 : 14/12/2026 à 15:28
+
+````text
+~ ipconfig getifaddr en5
+10.20.40.100
+Par contre la vm peut pas me ping
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Le relais DHCP fonctionne !** `10.20.40.100` est la première adresse de l'étendue du VLAN 40. Pour le ping, je regarde votre Mac.
+
+Cause trouvée côté Mac : la mauvaise route par `10.10.99.1` est revenue. Je vérifie si macOS l'a enregistrée de façon permanente.
+
+**Le DHCP est validé pour le VLAN 40, et le ping échoue à cause de votre Mac**, pas du serveur ni du switch.
+
+| Reçu par DHCP | Valeur |
+|---|---|
+| Adresse | `10.20.40.100` |
+| Passerelle | `10.20.40.1` |
+| DNS | `10.20.20.10` |
+| Domaine | `inventaire.lan` |
+| Serveur | `10.20.20.10`, via le relais `10.20.40.1` |
+
+Tout correspond au plan.
+
+## La cause du ping
+Votre Mac a deux **routes permanentes** enregistrées sur l'adaptateur Ethernet, vers `10.10.99.1` :
+
+- `10.10.2.0/24`
+- `10.20.0.0/16`
+
+Elles ne viennent pas des commandes que je vous ai données, sans doute d'un ancien réglage. macOS les remet à chaque branchement, d'où le retour de la mauvaise route. Le ping de la VM arrive probablement bien, mais la réponse de votre Mac part dans le vide.
+
+## La solution
+Cette commande remplace les deux anciennes routes par la bonne :
+
+```
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.40.1
+```
+
+**Si la route `10.10.2.0` vous sert pour un autre cours**, notez-la avant, car elle sera supprimée.
+
+Puis testez :
+
+```
+route -n get 10.20.20.10
+ping -c 3 10.20.20.10
+```
+
+`gateway` doit afficher `10.20.40.1`. Demandez aussi à la VM de refaire `ping 10.20.40.100`. Si seul votre ping vers la VM échoue, c'est son pare-feu.
+
+## Ensuite : les VLAN 50 et 60
+Branchez votre câble sur le **port 16**, puis sur le **port 28**. À chaque fois, attendez une minute et lancez :
+
+```
+ipconfig getifaddr en5
+```
+
+| Port | Adresse attendue |
+|---|---|
+| 16 | `10.20.50.100` à `.200` |
+| 28 | `10.20.60.100` à `.200` |
+
+Pour ce test, la route n'a pas d'importance. La console du switch s'est aussi déconnectée toute seule : reconnectez-vous pour faire `write memory` et `copy working certified`, si ce n'est pas encore fait depuis le relais DHCP.
+
+Envoyez-moi les deux adresses, et je clôturerai l'issue #9.
+
+</details>
+
+## Prompt 35 : 14/12/2026 à 15:31
+
+````text
+je me suis mis sur le port 16 mais de nouveau il peut plus me ping
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**C'est normal, et le VLAN 50 marche :** votre Mac a reçu `10.20.50.100`, avec la bonne passerelle, par le Windows Server. Le DHCP est donc validé pour 2 VLAN sur 3.
+
+**Pourquoi le ping échoue :** la route qu'on a ajoutée passe toujours par `10.20.40.1`, la passerelle du VLAN 40. Vous êtes maintenant dans le VLAN 50, donc elle n'est plus joignable. C'est juste votre Mac, à cause du Wi-Fi gardé allumé.
+
+Pour le port 16 :
+
+```
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.50.1
+```
+
+**La passerelle à mettre dépend du port :**
+
+| Port du Mac | VLAN | Fin de la commande |
+|---|---|---|
+| 3 ou 4 | 10 | `10.20.10.1` |
+| 5 à 15 | 40 | `10.20.40.1` |
+| 16 à 27 | 50 | `10.20.50.1` |
+| 28 à 39 | 60 | `10.20.60.1` |
+
+**Plus simple si vous changez souvent de port :** supprimez la route une fois pour toutes, et coupez le Wi-Fi pendant les pings. Le Mac utilisera alors la passerelle donnée par le DHCP, sans rien changer à la main :
+
+```
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN"
+```
+
+L'inconvénient est que couper le Wi-Fi coupe aussi notre conversation pendant le test.
+
+Les vrais postes du client n'auront pas ce problème : ils n'ont qu'une seule connexion et reçoivent la bonne passerelle par DHCP.
+
+**Dernier test :** branchez-vous sur le **port 28**, attendez une minute, puis lancez `ipconfig getifaddr en5`. Si vous avez une adresse en `10.20.60.x`, l'issue #9 est terminée.
+
+</details>
+
+## Prompt 36 : 14/12/2026 à 15:34
+
+````text
+Tout est bon
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie l'adresse du port 28, puis je clôture la #9.
+
+La configuration est bien enregistrée et certifiée sur le switch. Par contre, l'adaptateur n'a pas d'adresse en ce moment : il vient peut-être d'être rebranché. Je lui laisse le temps.
+
+**Je ne peux pas encore fermer la #9 : je n'ai pas vu d'adresse du VLAN 60.** En ce moment, votre Mac n'a plus d'adresse DHCP.
+
+| Vérification | Résultat |
+|---|---|
+| VLAN 40 (port 5) | `10.20.40.100`, vérifié |
+| VLAN 50 (port 16) | `10.20.50.100`, vérifié |
+| VLAN 60 (port 28) | **Non vérifié** : le Mac est en `169.254.140.34` |
+| `write memory` et `copy working certified` | Faits après le relais DHCP |
+
+`169.254.x.x` veut dire que le câble est bien branché, mais qu'aucun serveur DHCP n'a répondu. J'ai attendu environ une minute, sans changement.
+
+**Avez-vous vu une adresse en `10.20.60.x` avant que je regarde ?**
+
+**Si oui**, et que vous avez changé de port ou débranché le serveur depuis, c'est normal : dites-le-moi avec l'adresse reçue, et je clôture.
+
+**Si non**, vérifiez dans cet ordre :
+1. Votre Mac est bien sur un port entre **28 et 39**. Sur les ports 3 et 4, il n'y a volontairement pas de DHCP.
+2. Le Windows Server est toujours branché sur le **port 1**, VM allumée.
+3. Relancez une demande :
+   ```
+   sudo ipconfig set en5 DHCP
+   ipconfig getifaddr en5
+   ```
+   Le premier essai peut échouer à cause du délai de 3 secondes du relais : attendez un peu et réessayez.
+4. Si ça échoue toujours, regardez l'étendue du VLAN 60 sur le Windows Server. Elle doit être **active**, en `10.20.60.0`, de `.100` à `.200`. Comme les VLAN 40 et 50 marchent, une erreur dans cette étendue serait la cause la plus probable.
+
+La console du switch s'est aussi déconnectée par inactivité. Si vous vous reconnectez, je pourrai regarder directement sur quel port se trouve votre Mac.
+
+</details>
+
+## Prompt 37 : 14/12/2026 à 15:38
+
+````text
+~ ipconfig getifaddr en5
+10.20.60.100
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+`10.20.60.100` : c'est le dernier VLAN qui manquait. Je clôture la #9.
+
+**L'issue #9 est terminée et fermée.** Le DHCP marche dans les trois VLAN, et votre Mac atteint le Windows Server (3 pings sur 3). L'US est à **5 tâches sur 9**. Le cahier de bord et le journal IA sont à jour.
+
+# Étape suivante : sécuriser l'accès au switch (#10)
+
+Aujourd'hui, n'importe qui avec le mot de passe d'usine peut changer la configuration.
+
+**1. Reconnectez-vous en console** (`admin` / `switch`), puis changez le mot de passe :
+
+```
+password
+```
+
+Le switch demande l'ancien, puis deux fois le nouveau.
+- **8 caractères minimum, sans `!`**, car le switch le refuse.
+- Pas de faute de frappe avec Retour arrière : choisissez-le simple à taper.
+- Notez-le dans un endroit sûr et partagez-le avec le groupe **hors du dépôt Git**.
+- **Ne me l'envoyez pas** : cette conversation devra être remise aux profs.
+
+**2. Activez SSH et fermez les services non chiffrés :**
+
+```
+aaa authentication ssh local
+no ip service telnet ftp http
+```
+
+SSH chiffre la connexion, alors que Telnet, FTP et HTTP envoient le mot de passe en clair.
+
+**3. Enregistrez :**
+
+```
+write memory
+copy working certified
+```
+
+**4. Testez depuis le VLAN 10.** Remettez votre câble sur le **port 3**, puis redonnez une adresse fixe, car ce VLAN n'a pas de DHCP :
+
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.10.1
+ssh admin@10.20.10.1
+```
+
+À la première connexion, SSH demande de confirmer l'identité du switch : tapez `yes`.
+
+**Si SSH affiche une erreur du genre `no matching host key` ou `no matching key exchange`**, ce n'est pas votre mot de passe. Le switch est ancien et votre Mac refuse ses méthodes de chiffrement. Envoyez-moi le message exact et je vous donnerai la bonne commande.
+
+**Gardez la console ouverte** pendant tout ce temps : si SSH ne marche pas, vous gardez la main sur le switch. Pour l'instant, SSH répond depuis tous les VLAN. La limite au seul poste d'administration viendra avec les ACL (#11).
+
+</details>
+
+## Prompt 38 : 14/12/2026 à 15:46
+
+````text
+ssh admin@10.20.10.1
+Connection closed by 10.20.10.1 port 22
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le switch accepte la connexion, puis la ferme avant le mot de passe. Je regarde à quelle étape ça casse, sans essayer de me connecter.
+
+Le switch coupe **avant même d'envoyer sa version** : ce n'est ni le mot de passe, ni un problème d'ancien chiffrement. Je cherche côté switch.
+
+Vous êtes connecté et les commandes sont bien passées. Je lis l'état du service SSH, après avoir effacé la ligne `copy working certified` restée en attente, sans l'exécuter.
+
+La configuration est bonne : SSH est activé et l'authentification est réglée. Je refais un essai en lisant le journal interne du switch pour voir pourquoi il coupe.
+
+**Cause trouvée : votre Mac est trop récent pour ce switch.** Le mot de passe et la configuration ne sont pas en cause.
+
+Pour prouver son identité, le switch propose une seule méthode, **`ssh-dss` (DSA)**. Elle est jugée trop faible aujourd'hui, et la version de SSH de votre Mac (10.5) ne la contient plus du tout. Aucune option de la commande `ssh` ne peut la réactiver.
+
+Le message « Connection closed » vient d'un deuxième détail : après une tentative, le switch refuse les connexions suivantes pendant un moment. **Attendez environ une minute entre deux essais.**
+
+## La solution : PuTTY, qui accepte encore cette méthode
+
+**Option 1, sur un PC Windows (la plus simple)**
+1. Branchez-le sur le **port 4**, qui est aussi dans le VLAN 10.
+2. Adresse `10.20.10.51`, masque `255.255.255.0`, passerelle `10.20.10.1`.
+3. Ouvrez [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/), mode **SSH**, adresse `10.20.10.1`, port `22`.
+4. Acceptez la clé du switch et l'avertissement sur l'ancienne méthode, puis connectez-vous avec `admin` et votre nouveau mot de passe.
+
+**Option 2, sur votre Mac**, si vous avez Homebrew :
+
+```
+brew install putty
+plink -ssh admin@10.20.10.1
+```
+
+Acceptez l'ancienne méthode ici, parce que c'est votre switch, relié en direct par un câble.
+
+## Vérifié sur le switch
+
+| Point | État |
+|---|---|
+| SSH | Activé, authentification locale |
+| Telnet, FTP, HTTP | Désactivés |
+| Configuration | Enregistrée et certifiée |
+
+**Pour l'audit de sécurité**, c'est une vraie vulnérabilité à citer : « Le SSH du switch repose sur une clé DSA obsolète, imposée par sa version de 2015. Mesures : mettre à jour AOS si possible, et limiter l'administration au seul poste prévu grâce aux ACL. »
+
+Dites-moi si PuTTY se connecte, et si vous avez bien changé le mot de passe d'usine avec `password`. Répondez juste oui ou non, sans l'écrire ici. Je pourrai alors fermer la #10 et noter tout ça dans le cahier de bord.
+
+</details>
+
+## Prompt 39 : 14/12/2026 à 15:54
+
+````text
+The host key is not cached for this server:
+  10.20.10.1 (port 22)
+You have no guarantee that the server is the computer you
+think it is.
+The server's dss key fingerprint is:
+  ssh-dss 512 SHA256:j76opp0PTdPB9ibVWZE1PuoMRJJUVJkOtJyUCAQqu6o
+If you trust this host, enter "y" to add the key to Plink's
+cache and carry on connecting.
+If you want to carry on connecting just once, without adding
+the key to the cache, enter "n".
+If you do not trust this host, press Return to abandon the
+connection.
+Store key in cache? (y/n, Return cancels connection, i for more info)
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Tapez **`y`** puis Entrée. C'est bien votre switch : vous êtes relié en direct par câble, et il propose la clé DSA que j'ai vue tout à l'heure.
+
+**Ce que ça veut dire :** à la première connexion, plink ne connaît pas encore le switch et vous demande si vous lui faites confiance. Avec `y`, il retient son empreinte. Si elle change un jour, il vous avertira, car une autre machine pourrait se faire passer pour le switch.
+
+Ensuite :
+1. Un deuxième avertissement peut apparaître sur une méthode trop ancienne. Acceptez aussi avec `y`.
+2. Entrez votre **nouveau** mot de passe `admin`. Rien ne s'affiche pendant la frappe.
+3. Vous devez arriver sur `->`. Vérifiez avec :
+   ```
+   who
+   ```
+   Vous devriez voir une session de type **SSH** venant de `10.20.10.50`, en plus de la console.
+4. Pour quitter proprement : `exit`. C'est important ici, car une session mal fermée peut bloquer la suivante pendant un moment.
+
+**Si la connexion se ferme ou expire** pendant que vous lisez ceci, attendez une minute et relancez `plink -ssh admin@10.20.10.1`.
+
+**À noter pour l'audit :** la clé ne fait que **512 bits**, ce qui est très faible aujourd'hui. C'est un argument de plus pour limiter SSH au poste d'administration, ce que feront les ACL de l'issue #11.
+
+Envoyez-moi le résultat de `who`, et dites-moi si le mot de passe d'usine a été changé (oui ou non, sans l'écrire).
+
+</details>
+
+## Prompt 40 : 14/12/2026 à 15:55
+
+````text
+who
+Session number = 0
+  User name   = ,
+  Access type = console,
+  Access port = NS,
+  IP address  = 0.0.0.0,
+  Read-only domains   = None,
+  Read-only families  = ,
+  Read-Write domains  = None,
+  Read-Write families = ,
+  End-User profile    = 
+Session number = 6
+  User name   = admin,
+  Access type = ssh,
+  Access port = NI,
+  IP address  = 10.20.10.50,
+  Read-only domains   = None,
+  Read-only families  = ,
+  Read-Write domains  = All ,
+  Read-Write families = ,
+  End-User profile    =
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**SSH fonctionne** : session `admin`, type `ssh`, depuis `10.20.10.50` dans le VLAN 10. Je note ça dans les documents et l'issue.
+
+</details>
+
+## Prompt 41 : 14/12/2026 à 15:55
+
+````text
+le mot de passe c'est le nouveau qui a ete mis
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Parfait, c'était le dernier point. Je ferme la #10.
+
+**L'issue #10 est terminée.** L'US est à **6 tâches sur 9**, et tout est publié.
+
+# Étape suivante : les ACL (#11)
+
+**Le principe :** aujourd'hui, tous les VLAN peuvent se parler. Les ACL ouvrent seulement les flux utiles, puis la dernière règle bloque le reste.
+
+| Depuis | Autorisé vers |
+|---|---|
+| PC d'administration (`10.20.10.50`) | Tout |
+| Accueil, Assemblage, Réserve | Windows Server, intranet, imprimantes |
+| Partenaires externes (VLAN 80) | Extranet uniquement |
+| Serveur Linux | Windows Server (DNS, heure, LDAPS) |
+| Tout le reste | Bloqué |
+
+**C'est l'étape la plus délicate**, avec environ 75 lignes. Elles sont dans l'[étape 7 de `config_switch.md`](https://github.com/XELAEYORVED/G4_projetinter/blob/feature/config-switch/docs/switch/config_switch.md), en 4 blocs : groupes, services, conditions, règles.
+
+**C'est aussi sans grand risque :**
+- Rien n'est actif avant la dernière ligne, `qos apply`.
+- Si quelque chose bloque, `qos disable` dans la console coupe tout de suite les ACL.
+- On n'enregistre qu'après les tests : en attendant, un redémarrage ramène à la version actuelle, qui marche.
+
+**Ce qu'on peut tester sans le serveur Linux**, qui n'est pas encore prêt :
+- DHCP et accès au Windows Server depuis un poste ;
+- blocage du Windows Server et de SSH depuis le VLAN 80 ;
+- SSH et accès complet depuis votre Mac sur le port 3.
+
+Les règles de l'intranet et de l'extranet seront à valider plus tard.
+
+Pour la suite, reconnectez-vous à la **console** (`screen`, pas SSH) et laissez votre Mac sur le **port 3**. Vous pouvez coller les blocs vous-même, 5 à 10 lignes à la fois, ou me laisser les entrer. Dans ce cas, je vérifie chaque ligne, je fais `qos apply`, puis les tests, sans enregistrer avant votre accord. Vous devrez quand même savoir expliquer la logique demain, et je peux vous faire un résumé pour ça.
+
+Voulez-vous que j'entre les ACL sur le switch par votre console et que je les active avec `qos apply`, sans les enregistrer ?
+
+</details>
+
+## Prompt 42 : 14/12/2026 à 15:57
+
+````text
+Ce qu'on peut tester sans le serveur Linux, qui n'est pas encore prêt :
+  - DHCP et accès au Windows Server depuis un poste ;
+  - blocage du Windows Server et de SSH depuis le VLAN 80 ;
+  - SSH et accès complet depuis votre Mac sur le port 3.
+
+
+ ca on a fait sauf le 2.
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le point 2 ne peut marcher que si les ACL sont actives. Je regarde si elles le sont déjà sur le switch, en lecture seule.
+
+**C'est logique que le 2 manque : il ne peut pas marcher avant les ACL.** Sans elles, le switch laisse passer tout le monde, y compris le VLAN 80.
+
+Si vous n'avez pas encore entré les ACL, vos tests 1 et 3 prouvent que le réseau fonctionne **sans filtrage**. C'est une bonne base, mais il faudra les refaire après, pour vérifier que les ACL ne bloquent rien d'utile.
+
+**Je n'ai pas pu voir l'état des ACL :** la console s'est déconnectée et attend un login. De plus, le Windows Server ne répond plus au ping (0 sur 2), alors qu'il répondait tout à l'heure. Vérifiez qu'il est toujours allumé et branché sur le port 1.
+
+## L'ordre à suivre
+
+1. **Reconnectez-vous à la console** avec `screen`, login `admin` et votre nouveau mot de passe.
+2. **Entrez les ACL**, puis `qos apply`.
+3. **Refaites les tests 1 et 3** : ils doivent toujours passer.
+4. **Faites le test 2** : branchez votre Mac sur le **port 47** (VLAN 80) et réglez-le ainsi :
+   ```
+   sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.80.50 255.255.255.0 10.20.80.1
+   sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.80.1
+   ```
+
+| Test depuis le port 47 | Attendu |
+|---|---|
+| `ping 10.20.80.1` | Répond |
+| `ping 10.20.20.10` | **Bloqué** |
+| `nc -vz -G 3 10.20.20.10 445` | **Bloqué** |
+| `nc -vz -G 3 10.20.80.1 22` | **Bloqué** |
+
+**Pour une démonstration parlante demain**, faites d'abord le test 2 **sans** les ACL : `nc` vers le port 22 du switch doit réussir. Refaites-le ensuite avec les ACL : il doit échouer. On voit alors clairement que ce sont elles qui bloquent.
+
+Dès que vous êtes reconnecté à la console, voulez-vous que j'entre les ACL et que je les active avec `qos apply`, sans les enregistrer ?
+
+</details>
+
+## Prompt 43 : 14/12/2026 à 15:58
+
+````text
+oui mais je veux dire que les deux autres point on les a deja tester avant
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Compris, ces deux points étaient déjà validés avant les ACL. Et vous me donnez le feu vert pour les entrer : je regarde si la console est prête.
+
+</details>
+
+## Prompt 44 : 14/12/2026 à 15:59
+
+````text
+avant de qos apply fais des testes et demande moi
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+D'accord : je fais les tests **avant**, et je ne lance pas `qos apply` sans votre accord. Je commence par l'état actuel, sans rien modifier.
+
+La console est connectée. `10.20.20.1` ne répond pas non plus, donc le VLAN 20 semble éteint. Je confirme sur le switch et je regarde s'il existe déjà des ACL.
+
+Aucune ACL n'existe encore, et le Windows Server est débranché (VLAN 20 `DOWN`). Je cherche dans le guide s'il est possible de **simuler** les règles avant `qos apply` : ce serait le test idéal.
+
+Le script s'est arrêté sans erreur du switch, mais avec une réponse manquante. Je regarde l'écran avant de continuer.
+
+La ligne a bien été acceptée, l'affichage était juste en retard. Je reprends à la suivante, puis je contrôle tout ce qui a été enregistré en attente.
+
+Les 71 règles et définitions sont en attente, sans erreur, et `qos apply` n'a pas été lancé. Je simule maintenant les flux du plan, un par un.
+
+**Les ACL sont entrées dans le switch, mais pas actives.** Je n'ai lancé ni `qos apply`, ni enregistrement : le réseau fonctionne comme avant.
+
+## Résultats des tests
+
+| Test | Résultat |
+|---|---|
+| Règles acceptées par le switch | 17 en attente, **0 appliquée**, aucune erreur |
+| Logique des règles, rejouée sur votre Mac | **33 flux sur 33** conformes au plan |
+| Simulateur intégré du switch | **Inutilisable** : il répond « aucune règle » pour tout tant que rien n'est appliqué |
+| Mac vers le switch | Ping OK |
+| Mac vers le Windows Server | **Échec : il est débranché** (VLAN 20 `DOWN`) |
+
+Le test sur votre Mac vérifie que les règles sont **bien pensées**, pas que le switch les applique correctement. Seuls de vrais tests après `qos apply` le prouveront.
+
+## Avant d'activer
+1. **Rebranchez le Windows Server sur le port 1.** Sans lui, je ne peux pas vérifier que le DHCP et l'AD marchent toujours.
+2. **Faites le test « avant » depuis le VLAN 80**, idéal pour votre démo. Mac sur le **port 47**, puis :
+   ```
+   sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.80.50 255.255.255.0 10.20.80.1
+   sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.80.1
+   nc -vz -G 3 10.20.20.10 445
+   nc -vz -G 3 10.20.80.1 22
+   ```
+   Sans ACL, les deux doivent **réussir**. Après activation, les deux doivent **échouer**.
+
+## Ce qui changera avec `qos apply`
+- Les postes ne pourront plus se joindre d'un VLAN à l'autre. **Le ping entre votre Mac et un poste ne marchera donc que depuis le PC d'administration** (`10.20.10.50`).
+- SSH vers le switch ne marchera que depuis `10.20.10.50`.
+- La console continue de marcher. En cas de problème, `qos disable` coupe les ACL, et rien n'est enregistré sans votre accord.
+
+D'ici là, ne tapez pas `qos apply` vous-même et ne redémarrez pas le switch : les règles en attente seraient perdues.
+
+Dites-moi quand le serveur est rebranché et le test « avant » fait. Voulez-vous alors que je lance `qos apply` sur le switch, sans enregistrer ?
+
+</details>
+
+## Prompt 45 : 14/12/2026 à 16:11
+
+````text
+~ nc -vz -G 3 10.20.20.10 445
+Connection to 10.20.20.10 port 445 [tcp/microsoft-ds] succeeded!
+➜  ~ nc -vz -G 3 10.20.80.1 22
+Connection to 10.20.80.1 port 22 [tcp/ssh] succeeded!
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie d'où partent ces tests, pour être sûr que c'est bien le « avant » du VLAN 80.
+
+**Le test « avant » est bon, et il montre bien le problème.** Votre Mac joue le partenaire externe (`10.20.80.50`, VLAN 80), et sans ACL il atteint presque tout :
+
+| Depuis le VLAN 80 | Avant | Attendu après |
+|---|---|---|
+| Ping `10.20.80.1` (sa passerelle) | OK | OK |
+| Ping Windows Server | **OK** | Bloqué |
+| DNS (53) | **Ouvert** | Bloqué |
+| Kerberos (88) | **Ouvert** | Bloqué |
+| LDAP (389) | **Ouvert** | Bloqué |
+| Partage de fichiers (445) | **Ouvert** | Bloqué |
+| SSH du switch (22) | **Ouvert** | Bloqué |
+
+Faites une capture de vos deux commandes `nc` : ce tableau avant/après sera utile pour la démo et pour l'audit de sécurité.
+
+**Tout est prêt :** le Windows Server répond, la console est connectée et les 17 règles attendent.
+
+Si vous êtes d'accord, voici ce que je ferai :
+1. Lancer `qos apply`.
+2. Vérifier que les 17 règles sont actives.
+3. Refaire tout de suite les tests ci-dessus depuis votre Mac, sans changer de port.
+4. Si quelque chose d'imprévu bloque, lancer `qos disable` pour revenir à l'état actuel.
+
+Je n'enregistrerai rien. Il faudra ensuite retester le DHCP sur le port 5 et SSH sur le port 3.
+
+Voulez-vous que je lance `qos apply` sur le switch maintenant ?
+
+</details>
+
+## Prompt 46 : 14/12/2026 à 16:12
+
+````text
+comment ca retester dhcp
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Il s'agit juste de vérifier que les ACL **ne bloquent pas le DHCP par erreur**. Vous l'avez déjà testé, mais sans filtrage. Après `qos apply`, chaque message passe par les nouvelles règles.
+
+**Ce qui pourrait casser :** une demande DHCP, c'est un aller et un retour. Le PC demande, le switch relaie vers `10.20.20.10`, puis le serveur répond. Si une règle est mauvaise dans un seul des deux sens, les postes n'ont plus d'adresse. On a prévu une règle pour chaque sens (`r_postes_adu` et `r_retour_ad`), mais il faut le confirmer en vrai.
+
+**Comment faire, en 2 minutes, après l'activation :**
+
+1. Branchez votre Mac sur le **port 5** et remettez-le en automatique :
+   ```
+   sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+   sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.40.1
+   ```
+
+2. Attendez une minute, puis :
+   ```
+   ipconfig getifaddr en5
+   ```
+   Vous devez avoir une adresse en `10.20.40.x`.
+
+3. Demandez un renouvellement, car il passe directement du Mac au serveur, sans le relais :
+   ```
+   sudo ipconfig set en5 DHCP
+   ipconfig getifaddr en5
+   ```
+
+4. Vérifiez que le poste atteint le serveur, mais pas l'administration du switch :
+   ```
+   nc -vz -G 3 10.20.20.10 445
+   nc -vz -G 3 10.20.40.1 22
+   ```
+   Le premier doit **réussir**, le second doit **échouer**.
+
+Tester **un seul** des trois départements suffit pour les règles, car les VLAN 40, 50 et 60 utilisent exactement les mêmes.
+
+Pour l'instant, restez sur le **port 47** : je ferai d'abord les tests du partenaire externe, juste après l'activation. Vous passerez sur le port 5 ensuite.
+
+Êtes-vous d'accord pour que je lance `qos apply` sur le switch maintenant, sans enregistrer ?
+
+</details>
+
+## Prompt 47 : 14/12/2026 à 16:13
+
+````text
+ipconfig getifaddr en5
+10.20.40.100
+Port 5
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Vous avez peut-être lancé `qos apply` vous-même entre-temps : je vérifie, car ça change le sens de ce test.
+
+</details>
+
+## Prompt 48 : 14/12/2026 à 16:15
+
+````text
+~ sudo ipconfig set en5 DHCP
+➜  ~ ipconfig getifaddr en5
+➜  ~ ipconfig getifaddr en5
+10.20.40.100
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le renouvellement marche : l'adresse disparaît une seconde, puis `10.20.40.100` revient. C'est le comportement normal, le temps que le Mac refasse sa demande.
+
+**Par contre, je ne sais pas encore si ce test compte comme « avant » ou « après » les ACL.** De mon côté, je n'ai **pas** lancé `qos apply`. Je suis en train de vérifier sur le switch si les règles sont actives, et la vérification n'est pas terminée.
+
+| Si les ACL sont | Ce que prouve votre test |
+|---|---|
+| Inactives | Le DHCP marche sans filtrage, comme avant. Il faudra le refaire après |
+| Actives | Les règles laissent bien passer le DHCP, c'est validé |
+
+Restez sur le port 5 et ne tapez rien dans la console en attendant le résultat.
+
+**Avez-vous tapé `qos apply` vous-même ?** Si ce n'est pas le cas, j'attends votre accord pour le lancer : un simple « oui, lance » suffit.
+
+</details>
+
+## Prompt 49 : 14/12/2026 à 16:15
+
+````text
+~ nc -vz -G 3 10.20.20.10 445
+nc: connectx to 10.20.20.10 port 445 (tcp) failed: Operation timed out
+➜  ~ nc -vz -G 3 10.20.40.1 22
+Connection to 10.20.40.1 port 22 [tcp/ssh] succeeded!
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Ces résultats sont très parlants. Je vérifie un dernier point sur votre Mac : sa route.
+
+**Tout fonctionne, et les ACL ne sont pas encore actives.** L'échec vers le port 445 vient seulement de la route de votre Mac.
+
+| Test depuis le port 5 | Résultat | Explication |
+|---|---|---|
+| Adresse DHCP et renouvellement | OK | `10.20.40.100` |
+| SSH du switch (`10.20.40.1`) | **Ouvert** | Preuve que les ACL sont inactives : elles doivent le bloquer |
+| Serveur, port 445, avec `nc` | Échec | Le Mac passait par le Wi-Fi (`10.10.63.252`) |
+| Serveur, port 445, en forçant le câble | **OK** | Le switch et le serveur vont bien |
+
+Le renouvellement DHCP a fait sauter la route, même si elle est encore dans les réglages. Remettez-la :
+
+```
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.40.1
+nc -vz -G 3 10.20.20.10 445
+```
+
+**Tous vos tests « avant » sont donc terminés.** Il ne reste qu'à activer les ACL, puis à refaire les mêmes :
+
+| Depuis le port 5, après activation | Attendu |
+|---|---|
+| Adresse DHCP | OK |
+| `nc` vers `10.20.20.10` port 445 | OK |
+| `nc` vers `10.20.40.1` port 22 | **Bloqué** |
+
+**Avant ça, reconnectez-vous à la console** avec `screen` : elle s'était déconnectée toute seule. Mes deux commandes de vérification sont donc arrivées sur l'écran de login, sans effet sur la configuration. Pour éviter que ça se répète pendant les tests, tapez une fois connecté :
+
+```
+session timeout cli 60
+```
+
+Le nouveau délai ne s'applique qu'aux **prochaines** sessions : tapez `exit`, puis reconnectez-vous.
+
+Une fois reconnecté, voulez-vous que je lance `qos apply` sur le switch, sans enregistrer ? Répondez « oui, lance » et je m'en occupe.
+
+</details>
+
+## Prompt 50 : 14/12/2026 à 16:18
+
+````text
+~ sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.40.1
+➜  ~ nc -vz -G 3 10.20.20.10 445
+nc: connectx to 10.20.20.10 port 445 (tcp) failed: Operation timed out
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Le réseau est bon : en passant par le câble, le port 445 répond.** Le problème vient de ma commande `sudo ipconfig set en5 DHCP`. Elle a contourné les réglages réseau de macOS, qui n'applique donc plus votre route, même enregistrée.
+
+**Solution immédiate**, qui ajoute la route directement :
+
+```
+sudo route -n add -net 10.20.0.0/16 10.20.40.1
+```
+
+Puis :
+
+```
+nc -vz -G 3 10.20.20.10 445
+```
+
+Cette fois, il doit réussir.
+
+**Pour remettre l'adaptateur dans son état normal** avant de changer de port :
+
+```
+sudo networksetup -setnetworkserviceenabled "USB 10/100/1000 LAN" off
+sudo networksetup -setnetworkserviceenabled "USB 10/100/1000 LAN" on
+```
+
+La commande `-setadditionalroutes` devrait alors refonctionner. Pour renouveler l'adresse à l'avenir, utilisez aussi ce `off` puis `on`, au lieu de `ipconfig set`.
+
+Ce n'est qu'un souci de votre Mac, qui a le Wi-Fi et le câble en même temps. Les postes du client n'auront pas ce problème.
+
+**Ensuite, il ne reste que l'activation des ACL :**
+1. Reconnectez-vous à la console du switch (`screen`, login `admin`).
+2. Dites-moi **« oui, lance »**.
+
+Je lancerai `qos apply` sans enregistrer, puis je referai les tests depuis le port 5.
+
+</details>
+
+## Prompt 51 : 14/12/2026 à 16:19
+
+````text
+oui lance
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+C'est parti. Je vérifie d'abord la console et les règles en attente.
+
+Tout est en place : 17 règles en attente, et l'état « avant » est confirmé. J'active.
+
+**Les ACL sont actives (17 règles sur 17)** et presque tout est conforme. Un écart : le ping vers la passerelle `10.20.40.1` devrait passer, et il est bloqué. Je regarde quelle règle l'attrape.
+
+Les compteurs du switch ne se rafraîchissent que toutes les 60 secondes. Je relance le ping plus longtemps et je relis après ce délai.
+
+</details>
+
+## Prompt 52 : 14/12/2026 à 16:23
+
+````text
+Que fais tu ?
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**Je teste les ACL que vous m'avez demandé d'activer.** `qos apply` est passé et les 17 règles sont actives. Rien n'est enregistré, et je n'ai rien d'autre en cours.
+
+## Résultats depuis le port 5 (Accueil)
+
+| Test | Avant | Après | Conforme |
+|---|---|---|---|
+| Serveur : 445, 53, 88, 389 | Ouvert | Ouvert | Oui |
+| SSH du switch (`10.20.40.1`) | **Ouvert** | **Bloqué** | Oui |
+| Autres accès au switch (443 et `10.20.10.1`) | Non testé | Bloqué | Oui |
+| Bureau à distance du serveur (3389) | Sans réponse | Sans réponse | Ne prouve rien |
+| Ping de la passerelle | OK | **Bloqué** | **Non** |
+
+## Le problème trouvé
+Pendant une longue série de pings, j'ai lu les compteurs du switch :
+- `r_ping_gw` : 130 paquets. Votre demande **arrive** bien au switch.
+- `r_bloque` : 145 paquets. La **réponse du switch** est très probablement bloquée.
+
+Les ACL filtrent donc aussi ce que le switch envoie lui-même, et j'avais oublié ce cas dans les règles. Le ping seul n'est pas grave, mais **le relais DHCP pourrait être touché aussi**, car c'est le switch qui transmet la réponse aux postes.
+
+## La correction
+Ajouter deux règles précises, seulement pour ce que le switch envoie :
+
+```
+policy service r_relais source udp port 67
+policy condition c_sw_ping source network group PASSERELLES destination network group INTERNE ip protocol 1
+policy condition c_sw_dhcp source network group PASSERELLES destination network group INTERNE service r_relais
+policy rule r_sw_ping precedence 978 condition c_sw_ping action autorise
+policy rule r_sw_dhcp precedence 977 condition c_sw_dhcp action autorise
+qos apply
+```
+
+Ensuite, je referai le ping et vous renouvellerez l'adresse DHCP. Si ça ne suffit pas, `qos disable` ramène à l'état d'avant.
+
+Voulez-vous que j'ajoute ces deux règles et que je relance `qos apply`, toujours sans enregistrer ?
+
+</details>
+
+## Prompt 53 : 14/12/2026 à 16:25
+
+````text
+j'ai ajouter les commande plus qos apply retest
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Bien joué. Je vérifie que les deux règles sont actives, puis je refais tous les tests.
+
+**La correction fonctionne : le ping de la passerelle passe de nouveau (4 sur 4).** Les 19 règles sont actives, mais rien n'est encore enregistré.
+
+| Test depuis le port 5 (Accueil) | Résultat | Conforme |
+|---|---|---|
+| Ping de la passerelle `10.20.40.1` | OK | Oui |
+| Serveur : DNS, Kerberos, LDAP, partage (53, 88, 389, 445) | Ouvert | Oui |
+| Résolution de `inventaire.lan` | OK | Oui |
+| SSH du switch (`10.20.40.1` et `10.20.10.1`) | Bloqué | Oui |
+| Ping du Windows Server | Bloqué | Oui, seul le PC d'administration peut le pinger |
+
+## Il reste 3 tests avant d'enregistrer
+
+**1. DHCP, toujours sur le port 5.** Votre adresse actuelle date d'avant les ACL, il faut donc en redemander une :
+```
+sudo networksetup -setnetworkserviceenabled "USB 10/100/1000 LAN" off
+sudo networksetup -setnetworkserviceenabled "USB 10/100/1000 LAN" on
+sleep 20; ipconfig getifaddr en5
+```
+Attendu : une adresse en `10.20.40.x`. Une adresse en `169.254.x.x`, ou rien, veut dire que le DHCP est bloqué.
+
+**2. Partenaire externe, sur le port 47 :**
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.80.50 255.255.255.0 10.20.80.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.80.1
+ping -c 3 10.20.80.1
+nc -vz -G 3 10.20.20.10 445
+nc -vz -G 3 10.20.80.1 22
+```
+Attendu : le ping **répond**, les deux `nc` **échouent**. C'est votre « après » pour la démo, pensez à la capture.
+
+**3. PC d'administration, sur le port 3 :**
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.10.1
+ping -c 3 10.20.20.10
+nc -vz -G 3 10.20.10.1 22
+```
+Attendu : les deux **réussissent**.
+
+Commencez par le DHCP et envoyez-moi le résultat. Si les trois sont bons, on pourra enregistrer, puis j'ajouterai les deux nouvelles règles et ce problème à la doc et au cahier de bord.
+
+</details>
+
+## Prompt 54 : 14/12/2026 à 16:26
+
+````text
+sleep 20; ipconfig getifaddr en5
+10.20.40.100
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie que cette adresse a bien été redonnée après l'activation des ACL, et que ce n'est pas l'ancienne gardée en mémoire.
+
+**Le DHCP est validé avec les ACL actives.** Le bail date de **16:26:27**, donc après l'ajout des deux règles. Il vient du Windows Server (`10.20.20.10`) et il est bien passé par le relais du switch (`giaddr = 10.20.40.1`).
+
+La passerelle répond aussi, et le port 445 du serveur est ouvert. **Le port 5 est terminé.** Les VLAN 50 et 60 utilisent les mêmes règles, mais je ne les ai pas retestés.
+
+## Test suivant : le partenaire externe
+Branchez votre Mac sur le **port 47**, puis :
+
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.80.50 255.255.255.0 10.20.80.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.80.1
+route -n get 10.20.20.10 | grep gateway
+ping -c 3 10.20.80.1
+nc -vz -G 3 10.20.20.10 445
+nc -vz -G 3 10.20.80.1 22
+```
+
+| Commande | Attendu |
+|---|---|
+| `route` | `10.20.80.1` |
+| `ping` | Répond |
+| `nc` vers le port 445 | **Échoue** |
+| `nc` vers le port 22 | **Échoue** |
+
+Regardez bien la ligne `route` : si elle affiche `10.10.63.252`, le Mac passe par le Wi-Fi et l'échec du port 445 ne prouve rien. Dans ce cas, coupez le Wi-Fi et recommencez.
+
+Envoyez-moi le résultat. Il ne restera ensuite que le test du PC d'administration sur le port 3, puis l'enregistrement.
+
+</details>
+
+## Prompt 55 : 14/12/2026 à 16:27
+
+````text
+~  sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.80.50 255.255.255.0 10.20.80.1
+➜  ~  sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.80.1
+➜  ~ ping -c 3 10.20.80.1
+PING 10.20.80.1 (10.20.80.1): 56 data bytes
+64 bytes from 10.20.80.1: icmp_seq=0 ttl=64 time=2.855 ms
+64 bytes from 10.20.80.1: icmp_seq=1 ttl=64 time=1.998 ms
+^C
+--- 10.20.80.1 ping statistics ---
+2 packets transmitted, 2 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 1.998/2.426/2.855/0.429 ms
+➜  ~ nc -vz -G 3 10.20.20.10 445
+nc: connectx to 10.20.20.10 port 445 (tcp) failed: Operation timed out
+➜  ~ nc -vz -G 3 10.20.80.1 22
+nc: connectx to 10.20.80.1 port 22 (tcp) failed: Operation timed out
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Les trois résultats sont ceux attendus. La ligne `route` manque : je la vérifie et je complète le « après » avec les mêmes ports que tout à l'heure.
+
+**Le partenaire externe est bien isolé.** La route passe par le câble (`10.20.80.1`), donc ce sont bien les ACL qui bloquent.
+
+## Votre avant/après pour la démo
+
+| Depuis le VLAN 80 | Sans ACL | Avec ACL |
+|---|---|---|
+| Ping de sa passerelle | OK | OK |
+| Ping du Windows Server | **OK** | Bloqué |
+| DNS (53) | **Ouvert** | Bloqué |
+| Kerberos (88) | **Ouvert** | Bloqué |
+| LDAP (389) | **Ouvert** | Bloqué |
+| Partage de fichiers (445) | **Ouvert** | Bloqué |
+| SSH du switch (22) | **Ouvert** | Bloqué |
+
+Son seul accès prévu, l'extranet en HTTPS, reste à tester quand le serveur Linux sera branché.
+
+## Dernier test : le PC d'administration
+Branchez votre Mac sur le **port 3**, puis :
+
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.10.1
+route -n get 10.20.20.10 | grep gateway
+ping -c 3 10.20.20.10
+nc -vz -G 3 10.20.20.10 445
+nc -vz -G 3 10.20.10.1 22
+```
+
+Attendu : la route affiche `10.20.10.1`, et **tout réussit**.
+
+Si c'est bon, il restera à enregistrer, en console :
+
+```
+write memory
+copy working certified
+```
+
+Attendez le résultat du port 3 avant de les taper. Envoyez-le-moi, et je mettrai ensuite à jour la doc, le cahier de bord et l'issue #11.
+
+</details>
+
+## Prompt 56 : 14/12/2026 à 16:28
+
+````text
+je suis sur le port 3 fais les commande
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je configure l'adaptateur pour le port 3, puis je lance les tests.
+
+**Le port 3 est validé : tout réussit avec les ACL actives.** J'ai configuré votre Mac en `10.20.10.50`, et la route passe bien par le câble.
+
+| Test depuis le PC d'administration | Résultat |
+|---|---|
+| Ping du switch et du Windows Server | OK (3 sur 3) |
+| Serveur : 53, 389, 445 | Ouvert |
+| SSH du switch (port 22) | Ouvert |
+
+## Bilan des ACL
+
+| Profil testé | Résultat |
+|---|---|
+| Poste de l'Accueil (port 5) | DHCP et serveur OK, administration du switch bloquée |
+| Partenaire externe (port 47) | Tout est bloqué, sauf le ping de sa passerelle |
+| PC d'administration (port 3) | Accès complet au switch et au serveur |
+
+**Pas encore testé :** l'intranet, l'extranet et les flux du serveur Linux (pas encore branché), les imprimantes, ainsi que les VLAN 50 et 60 depuis l'activation.
+
+## Il reste à enregistrer
+Pour l'instant, un redémarrage du switch effacerait les ACL. Si vous êtes d'accord, je ferai ceci :
+1. Taper `write memory`, puis `copy working certified` dans votre console.
+2. Vérifier que le switch affiche `CERTIFIED` et `SYNCHRONIZED`.
+3. Ajouter les deux nouvelles règles à `config_switch.md`, noter le problème du ping dans le cahier de bord et régénérer le journal IA.
+4. Publier le tout sur la branche `feature/config-switch` et mettre à jour l'issue #11.
+
+Je laisserai l'issue #11 ouverte tant que l'intranet et l'extranet ne sont pas testés.
+
+Voulez-vous que j'enregistre les ACL sur le switch avec `write memory` et `copy working certified`, puis que je publie la doc et mette à jour l'issue #11 sur GitHub ?
+
+</details>
+
+## Prompt 57 : 14/12/2026 à 16:31
+
+````text
+J'ai write memory + copy working certified
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie l'enregistrement sur le switch et je regarde les docs à mettre à jour.
+
+L'enregistrement est confirmé : les 19 règles sont dans la configuration, certifiée et synchronisée. Je mets à jour la doc, le cahier de bord, le journal et l'issue #11.
+
+Aucune donnée privée n'a été trouvée : c'est mon contrôle qui s'arrêtait à tort. Je le refais correctement, puis je publie.
+
+**Les ACL sont en place.** Les 19 règles sont enregistrées sur le switch, qui affiche `CERTIFIED` et `SYNCHRONIZED`. J'ai aussi comparé la doc avec la configuration du switch : services, conditions et règles sont identiques.
+
+## Ce que j'ai publié (commit `719aa33`)
+- **`config_switch.md`** : les deux nouvelles règles et les résultats des tests.
+- **`cahier_de_bord.md`** : l'entrée 15, avec le problème du ping, sa solution et votre tableau avant/après.
+- **`plan_adressage.md`** : une ligne sur le filtrage de ce que le switch envoie lui-même.
+- **`journal_ia.md`** : 57 prompts. Le script avait ajouté par erreur un résumé automatique contenant votre nom et le message à garder hors du journal. Je l'ai vu **avant** la publication, et le script est corrigé.
+
+## Ce qui reste sur l'issue #11
+Je la laisse ouverte, car il manque trois tests :
+- **Intranet, extranet et flux du serveur Linux**, quand il sera branché sur le port 2.
+- **Accès à une imprimante**, ou à un PC qui en joue le rôle.
+- **DHCP dans les VLAN 50 et 60**, ports 16 et 28. Vous pouvez le faire dès maintenant, en 2 minutes.
+
+## À savoir expliquer demain
+1. **L'ordre compte :** le switch applique la règle de plus haute priorité qui correspond. `r_bloque` (100) passe en dernier et bloque le reste.
+2. **Pas de suivi des connexions :** il faut autoriser aussi les réponses, avec `established` pour TCP et les ports sources du serveur pour UDP.
+3. **Le switch est filtré aussi :** c'est le problème rencontré aujourd'hui, et un bon exemple à raconter.
+
+**Un point à vérifier avant l'évaluation :** le switch n'a jamais été redémarré depuis sa configuration. Faites-le ce soir plutôt que demain : débranchez-le, rebranchez-le, attendez quelques minutes, puis vérifiez avec `show vlan` et `show active policy rule`.
+
+La prochaine tâche est le **schéma réseau (#12)**, à rendre vendredi. Je peux le préparer pendant que vous faites le redémarrage et le test DHCP.
+
+</details>
+
+## Prompt 58 : 14/12/2026 à 16:35
+
+````text
+Fais un petit script au cas ou on pert la config non ?
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Bonne idée. Je récupère d'abord la vraie configuration complète du switch, pour que la sauvegarde corresponde exactement à ce qui tourne.
+
+</details>
+
+## Prompt 59 : 14/12/2026 à 16:36
+
+````text
+je me suis reconnecter
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Parfait. Je lis la configuration complète, en visant bien votre session et pas mes faux switchs de test.
+
+Le script marche : 112 commandes envoyées à l'identique au faux switch, et arrêt immédiat à la première erreur. Je complète la doc, je la compare à la vraie configuration, puis je publie.
+
+**Le script de secours est prêt et publié** (commit `99b27f8`) : [`docs/switch/restaurer_switch.py`](https://github.com/XELAEYORVED/G4_projetinter/blob/feature/config-switch/docs/switch/restaurer_switch.py). Il renvoie toute la configuration par la console : VLAN, ports, adresses IP, DHCP, SSH et ACL, soit 113 commandes.
+
+## En cas de perte
+1. Branchez la console, ouvrez `screen` et connectez-vous. Sur un switch remis à zéro, c'est `admin` / `switch`.
+2. Laissez cette fenêtre ouverte. Dans une **autre** fenêtre, depuis le dossier du dépôt :
+   ```
+   python3 docs/switch/restaurer_switch.py --envoyer
+   ```
+3. Changez le mot de passe avec `password`, puis faites les tests.
+4. Enregistrez avec `write memory`, puis `copy working certified`.
+
+Sans `--envoyer`, il affiche seulement les commandes. Vous pouvez alors les coller à la main, par exemple dans PuTTY sur Windows.
+
+## Ce que j'ai vérifié
+- **Sur un faux switch :** toutes les commandes arrivent dans l'ordre, et le script s'arrête à la première erreur.
+- **Par rapport à votre vrai switch :** toutes les commandes de la doc y sont, sauf le nom. Le reste de sa configuration correspond à des réglages que nous n'avons jamais modifiés.
+- **Pas testé :** une vraie restauration sur un switch remis à zéro. Je ne vous conseille pas d'essayer la veille de l'évaluation.
+
+Le script lit `config_switch.md` : si vous changez la configuration, mettez la doc à jour et il suivra. Il ne contient pas le mot de passe, donc **notez-le en lieu sûr**.
+
+## Deux choses à faire ce soir
+- **Le nom du switch :** il s'appelle encore `SW-L3-Lukaku`, alors que la doc dit `SW-L3`. Pour le corriger :
+  ```
+  system name SW-L3
+  write memory
+  copy working certified
+  ```
+- **Le test de redémarrage**, une fois le nom enregistré. Si tout revient, vous n'aurez pas besoin du script.
+
+</details>
+
+## Prompt 60 : 14/12/2026 à 16:43
+
+````text
+redemarage fais redonne moi la commande pour me co avec le scree,
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+```
+screen /dev/cu.usbserial-1140 9600
+```
+
+Appuyez sur **Entrée** pour afficher `login :`, puis connectez-vous avec `admin` et votre nouveau mot de passe. N'utilisez pas Retour arrière pendant la saisie.
+
+**Si ça affiche `Resource busy` ou se ferme tout de suite**, l'ancienne session est encore ouverte. Reprenez-la avec :
+```
+screen -d -r
+```
+
+Une fois connecté, vérifiez que tout est revenu :
+```
+show running-directory
+show vlan
+show ip interface
+show active policy rule
+```
+
+| Commande | Attendu |
+|---|---|
+| `show running-directory` | `CERTIFIED` et `SYNCHRONIZED` |
+| `show vlan` | Les VLAN 10 à 80 et le 999 |
+| `show ip interface` | 8 adresses en `.1`, `UP` seulement là où une machine est branchée |
+| `show active policy rule` | Les 19 règles, de `r_admin` à `r_bloque` |
+
+Dites-moi quand vous êtes connecté, et je peux faire ces vérifications à votre place.
+
+</details>
+
+## Prompt 61 : 14/12/2026 à 16:45
+
+````text
+CONFIGURATION STATUS
+   Running CMM              : PRIMARY,
+   CMM Mode                 : MONO CMM,
+   Current CMM Slot         : 1,
+   Running configuration    : WORKING,
+   Certify/Restore Status   : CERTIFIED
+SYNCHRONIZATION STATUS
+   Running Configuration    : SYNCHRONIZED,
+
+
+ 
+
+
+show vlan
+                              stree                 mble   src        
+ vlan  type  admin   oper   1x1   flat   auth   ip   tag   lrn   name
+-----+-----+------+------+------+------+----+-----+-----+------+----------
+   1    std   on    off     on    on     off   off   off     on   VLAN 1                          
+  10    std   on     on     on    on     off    on   off     on   MGMT                            
+  20    std   on    off     on    on     off    on   off     on   SERVEURS                        
+  30    std   on    off     on    on     off    on   off     on   DMZ                             
+  40    std   on    off     on    on     off    on   off     on   ACCUEIL                         
+  50    std   on    off     on    on     off    on   off     on   ASSEMBLAGE                      
+  60    std   on    off     on    on     off    on   off     on   RESERVE                         
+  70    std   on    off     on    on     off    on   off     on   IMPRIMANTES                     
+  80    std   on    off     on    on     off    on   off     on   EXTERNE                         
+ 999    std  off    off     on    on     off   off   off     on   INUTILISE     
+
+
+ 
+
+
+show ip interface
+Total 9 interfaces
+             Name                   IP Address     Subnet Mask   Status Forward  Device
+--------------------------------+---------------+---------------+------+-------+--------
+ACCUEIL                          10.20.40.1      255.255.255.0     DOWN      NO vlan 40 
+ASSEMBLAGE                       10.20.50.1      255.255.255.0     DOWN      NO vlan 50 
+DMZ                              10.20.30.1      255.255.255.0     DOWN      NO vlan 30 
+EXTERNE                          10.20.80.1      255.255.255.0     DOWN      NO vlan 80 
+IMPRIMANTES                      10.20.70.1      255.255.255.0     DOWN      NO vlan 70 
+Loopback                         127.0.0.1       255.0.0.0           UP      NO Loopback
+MGMT                             10.20.10.1      255.255.255.0       UP     YES vlan 10 
+RESERVE                          10.20.60.1      255.255.255.0     DOWN      NO vlan 60 
+SERVEURS                         10.20.20.1      255.255.255.0     DOWN      NO vlan 20 
+
+
+ 
+
+
+show active policy rule
+             Policy               From  Prec Enab  Act Refl Log Trap Save Def Acc   Matches
+ r_admin                           cli  1000  Yes  Yes   No  No  Yes  Yes Yes  No        11
+  (L2/3):                          c_admin -> autorise
+ r_ping_admin                      cli   995  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                     c_ping_admin -> autorise
+ r_retour_tcp                      cli   990  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                     c_retour_tcp -> autorise
+ r_retour_ad                       cli   985  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                      c_retour_ad -> autorise
+ r_gestion                         cli   980  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                        c_gestion -> bloque
+ r_sw_ping                         cli   978  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                        c_sw_ping -> autorise
+ r_sw_dhcp                         cli   977  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                        c_sw_dhcp -> autorise
+ r_ping_gw                         cli   970  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                        c_ping_gw -> autorise
+ r_vlan10                          cli   960  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                         c_vlan10 -> autorise
+ r_postes_adt                      cli   900  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                     c_postes_adt -> autorise
+ r_postes_adu                      cli   895  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                     c_postes_adu -> autorise
+ r_postes_intra                    cli   890  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                   c_postes_intra -> autorise
+ r_postes_impr                     cli   885  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                    c_postes_impr -> autorise
+ r_ext_extra                       cli   800  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                      c_ext_extra -> autorise
+ r_lin_ldaps                       cli   700  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                      c_lin_ldaps -> autorise
+ r_lin_dnst                        cli   695  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                       c_lin_dnst -> autorise
+ r_lin_dnsu                        cli   690  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                       c_lin_dnsu -> autorise
+ r_lin_ntp                         cli   685  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                        c_lin_ntp -> autorise
+ r_bloque                          cli   100  Yes  Yes   No  No  Yes  Yes Yes  No         0
+  (L2/3):                         c_bloque -> bloque
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Tout est revenu : 19 règles, 8 adresses, les VLAN, et la configuration est certifiée. Je contrôle en lecture seule ce qui manque dans votre copie : ports, relais DHCP, services et nom.
+
+Ce « aucune différence » ne compte pas : rien n'a été envoyé, car l'écran n'affiche pas une invite vide. Je regarde pourquoi.
+
+**Le redémarrage est réussi : la configuration est bien revenue toute seule.**
+
+| Vérification | Résultat |
+|---|---|
+| Configuration | `CERTIFIED` et `SYNCHRONIZED` |
+| VLAN 10 à 80 et 999 | Tous présents, le 999 bien désactivé |
+| 8 adresses IP en `.1` | Toutes présentes |
+| ACL | **19 règles sur 19** actives |
+| Ping du Mac vers `10.20.10.1` | OK (2 sur 2) |
+
+Les `DOWN` viennent des VLAN où rien n'est actif. Seul votre Mac est vu sur le VLAN 10. **Le VLAN 20 est aussi `DOWN`** : le Windows Server est donc éteint ou débranché. Rebranchez-le sur le port 1 avant la démo.
+
+## Il reste un contrôle
+Votre copie ne montre pas les ports, le relais DHCP, les services (Telnet, FTP et HTTP coupés) ni le nom du switch. J'ai voulu les vérifier, mais une commande `show active policy rule` est tapée dans votre console sans être validée. Je n'ai donc rien envoyé.
+
+**Appuyez sur Entrée** dans la console, attendez l'invite `->` vide, puis dites-moi « ok ». Je comparerai toute la configuration avec celle d'avant le redémarrage, en lecture seule, puis je noterai le test dans le cahier de bord.
+
+**Avez-vous renommé le switch ?** Si ce n'est pas fait, vous pouvez en profiter :
+```
+system name SW-L3
+write memory
+copy working certified
+```
+
+</details>
+
+## Prompt 62 : 14/12/2026 à 16:46
+
+````text
+oui renome et ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je compare toute la configuration avec celle d'avant le redémarrage.
+
+Contrôle parfait : la seule différence est le nouveau nom, et il est bien enregistré. Je le note dans le cahier de bord et je publie.
+
+**Le switch est prêt pour demain.** Après le redémarrage, la configuration complète est identique à celle d'avant, sauf le nom : il s'appelle maintenant `SW-L3`, et c'est bien enregistré. Le test est noté dans le cahier de bord (entrée 17, commit `8e51b5b`).
+
+## Petit défaut trouvé : l'horloge
+Le switch se croit le **31 décembre 2000**. Ça ne gêne pas le réseau, mais les dates de ses journaux sont fausses, et un professeur peut le remarquer. Pour la régler, dans la console :
+
+```
+system timezone CET
+system date 12/14/2026
+system time HH:MM:00
+```
+
+Remplacez `HH:MM` par l'heure actuelle. La date est au format américain : mois/jour/année. Elle pourrait se perdre à la prochaine coupure de courant, donc revérifiez-la demain avec `show system`.
+
+## Avant l'évaluation
+- [ ] **Windows Server** allumé et rebranché sur le **port 1** (le VLAN 20 était `DOWN` tout à l'heure).
+- [ ] **DHCP dans les VLAN 50 et 60** avec les ACL : votre Mac en automatique sur les ports 16 et 28.
+- [ ] **Serveur Linux** sur le **port 2**, s'il est prêt : il permettra de tester l'intranet et l'extranet.
+- [ ] **Vos captures** du test avant/après depuis le port 47.
+
+## La suite
+L'US est toujours à **6 tâches sur 9** : #11 attend surtout le serveur Linux, #13 continue jusqu'à la fin du projet, et il reste le **schéma réseau (#12)**, à rendre vendredi.
+
+Je vous propose de commencer le schéma maintenant, avec les VLAN, les adresses, les ports et les flux autorisés. Il vous servira aussi de support demain pour expliquer l'architecture. Dites « ok schéma » et je m'y mets.
+
+</details>
+
+## Prompt 63 : 14/12/2026 à 16:50
+
+````text
+show system
+System:
+  Description:  Alcatel-Lucent OS6450-P48L 6.6.5.77.R02 Service Release, April 20, 2015.,
+  Object ID:    1.3.6.1.4.1.6486.800.1.1.2.1.12.1.13,
+  Up Time:      0 days 0 hours 8 minutes and 59 seconds,
+  Contact:      Alcatel-Lucent, http://alcatel-lucent.com/wps/portal/enterprise,
+  Name:         SW-L3,
+  Location:     Unknown,
+  Services:     72,
+  Date & Time:  MON DEC 14 2026  16:50:14 (CET)
+
+Flash Space:
+    Primary CMM:
+      Available (bytes):  55652352,
+      Comments         :  None
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**L'horloge est bonne :** lundi 14 décembre 2026, 16:50 (CET), et le nom `SW-L3` est bien affiché.
+
+Le fuseau horaire fait partie de la configuration, donc enregistrez une dernière fois :
+
+```
+write memory
+copy working certified
+```
+
+La date et l'heure, elles, ne sont pas dans cette sauvegarde. Si le switch est débranché d'ici demain, vérifiez-les avec `show system` avant l'évaluation.
+
+Le cahier de bord indique encore que l'horloge est à corriger. Je le mettrai à jour à la prochaine publication, et j'ajouterai le fuseau horaire à `config_switch.md` pour que le script de restauration le reprenne aussi.
+
+**Côté switch, il ne reste que les tests qui dépendent d'autres machines :** le DHCP dans les VLAN 50 et 60 (Windows Server), l'intranet et l'extranet (serveur Linux), et une imprimante.
+
+La suite est le **schéma réseau (#12)**. Dites « ok schéma » et je le commence.
+
+</details>
+
+## Prompt 64 : 14/12/2026 à 16:53
+
+````text
+Vasi liste moi tout les testes encore a faire
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+# Tests restants
+
+## 1. Faisables dès que le Windows Server est sur le port 1
+
+| # | Test | Votre Mac | Attendu |
+|---|---|---|---|
+| 1 | DHCP Assemblage avec ACL | Port 16, en automatique | Adresse `10.20.50.x` |
+| 2 | DHCP Réserve avec ACL | Port 28, en automatique | Adresse `10.20.60.x` |
+| 3 | Serveur joignable après le redémarrage | Ports 16 et 28 | `nc -vz -G 3 10.20.20.10 445` réussit |
+
+Pour le port 16 (sur le port 28, remplacez `50.1` par `60.1`) :
+```
+sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.50.1
+ipconfig getifaddr en5
+nc -vz -G 3 10.20.20.10 445
+```
+
+## 2. Avec un deuxième PC
+
+| # | Test | Montage | Attendu |
+|---|---|---|---|
+| 4 | Isolement entre départements | Mac port 5, PC Windows port 16 : `nc` vers le port 135 du PC | **Bloqué** |
+| 5 | Même test depuis l'administration | Mac port 3, en `10.20.10.50` | Réussit |
+| 6 | Impression | Mac port 5, imprimante ou PC en `10.20.70.11` sur le port 40 : `nc` vers le port 9100 | Réussit |
+
+Le test 5 prouve que c'est bien l'ACL qui bloque le 4, et pas le pare-feu du PC. Pour le 6, quelque chose doit écouter sur le port 9100.
+
+## 3. Avec le serveur Linux sur le port 2
+Il lui faut les adresses `10.20.30.10` et `10.20.30.20`, la passerelle `10.20.30.1`, et les deux sites en HTTPS.
+
+| # | Depuis | Vers | Attendu |
+|---|---|---|---|
+| 7 | Accueil (port 5) | Intranet, `10.20.30.20:443` | Réussit |
+| 8 | Accueil (port 5) | Extranet, `10.20.30.10:443` | **Bloqué** |
+| 9 | Externe (port 47) | Extranet, `10.20.30.10:443` | Réussit |
+| 10 | Externe (port 47) | Intranet, `10.20.30.20:443` | **Bloqué** |
+| 11 | Administration (port 3) | SSH, `10.20.30.10:22` | Réussit |
+| 12 | Accueil (port 5) | MySQL, `10.20.30.20:3306` | **Bloqué** |
+| 13 | Serveur Linux | Windows Server : 53 et 636 | Réussit |
+| 14 | Serveur Linux | Windows Server : 445 | **Bloqué** |
+
+- **Les 9 et 10 sont les plus importants** pour la démo : le partenaire voit l'extranet, mais pas l'intranet.
+- **Le 12 échouera de toute façon**, car MySQL n'écoute que sur le serveur lui-même. Il ne prouve donc rien sur l'ACL.
+- **Le 13 sur le port 636** demande un certificat LDAPS sur le Windows Server.
+
+## Par où commencer
+Ce soir : **1, 2 et 3**, puis **4 et 5** si un camarade a son PC. Les tests 7 à 14 dépendent de l'issue #15, donc demandez où elle en est.
+
+Avant chaque test, vérifiez la route : `route -n get 10.20.20.10 | grep interface` doit afficher `en5`. Sinon, coupez le Wi-Fi.
+
+Envoyez-moi les résultats au fur et à mesure, et je mettrai à jour la doc et l'issue #11.
+
+</details>
+
+## Prompt 65 : 14/12/2026 à 16:57
+
+````text
+~ sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.50.1 
+➜  ~ ipconfig getifaddr en5
+10.20.50.100
+➜  ~ nc -vz -G 3 10.20.20.10 445
+Connection to 10.20.20.10 port 445 [tcp/microsoft-ds] succeeded!
+
+
+ 
+
+
+➜  ~ sudo networksetup -setdhcp "USB 10/100/1000 LAN"                                             
+➜  ~ sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.50.1
+➜  ~ ipconfig getifaddr en5
+10.20.60.100
+➜  ~  nc -vz -G 3 10.20.20.10 445
+nc: connectx to 10.20.20.10 port 445 (tcp) failed: Network is unreachable
+➜  ~ nc -vz -G 3 10.20.20.10 445 
+nc: connectx to 10.20.20.10 port 445 (tcp) failed: Network is unreachable
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le port 16 est bon. Sur le port 28, la route pointe encore vers `10.20.50.1`, la passerelle de l'autre VLAN. Je vérifie que c'est bien la seule cause, et que le bail est récent.
+
+**Les deux tests DHCP sont validés avec les ACL.** Sur le port 28, il reste une petite erreur de route sur votre Mac ; rien n'indique un problème côté switch.
+
+| Test | Résultat |
+|---|---|
+| 1. DHCP Assemblage (port 16) | OK : `10.20.50.100` |
+| 2. DHCP Réserve (port 28) | OK : `10.20.60.100`, bail de 16:56:21 donné par le Windows Server via le relais |
+| 3. Serveur depuis le port 16 | OK : 445 ouvert |
+| 3. Serveur depuis le port 28 | **À refaire** |
+
+**La cause :** vous avez gardé `10.20.50.1` dans la commande de route. C'est la passerelle de l'Assemblage, que votre Mac ne peut pas atteindre depuis la Réserve, d'où `Network is unreachable`. Il faut `10.20.60.1`, qui répond bien au ping :
+
+```
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.60.1
+nc -vz -G 3 10.20.20.10 445
+```
+
+Attendu : `succeeded`.
+
+Au passage, SSH vers le switch (`10.20.60.1`) ne répond pas depuis la Réserve : c'est ce que les ACL doivent faire.
+
+**Ensuite, si un camarade a son PC Windows**, enchaînez avec les tests 4 et 5. Il se branche sur le **port 16** en automatique, et vous sur le **port 5**. Envoyez-moi l'adresse qu'il reçoit, et je vous donnerai les commandes exactes.
+
+</details>
+
+## Prompt 66 : 14/12/2026 à 16:57
+
+````text
+c'est bon j'avais oublie de changer le 50 en 60
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Parfait. Je confirme de mon côté, puis je note les tests et l'horloge dans la doc.
+
+**Les tests 1, 2 et 3 sont terminés.** Depuis la Réserve aussi, le Windows Server répond (ports 445 et 53) et l'accès SSH au switch est bloqué. Les trois départements sont donc validés avec les ACL.
+
+J'ai mis à jour la doc, le script de restauration (fuseau horaire ajouté), le journal IA et l'issue #11 (commit `46812e3`).
+
+**Un point à confirmer :** avez-vous enregistré après avoir réglé le fuseau horaire ? La console s'est déconnectée, donc je n'ai pas pu vérifier. Dans le doute, reconnectez-vous et tapez :
+```
+write memory
+copy working certified
+```
+
+## Ce qu'il reste
+
+| Tests | Il faut |
+|---|---|
+| 4 et 5 : isolement entre départements | Un camarade avec un PC Windows |
+| 6 : impression | Une imprimante, ou un PC sur le port 40 |
+| 7 à 14 : intranet, extranet, flux Linux | Le serveur Linux sur le port 2 |
+
+**Pour les tests 4 et 5**, votre camarade se branche sur le **port 16** en automatique. Si son adresse est `10.20.50.100` :
+
+1. **Vous sur le port 3**, en `10.20.10.50` :
+   ```
+   nc -vz -G 3 10.20.50.100 135
+   ```
+   Attendu : **réussit**. Si ça échoue, son pare-feu bloque, et le test suivant ne prouverait rien.
+
+2. **Vous sur le port 5**, en automatique, avec la route vers `10.20.40.1` : même commande. Attendu : **échoue**.
+
+Si personne n'est disponible, on peut passer au **schéma réseau (#12)** : dites « ok schéma ».
+
+</details>
+
+## Prompt 67 : 14/12/2026 à 17:00
+
+````text
+sur le port 16 se sera un mac il faut des commandes
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+C'est même plus simple. Comme un Mac n'a pas le port 135 de Windows, il va ouvrir un port de test, le **8000**.
+
+## 1. Sur le Mac de votre camarade (port 16)
+
+**Couper le Wi-Fi** : tout passera par le câble, sans route à ajouter. L'adaptateur doit être en DHCP (automatique), ce qui est le réglage par défaut.
+
+Dans le Terminal :
+```
+ifconfig | grep "10.20.50"
+nc -lk 8000
+```
+
+- La première commande affiche son adresse, par exemple `10.20.50.101`.
+- La deuxième attend les connexions. Elle n'affiche rien, c'est normal : il faut **laisser la fenêtre ouverte**. Si macOS demande d'autoriser les connexions entrantes, accepter.
+
+Dans les commandes suivantes, remplacez `10.20.50.101` par son adresse.
+
+## 2. Vous sur le port 3 (administration)
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.10.1
+nc -vz -G 3 10.20.50.101 8000
+```
+Attendu : **`succeeded`**. Sinon, arrêtez-vous là : le problème vient du Mac de votre camarade (pare-feu, Wi-Fi ou `nc` fermé), et le test suivant ne prouverait rien.
+
+## 3. Vous sur le port 5 (Accueil)
+```
+sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.40.1
+ipconfig getifaddr en5
+nc -vz -G 3 10.20.20.10 445
+nc -vz -G 3 10.20.50.101 8000
+```
+
+| Commande | Attendu |
+|---|---|
+| `getifaddr` | `10.20.40.x` |
+| Serveur, port 445 | **Réussit** : votre connexion marche |
+| Mac du camarade, port 8000 | **Échoue** (`timed out`) : l'ACL bloque |
+
+Si les trois résultats sont bons, l'isolement entre départements est prouvé. Votre camarade arrête ensuite `nc` avec **Ctrl + C** et rallume son Wi-Fi.
+
+Envoyez-moi les résultats des étapes 2 et 3.
+
+</details>
+
+## Prompt 68 : 14/12/2026 à 17:01
+
+````text
+comment faire la bar droite sur mac
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Sur un clavier Mac français ou belge : **Option (⌥) + Maj (⇧) + L** donne `|`.
+
+Si ça ne marche pas sur votre clavier belge, essayez **Option (⌥) + &** (la touche 1).
+
+Vous pouvez aussi vous en passer. Sur le Mac de votre camarade, tapez simplement :
+
+```
+ifconfig
+```
+
+Puis cherchez la ligne `inet 10.20.50.…` : c'est son adresse.
+
+</details>
+
+## Prompt 69 : 14/12/2026 à 17:04
+
+````text
+il a pas la route 10.10.10.255
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Si `ifconfig` affiche `10.10.10.255`, son Mac n'est pas sur le bon réseau. Il a sans doute gardé une **adresse fixe** d'un ancien réglage en `10.10.10.x`, alors qu'il doit recevoir une adresse en `10.20.50.x`. Il n'a pas de route à ajouter.
+
+**À faire sur son Mac, Wi-Fi coupé et câble sur le port 16 :**
+
+1. Trouver le nom de son adaptateur :
+   ```
+   networksetup -listallnetworkservices
+   ```
+   C'est souvent `USB 10/100/1000 LAN`, comme chez vous.
+
+2. Le remettre en automatique, avec le bon nom entre guillemets :
+   ```
+   sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+   ```
+
+3. Attendre 20 secondes, puis vérifier :
+   ```
+   networksetup -getinfo "USB 10/100/1000 LAN"
+   ```
+
+| Ligne | Attendu |
+|---|---|
+| Première ligne | `DHCP Configuration` |
+| `IP address` | `10.20.50.x` |
+| `Router` | `10.20.50.1` |
+
+**Si l'adresse n'est pas bonne :**
+- **`169.254.x.x` ou rien :** le Windows Server ne répond pas, ou le câble n'est pas sur le port 16.
+- **Toujours `10.10.x.x` :** ce n'est pas le bon adaptateur, ou le Wi-Fi est encore allumé.
+
+Quand il a son adresse en `10.20.50.x`, il lance `nc -lk 8000` et vous passez au test depuis le port 3.
+
+Si ça bloque, collez-moi ce qu'affiche `networksetup -getinfo`.
+
+</details>
+
+## Prompt 70 : 14/12/2026 à 17:07
+
+````text
+nc -lk 8000 marche pas
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Laissez tomber `nc`, **le ping suffit** : un Mac y répond par défaut, donc votre camarade n'a **rien à lancer**. Il reste sur le port 16, Wi-Fi coupé, avec son adresse en `10.20.50.x`.
+
+*(Si `nc -lk 8000` n'affichait rien, c'était en fait normal : il attendait une connexion.)*
+
+Remplacez `10.20.50.101` par son adresse.
+
+**1. Vous sur le port 3 :**
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.10.1
+ping -c 3 10.20.50.101
+```
+Attendu : **répond**.
+
+**2. Vous sur le port 5 :**
+```
+sudo networksetup -setdhcp "USB 10/100/1000 LAN"
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.40.1
+ipconfig getifaddr en5
+ping -c 3 10.20.40.1
+ping -c 3 10.20.50.101
+```
+
+| Commande | Attendu |
+|---|---|
+| `getifaddr` | `10.20.40.x` |
+| Ping de votre passerelle | **Répond** |
+| Ping du Mac du camarade | **Échoue** : l'ACL bloque |
+
+Si le ping échoue **déjà sur le port 3**, le problème vient de son Mac : vérifiez son adresse, son Wi-Fi, et dans Réglages Système > Réseau > Coupe-feu > Options, que le **mode furtif** est désactivé.
+
+A-t-il bien une adresse en `10.20.50.x` maintenant ? Envoyez-la-moi avec le résultat du premier ping.
+
+</details>
+
+## Prompt 71 : 14/12/2026 à 17:09
+
+````text
+desactive les firewall du usb pour le connard windows serveur arrete de me faire chier
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je n'ai pas accès au Windows Server depuis votre Mac, donc c'est à taper là-bas, dans **PowerShell en administrateur**.
+
+**1. Trouver le nom de la carte :**
+```
+Get-NetIPAddress -AddressFamily IPv4 | Select InterfaceAlias, IPAddress
+```
+Prenez le nom en face de `10.20.20.10` (souvent `Ethernet`). Si l'adaptateur USB est sur le PC qui héberge la VM, c'est quand même **dans la VM** qu'il faut le faire.
+
+**2. Couper le pare-feu sur cette carte seulement :**
+```
+Set-NetFirewallProfile -Profile Domain,Private,Public -DisabledInterfaceAliases "Ethernet"
+```
+
+**3. Le remettre après les tests :**
+```
+Set-NetFirewallProfile -Profile Domain,Private,Public -DisabledInterfaceAliases NotConfigured
+```
+Ne le laissez pas coupé pour demain : sur un contrôleur de domaine, ça se verrait à l'audit.
+
+**Si c'est juste le ping qui bloque**, cette ligne suffit, sans rien couper :
+```
+New-NetFirewallRule -DisplayName "Ping" -Protocol ICMPv4 -IcmpType 8 -Action Allow
+```
+
+**Attention, ce n'est peut-être pas le pare-feu :** avec les ACL, le Windows Server ne peut pinguer que votre Mac en `10.20.10.50` et les passerelles. Vers les autres postes, c'est le switch qui bloque, et c'est voulu.
+
+Et pour le test avec votre camarade, le Windows Server ne sert qu'à lui donner son adresse. Si c'est là que ça coince, dites-moi ce qui ne marche pas exactement : quelle machine, quel port et quel message.
+
+</details>
+
+## Prompt 72 : 14/12/2026 à 17:10
+
+````text
+non mais il peut pas me ping et tu m'avais donner une commande pour que ca marche
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+La commande d'avant, c'était la **route sur votre Mac**. Je regarde où vous êtes branché et ce qui coince.
+
+**Votre Mac est bon : c'est le switch qui bloque le ping, et c'est voulu.** Vous êtes sur le **port 5** (Accueil, `10.20.40.100`), et les ACL interdisent les pings entre les machines de VLAN différents.
+
+| Vérification sur votre Mac | Résultat |
+|---|---|
+| Route vers `10.20.0.0` | Bonne (`10.20.40.1`, par le câble) |
+| Pare-feu | Désactivé |
+| Passerelle | Répond |
+| Windows Server, port 445 | Ouvert |
+| Ping du Windows Server | Bloqué par l'ACL |
+
+La commande d'avant réglait un problème de route, **quand les ACL n'existaient pas encore**. Ce n'est plus ça, et couper le pare-feu de Windows n'y changera rien. S'il est déjà coupé, remettez-le.
+
+**Pour qu'il puisse vous pinguer**, passez sur le **port 3**, en PC d'administration, le seul que les autres machines peuvent pinguer :
+```
+sudo networksetup -setmanual "USB 10/100/1000 LAN" 10.20.10.50 255.255.255.0 10.20.10.1
+sudo networksetup -setadditionalroutes "USB 10/100/1000 LAN" 10.20.0.0 255.255.0.0 10.20.10.1
+```
+Il fait ensuite `ping 10.20.10.50`.
+
+**Si « il » est votre camarade sur le port 16**, son échec est justement le résultat attendu du test d'isolement. Pour le valider, il faut seulement que ça marche depuis le port 3 :
+
+| Vous êtes sur | Ping entre vous deux | Attendu |
+|---|---|---|
+| Port 5 | Échoue | Conforme |
+| Port 3 | Doit répondre | À tester maintenant |
+
+Passez sur le port 3, refaites le ping et dites-moi si ça répond.
+
+</details>
+
+## Prompt 73 : 15/12/2026 à 09:20
+
+````text
+check la branche develop et lit le collaboration.md et realise tout ce que les taches de nicolas doit realiser et garde tout les promptes etc dans le journal ia
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je commence par regarder la branche develop et le fichier de collaboration.
+
+Nicolas a 4 features : fiche de fabrication + bon de retrait, documents, journal, parc. Je regarde l'environnement et le code existant.
+
+Docker est installé mais arrêté ; je l'utiliserai pour tester (PHP 8.3 + MySQL). Je passe sur `develop` et je lis le code.
+
+Docker tourne. Je monte un environnement de test (PHP 8.3 + MySQL 8) dans le scratchpad pendant que je code.
+
+</details>
+
+## Prompt 74 : 15/12/2026 à 08:01
+
+````text
+<command-name>/clear</command-name>
+            <command-message>clear</command-message>
+            <command-args></command-args>
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
+
+</details>
+
+## Prompt 75 : 15/12/2026 à 08:02
+
+````text
+check pourquoi je peux pas me co au switch
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie l'état de la connexion côté Mac (console série et réseau).
+
+Réseau OK (ping et port 22 répondent). Je regarde le banner SSH et le port série attendu par vos scripts.
+
+Le serveur SSH répond. Je teste aussi la console série (juste un retour chariot, sans rien envoyer d'autre).
+
+Le switch est joignable et répond des deux côtés. Je n'ai pas vu d'erreur de ta part, donc je ne sais pas encore laquelle des deux causes ci-dessous te bloque.
+
+**Ce que j'ai vérifié :**
+- **Réseau :** le Mac a bien `10.20.10.50` sur `en5`, avec la route `10.20/16`. Le ping vers `10.20.10.1` passe et le port 22 répond (`SSH-2.0-OpenSSH_5.0`).
+- **Console :** un retour chariot sur le port série renvoie bien `login :`.
+
+**Les deux causes probables :**
+
+1. **Le port série a changé de nom.** Il s'appelle maintenant `/dev/cu.usbserial-11310` et plus `-1140`, sans doute parce que le câble est branché sur un autre port USB. La commande notée dans `restaurer_switch.py` (ligne 7) et dans le cahier de bord ne trouve donc plus le port. Utilise :
+   ```
+   screen /dev/cu.usbserial-11310 9600
+   ```
+   Pour retrouver le nom la prochaine fois : `ls /dev/cu.usbserial*`.
+
+2. **Le `ssh` du Mac ne marche pas avec ce switch.** Il refuse sa clé `ssh-dss` (entrée 14 du cahier). Il faut passer par plink :
+   ```
+   plink -ssh admin@10.20.10.1
+   ```
+   Après plusieurs essais ratés, le switch refuse aussi les connexions pendant un moment. Attends un peu avant de réessayer.
+
+Si aucune des deux ne marche, colle-moi la commande que tu tapes et le message d'erreur.
+
+Je peux aussi faire en sorte que `restaurer_switch.py` trouve le port tout seul au lieu de garder le nom en dur. Tu veux que je le fasse ?
+
+</details>
+
+## Prompt 76 : 15/12/2026 à 08:04
+
+````text
+check si la config est toujours bonne
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Pour lire la config, il faut être connecté au switch, et je n'ai pas le mot de passe (il vaut mieux qu'il ne passe pas par ici). On peut faire comme `restaurer_switch.py` : tu te connectes, et j'envoie seulement des commandes `show` dans ta session.
+
+1. Dans un autre terminal, ouvre la console :
+   ```
+   screen /dev/cu.usbserial-11310 9600
+   ```
+2. Connecte-toi jusqu'à l'invite `->`. N'utilise pas Retour arrière : en cas de faute de frappe, recommence le login.
+3. Laisse la fenêtre ouverte et dis-moi « c'est bon ».
+
+Ensuite, j'envoie dans cette session `show running-directory`, `show configuration snapshot all`, `show vlan port`, `show ip interface`, `show ip helper`, `show active policy rule` et `show system`. Je les compare à `docs/switch/config_switch.md` et à l'état noté dans le cahier de bord : 9 VLAN, 8 adresses IP, relais DHCP, 19 règles ACL, `CERTIFIED`/`SYNCHRONIZED`, nom `SW-L3` et horloge. Je n'envoie que des `show` : aucune modification, aucun `write memory`.
+
+</details>
+
+## Prompt 77 : 15/12/2026 à 08:04
+
+````text
+c'est bon
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Invite `->` présente. J'envoie les `show` et j'enregistre la sortie.
+
+La config est bien en place. Je la compare maintenant ligne par ligne avec `docs/switch/config_switch.md`.
+
+La config sur le switch est la bonne. Elle correspond à `docs/switch/config_switch.md`, elle est enregistrée et elle sera rechargée au prochain démarrage.
+
+**Ce que j'ai vérifié** (uniquement des commandes `show`, rien n'a été modifié) :
+- **Enregistrement :** `show running-directory` affiche `WORKING`, `CERTIFIED` et `SYNCHRONIZED`.
+- **VLAN et ports :** les 10 VLAN et les ports 1/1 à 1/50 sont attribués comme dans le doc. Le VLAN 999 est désactivé et les ports 1/49-50 sont en `admin down`.
+- **Adresses IP :** les 8 interfaces sont là, de `10.20.10.1` à `10.20.80.1`.
+- **Relais DHCP :** il est actif pour les VLAN 40, 50 et 60 vers `10.20.20.10`.
+- **ACL :** les 19 règles sont actives après `qos apply`. Leurs compteurs bougent : `r_admin` en est à 24, `r_retour_tcp` à 15.
+- **Administration :** SSH est activé, Telnet, FTP et HTTP sont coupés, et le nom est bien `SW-L3`.
+
+La comparaison automatique avec le doc ne trouve que des écarts d'écriture. Le switch affiche sur plusieurs lignes ce que le doc écrit en une seule, et il montre en plus des valeurs par défaut qu'on n'a jamais tapées (`bridge mode 1x1`, VLAN 1, etc.). Aucun réglage ne manque.
+
+**Deux choses à noter :**
+1. **Le switch a redémarré il y a environ 7 minutes, et l'horloge est revenue au 31 décembre 1999.** C'est le cas prévu dans l'entrée 17 du cahier (« à revérifier après chaque coupure »). La config est bien revenue seule, mais les dates des journaux du switch sont fausses tant que l'heure n'est pas réglée. L'horloge ne tient pas après une coupure de courant : sa pile est sans doute à plat.
+2. **Le service HTTPS (`secure-http`) et SNMP sont actifs sur le switch.** Les ACL bloquent l'accès à ces services depuis les autres VLAN, sauf pour PC-ADMIN. C'est quand même à citer dans l'audit.
+
+Tu es toujours connecté sur la console dans la fenêtre `screen`. Tape `exit` quand tu as fini.
+
+Je peux régler la date et l'heure du switch, puis ajouter une entrée au cahier de bord sur cette vérification, le redémarrage et l'horloge. Tu veux que je le fasse ?
+
+</details>
+
+## Prompt 78 : 15/12/2026 à 08:08
+
+````text
+oui tu peux remettre l'horloge + l'entrée
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+L'heure est réglée : `TUE DEC 15 2026 08:08:45 (CET)`, à quelques secondes près de l'heure du Mac. J'ajoute maintenant l'entrée au cahier.
+
+Le journal IA a été régénéré. Avant publication, je vérifie qu'il ne contient ni mot de passe ni donnée personnelle.
+
+J'ai remis l'horloge à l'heure et ajouté l'entrée au cahier.
+
+**Horloge :** j'ai réglé la date et l'heure avec `system date 12/15/2026` et `system time`, en reprenant l'heure du Mac. `show system` affiche maintenant `TUE DEC 15 2026 08:08:45 (CET)`, à quelques secondes de l'heure du Mac. Ce réglage n'a pas besoin de `write memory`. En revanche, l'horloge repartira en 1999 à la prochaine coupure de courant.
+
+**Cahier de bord :** dans `docs/switch/cahier_de_bord.md` :
+- J'ai ajouté l'entrée 18, « Vérification de la configuration après un redémarrage », datée du 15 décembre. Elle couvre le changement de nom du port série, le redémarrage, la comparaison de la config sans écart, le réglage de l'horloge et les services HTTPS et SNMP à citer dans l'audit.
+- Le titre du tableau d'état passe à « État au 15 décembre 2026 ».
+
+**Journal IA :** il est régénéré (77 prompts). J'ai relu les nouvelles lignes : elles ne contiennent ni mot de passe ni donnée personnelle.
+
+Je n'ai rien commité : les deux fichiers sont modifiés sur `feature/config-switch`, en attente. Tu es toujours connecté sur la console dans `screen` : tape `exit` pour te déconnecter.
+
+</details>
+
+## Prompt 79 : 15/12/2026 à 08:14
+
+````text
+Tu peux faire le schema le schema reseau en svg pour que ce soit bien propre avec des petites expliquation en dessus et tu mets tout dans un .md
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le rendu est propre. Je mets le SVG et le `.md` dans `docs/switch/`.
+
+J'ai fait le schéma réseau et la page qui l'explique, dans `docs/switch/`. J'ai vérifié le rendu en le convertissant en image : il est propre, le texte ne déborde nulle part.
+
+- **`schema_reseau.md`** : de courtes explications au-dessus du schéma. Elles disent comment le lire (un cadre = un VLAN, serveurs en haut, départements en bas, switch au centre) et quels échanges sont autorisés entre les VLAN, puis le schéma vient en dessous.
+- **`schema_reseau.svg`** : le switch SW-L3 est au centre, avec ses quatre rôles : routage, relais DHCP, ACL et administration. Les 8 VLAN sont autour, chacun avec sa couleur, sa plage d'adresses, ses machines et ses ports. Tout vient de la config relevée ce matin et du plan d'adressage.
+
+**Une différence avec ta demande :** le schéma est dans un fichier `.svg` à part, et le `.md` l'affiche comme une image. GitHub n'affiche pas un SVG écrit directement dans un `.md`, il faut donc un fichier séparé. Sur GitHub, le schéma apparaît bien dans la page.
+
+J'ai aussi ajouté un lien vers le schéma dans les « Documents liés » du cahier de bord, et régénéré le journal IA (78 prompts).
+
+Rien n'est commité : `cahier_de_bord.md` et `journal_ia.md` sont modifiés, et les deux nouveaux fichiers sont en attente sur `feature/config-switch`.
+
+</details>
+
+## Prompt 80 : 15/12/2026 à 08:16
+
+````text
+le svg tu pouvais le mettre dans le .md
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je n'ai pas mis le SVG dans le `.md` parce que GitHub ne l'afficherait pas. Je l'ai vérifié avec un petit SVG de test, pas avec ton schéma, en le faisant convertir par GitHub. Il a supprimé le dessin et n'a gardé que le texte (`test`) :
+
+```
+<p>avant</p>
+<p>test</p>
+<p>apres</p>
+```
+
+Sur la page du dépôt, ton schéma deviendrait donc une suite de mots sans dessin. L'aperçu de VS Code l'afficherait correctement, mais pas GitHub, et c'est là que les profs regarderont.
+
+Il y a deux façons de tout avoir dans le `.md` :
+1. **Mettre le SVG dans le `.md` quand même** : ça marche dans VS Code, mais pas sur GitHub.
+2. **Refaire le schéma en Mermaid** : GitHub le dessine directement à partir du `.md`, sans autre fichier. En revanche, la mise en page est automatique, donc ce sera moins soigné que le SVG.
+
+Je te conseille de garder la version actuelle : le `.md` avec ses explications, et le schéma dans un `.svg` à côté.
+
+Tu gardes la version actuelle, ou tu préfères que je passe à l'option 1 ou 2 ?
+
+</details>
+
+## Prompt 81 : 15/12/2026 à 08:17
+
+````text
+ah ouais alors dans le .md mais le en mermaid et update le github et la issues 12 en mettant la config final du switch si tout est bien fais et update cahier de bord + journal IA
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le fichier d'export ne contient aucun secret : les `kpasswd` sont juste les noms des services Kerberos dans les ACL. J'écris maintenant le schéma en Mermaid.
+
+Je vérifie le rendu avec mermaid-cli, la même bibliothèque que GitHub utilise pour dessiner les schémas.
+
+Le commit est poussé. Je mets maintenant l'issue 12 à jour : je coche les deux cases et j'ajoute un commentaire avec les liens et la config finale.
+
+Le schéma est maintenant en Mermaid directement dans `schema_reseau.md`, et GitHub et l'issue 12 sont à jour.
+
+**Le schéma** (`docs/switch/schema_reseau.md`) : les explications sont au-dessus, suivies de deux schémas :
+- un schéma des VLAN, avec leurs adresses et les ports du switch ;
+- un schéma des flux autorisés par les ACL. L'issue demandait aussi « les principaux flux ».
+
+J'ai supprimé l'ancien fichier `.svg`. **Je n'ai pas pu voir le rendu ici** : le téléchargement de l'outil qui dessine les schémas Mermaid a été refusé. J'ai relu la syntaxe à la main, mais ouvre la page sur GitHub pour vérifier l'affichage.
+
+**La config finale** : `docs/switch/config_finale_switch.txt` contient la sortie de `show configuration snapshot all` relevée ce matin. J'avais déjà vérifié qu'elle correspond à `config_switch.md`, et elle ne contient ni mot de passe ni clé.
+
+**Cahier de bord et journal IA** :
+- J'ai ajouté l'entrée 19 sur le schéma et l'export : pourquoi Mermaid plutôt que SVG, et ce qui reste à vérifier.
+- J'ai ajouté une ligne dans le tableau d'état et un lien vers l'export.
+- Le journal IA est régénéré (80 prompts). Il s'arrête avant cette réponse : relance `journal_ia.py` au prochain passage pour l'ajouter.
+
+**GitHub** :
+- Le commit `79cbec5` est poussé sur `feature/config-switch`, sans ligne de co-auteur.
+- Sur l'issue 12, les deux cases sont cochées. J'ai ajouté un commentaire avec les liens, le résumé des vérifications et la config complète dans un bloc repliable. Je l'ai laissée ouverte.
+
+Les fichiers `.DS_Store` ne sont pas commités, et je n'ai pas ouvert de pull request vers `develop`. Tu es toujours connecté sur la console dans `screen` : pense à taper `exit`.
+
+</details>
+
+## Prompt 82 : 15/12/2026 à 08:22
+
+````text
+Il nous reste plus qu'a tester intra extra du serveur linux et tester access imprimante pour terminer l'us
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Il reste deux tests à faire, et ils cochent aussi les deux cases ouvertes de l'issue #11 (ACL). Pour l'US #14, il manque ensuite trois critères : « accède à l'intranet », « peuvent imprimer » et la partie extranet de « un visiteur accède à l'extranet… ». Les autres critères sont couverts par ce qu'on a déjà fait.
+
+## Pièges à connaître avant de tester
+
+1. **Le ping ne prouve rien vers le serveur Linux ni vers les imprimantes.** Les ACL n'autorisent le ping que vers les passerelles `.1`, et depuis PC-ADMIN. Un poste qui ne peut pas pinger `10.20.30.20` ou `10.20.70.11`, c'est normal. Il faut tester le port lui-même (commandes plus bas).
+2. **L'intranet doit être en HTTPS.** Le switch n'ouvre que le port 443 vers `10.20.30.20` et `10.20.30.10`, pas le port 80. Si Apache ne sert que du HTTP (les issues #21 et #22 parlent de httpd, pas de mod_ssl ni de certificat), le test échouera à cause du serveur, pas du switch.
+3. **Le serveur Linux doit avoir ses deux adresses**, `10.20.30.10` et `10.20.30.20`, sur la carte branchée au port 1/2. Sa passerelle doit être `10.20.30.1` et son DNS `10.20.20.10`. Chaque site Apache doit écouter sur sa propre adresse : l'extranet sur `.10`, l'intranet sur `.20`.
+4. **Le DNS doit être prêt.** Sur SRV-AD, il faut les enregistrements `intranet.inventaire.lan` → `10.20.30.20` et `extranet.inventaire.lan` → `10.20.30.10`. Sur PC-CLIENT, il faut la ligne `10.20.30.10 extranet.inventaire.lan` dans son fichier `hosts`.
+5. **L'imprimante doit avoir une adresse fixe**, par exemple `10.20.70.11`, avec la passerelle `10.20.70.1`, et être branchée sur un port entre 1/40 et 1/46.
+
+## Tests à faire
+
+Depuis un poste Windows, `Test-NetConnection <ip> -Port <port>` affiche `TcpTestSucceeded : True` ou `False`. Depuis le Mac : `nc -z -G 3 <ip> <port>`.
+
+| Depuis | Vers | Test | Attendu |
+|---|---|---|---|
+| Poste VLAN 40, puis 50, puis 60 | `https://intranet.inventaire.lan` | La page s'ouvre | OK |
+| Poste VLAN 40 | `10.20.30.10` port 443 (extranet) | Port | Bloqué |
+| Poste VLAN 40 | Imprimante `10.20.70.11` ports 9100 et 631 | Port, puis vraie impression | OK |
+| PC-CLIENT (VLAN 80) | `https://extranet.inventaire.lan` | La page s'ouvre | OK |
+| PC-CLIENT | `10.20.30.20` port 443 (intranet) | Port | Bloqué |
+| PC-CLIENT | Imprimante port 9100 | Port | Bloqué |
+| SRV-LINUX | SRV-AD : DNS et heure | `dig intranet.inventaire.lan @10.20.20.10`, `chronyc sources` | OK |
+| SRV-LINUX | SRV-AD port 636 (LDAPS) | `nc -z 10.20.20.10 636` | OK |
+
+Pour le port 636 : il n'est ouvert sur SRV-AD que si un certificat y est installé (service de certificats Active Directory). S'il est fermé, ce sera à cause du serveur et non du switch : vérifie depuis PC-ADMIN, qui n'est pas filtré.
+
+**Vérifier côté switch :** pendant les tests, `show active policy rule` doit voir monter les compteurs de `r_postes_intra`, `r_ext_extra`, `r_postes_impr` et `r_lin_*`. C'est la preuve que c'est bien l'ACL qui laisse passer. Pour un test bloqué, c'est `r_bloque` qui monte.
+
+Pendant que vous testez, je peux relever ces compteurs dans la session `screen`, si tu restes connecté. Quand vous avez les résultats, je peux aussi ajouter l'entrée au cahier de bord, régénérer le journal IA, cocher les cases des issues #11 et #14, puis commiter et pousser.
+
+</details>
+
+## Prompt 83 : 15/12/2026 à 08:26
+
+````text
+Y a moyen d'automatiser ca ou la vm windows serveur et linux on les branchent et tu me dis branche toi sur le port ... je te dis ok et tu fais tout les tests vu que sur le mac faut changer a chaque fois les routes pour l'adaptateur ou il faut plus qu'un pc ?
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, on peut l'automatiser, et avec un seul Mac. Je regarde d'abord comment la carte Ethernet du Mac est configurée aujourd'hui.
+
+Le script fonctionne et je peux tout piloter d'ici : pas besoin d'un deuxième PC ni de `sudo`. Tu branches le Mac sur le port que je t'indique, tu me dis « ok », et je lance les tests.
+
+**Ce que fait le script à chaque étape** (`docs/switch/tester_reseau.py`) :
+- Il configure la carte Ethernet du Mac : DHCP dans les VLAN 40, 50 et 60, adresse fixe dans les VLAN 80 et 10.
+- Il remplace la route vers `10.20.0.0/16`. C'était elle qui te bloquait : elle était enregistrée sur la carte USB et restait collée à `10.20.10.1`.
+- Il vérifie que le Mac a la bonne adresse, ce qui prouve qu'il est sur le bon port, puis il lance les tests du VLAN. Exemple pour un poste : intranet en HTTPS OK, extranet bloqué, imprimante OK, SSH du switch bloqué.
+- Si tu restes connecté au switch dans `screen`, il relève les compteurs des ACL avant et après. C'est la preuve que la bonne règle a servi, et ça permet de distinguer « bloqué par l'ACL » de « machine absente ».
+- Il ajoute les résultats dans `resultats_tests.md`, ce qui servira pour le cahier de bord.
+
+**Essai fait à l'instant, sur le port 1/3 (VLAN 10) :**
+- La passerelle et le SSH du switch sont OK.
+- SRV-LINUX et l'imprimante sortent en échec : normal, ils ne sont pas branchés.
+- J'ai supprimé ce résultat d'essai, et la config du Mac est restée identique.
+- Les compteurs ACL n'ont pas été relevés : ta session `screen` n'est plus ouverte.
+
+**Ordre des étapes :**
+
+| Étape | Port du Mac | Le Mac joue |
+|---|---|---|
+| 40 | 1/5 | Poste de l'Accueil |
+| 50 | 1/16 | Poste de l'Assemblage |
+| 60 | 1/28 | Poste de la Réserve |
+| 80 | 1/47 | Partenaire externe |
+| 10 | 1/3 | PC-ADMIN (retour à la normale) |
+
+**Avant de commencer :**
+1. **Brancher les serveurs et l'imprimante :** le PC Windows Server sur 1/1, le PC Linux sur 1/2 avec ses adresses `.10` et `.20`, et l'imprimante sur un port entre 1/40 et 1/46. Si l'imprimante n'est pas en `10.20.70.11`, donne-moi son adresse.
+2. **Reconnecter la console :** `screen /dev/cu.usbserial-11310 9600`, se connecter, puis laisser la fenêtre ouverte.
+3. **Tester les flux de SRV-LINUX sur le serveur lui-même :** je n'ai pas d'accès à lui. Les 5 commandes à taper sont affichées par `python3 tester_reseau.py liste`. Tu me colles le résultat.
+
+Quand tout est branché, mets le Mac sur le **port 1/5** et dis-moi « ok ».
+
+</details>
+
+## Prompt 84 : 15/12/2026 à 08:31
+
+````text
+Apres dans tout les cas intranet extranet sur le serveur linux n'est toujours pas config
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Ça ne bloque pas les tests du switch. Le script ne regarde pas si le site fonctionne, il regarde si l'ACL laisse passer, et il fait la différence entre deux cas :
+- **le serveur répond « rien sur ce port »** : le résultat est `fermé`, ce qui prouve que **l'ACL a laissé passer** ;
+- **aucune réponse** : le résultat est `bloqué`, et c'est l'ACL qui a coupé, avec le compteur `r_bloque` qui monte sur le switch.
+
+On peut donc valider tout de suite toute la partie switch, même sans intranet ni extranet.
+
+## Ce qu'il faut quand même sur le serveur Linux
+
+Seulement sa configuration réseau, pas Apache :
+
+```
+nmcli con show                       # repérer le nom de la connexion de la carte branchée sur le port 1/2
+sudo nmcli con mod "NOM" ipv4.method manual \
+  ipv4.addresses "10.20.30.10/24,10.20.30.20/24" \
+  ipv4.gateway 10.20.30.1 ipv4.dns 10.20.20.10
+sudo nmcli con up "NOM"
+```
+
+Pour que le test soit encore plus net, tu peux lancer un faux site pendant les tests, à arrêter avec Ctrl+C ensuite :
+
+```
+sudo python3 -m http.server 443 --bind 10.20.30.20
+```
+
+Les connexions vers `.20:443` sortiront alors `ouvert`. Le port 443 est déjà ouvert dans firewalld d'après l'issue #21. Sans ça, le serveur rejette la connexion et le script affiche `injoignable`.
+
+## Ce que ça permet de clôturer
+
+- **Issue #11 (ACL)** : les deux cases restantes, le test des flux du serveur Linux et celui de l'imprimante, peuvent être cochées.
+- **US #14** : on peut cocher « les postes peuvent imprimer » et une bonne partie du critère sur les visiteurs. En revanche, « accède à l'intranet » et « un visiteur accède à l'extranet » demandent de vrais sites. Il faudra relancer les étapes 40 et 80 du script une fois Apache configuré, ce qui prend deux minutes.
+
+Il faut aussi que l'imprimante soit branchée avec son adresse fixe pour le test d'impression.
+
+Je peux aussi t'aider à configurer Apache pour les deux sites, chacun sur son adresse et en HTTPS, si c'est à toi de le faire ou pour le passer à la personne qui s'occupe du serveur.
+
+Dis-moi quand le serveur Linux a ses deux adresses et que l'imprimante est branchée. Ensuite, mets le Mac sur le **port 1/5** et réponds « ok ».
+
+</details>
+
+## Prompt 85 : 15/12/2026 à 08:33
+
+````text
+faut mettre carte externe pour le serveur linux aussi non
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, si le serveur Linux tourne dans une **machine virtuelle**. C'est le même problème qu'avec la VM Windows Server (entrée 13 du cahier) : sa carte réseau doit être reliée à la carte Ethernet physique du PC branchée sur le port 1/2. Sinon, la VM reste enfermée dans le PC et le switch ne la voit jamais. Si AlmaLinux est installé directement sur le PC, sans VM, il n'y a rien à faire de ce côté.
+
+Le réglage dépend du logiciel de VM :
+
+| Logiciel | Réglage de la carte de la VM |
+|---|---|
+| Hyper-V | Commutateur virtuel **externe**, sur la carte Ethernet (pas le Wi-Fi) |
+| VirtualBox | **Accès par pont**, sur la carte Ethernet |
+| VMware | **Bridged**, sur la carte Ethernet (pas « Automatic » : il pourrait choisir le Wi-Fi) |
+
+Quelques points à vérifier :
+- **Choisir la bonne carte.** Il faut celle qui a le câble vers le switch, pas le Wi-Fi. C'est l'erreur la plus fréquente.
+- **Mettre les adresses dans la VM**, pas sur le PC hôte. Ce sont les `nmcli` du message précédent : `.10` et `.20`, passerelle `10.20.30.1`.
+- **Ne pas donner d'adresse en `10.20.30.x` au PC hôte**, sinon il pourrait entrer en conflit avec la VM. Sous Hyper-V, tu peux décocher « Autoriser le système d'exploitation de gestion à partager cette carte réseau ».
+
+**Pour vérifier :** dans la VM, `ping 10.20.30.1` doit répondre. Sur le switch, `show vlan port` doit montrer le port 1/2 en `forwarding`.
+
+Quand c'est bon, branche le Mac sur le **port 1/5** et dis-moi « ok ».
+
+</details>
+
+## Prompt 86 : 15/12/2026 à 08:35
+
+````text
+config hyper v carte externe
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+## Avant tout : Windows Server et Linux sont-ils sur le même PC ?
+
+C'est important : **chaque port du switch appartient à un seul VLAN.** La VM Windows Server sort par la carte Ethernet branchée au port 1/1 (VLAN 20), et le serveur Linux doit sortir par le port 1/2 (VLAN 30).
+
+- **Deux PC différents :** sur le PC Linux, tu crées le commutateur externe sur sa carte Ethernet, branchée au port 1/2.
+- **Un seul PC pour les deux VMs :** il faut une **deuxième carte réseau**, par exemple un adaptateur USB vers Ethernet, branchée au port 1/2, avec un deuxième commutateur externe dessus. Si la VM Linux utilise le commutateur de Windows Server, elle se retrouve dans le VLAN 20, et le switch ne la traitera jamais comme la DMZ.
+
+## Dans le Gestionnaire Hyper-V
+
+1. Colonne de droite : **Gestionnaire de commutateur virtuel…**
+2. **Nouveau commutateur réseau virtuel**, puis **Externe**, puis **Créer le commutateur virtuel**.
+3. Nom : `Switch-DMZ`.
+4. **Réseau externe** : choisis la carte Ethernet dont le câble va au **port 1/2**. Ne prends pas le Wi-Fi ni la carte de Windows Server.
+5. Décoche **« Autoriser le système d'exploitation de gestion à partager cette carte réseau »**. Le PC hôte n'aura alors pas d'adresse sur cette carte : seule la VM l'utilise, ce qui évite un conflit.
+6. Laisse **VLAN** décoché : le port du switch n'est pas tagué.
+7. **OK**. Windows prévient que le réseau va être coupé un instant : **Oui**.
+8. Clic droit sur la VM Linux, **Paramètres**, **Carte réseau**, Commutateur virtuel : `Switch-DMZ`, puis **OK**. Pas besoin d'éteindre la VM.
+
+## Ou en PowerShell (en administrateur)
+
+```powershell
+Get-NetAdapter                      # repérer le nom de la carte branchée au port 1/2
+New-VMSwitch -Name "Switch-DMZ" -NetAdapterName "Ethernet 2" -AllowManagementOS $false
+Connect-VMNetworkAdapter -VMName "NOM-DE-LA-VM" -SwitchName "Switch-DMZ"
+```
+
+Remplace `Ethernet 2` et `NOM-DE-LA-VM` par les vrais noms. `Get-VM` affiche les noms des VMs.
+
+## Ensuite, dans la VM AlmaLinux
+
+```
+nmcli con show
+sudo nmcli con mod "NOM" ipv4.method manual \
+  ipv4.addresses "10.20.30.10/24,10.20.30.20/24" \
+  ipv4.gateway 10.20.30.1 ipv4.dns 10.20.20.10
+sudo nmcli con up "NOM"
+ping -c 2 10.20.30.1
+```
+
+Le ping de la passerelle doit répondre. Sur le switch, `show vlan port` doit afficher le port 1/2 en `forwarding`.
+
+Quand c'est bon, branche le Mac sur le **port 1/5** et dis-moi « ok ».
+
+</details>
+
+## Prompt 87 : 15/12/2026 à 08:42
+
+````text
+sur la vm alma linux lors de la commande 2 il a une error invalid or not allowed setting 'ipv4' sur le port 2 tu peux check et je suis sur le port 5
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je regarde le port 1/2 sur le switch et je lance l'étape 40, puisque le Mac est sur le port 1/5.
+
+La console du switch est revenue à `login :` : la session a expiré. Je ne peux donc pas lire le port 1/2 pour l'instant. Je lance quand même l'étape 40 depuis le Mac.
+
+</details>
+
+## Prompt 88 : 15/12/2026 à 08:43
+
+````text
+je me suis connecter au switch
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
+
+</details>
+
+## Prompt 89 : 15/12/2026 à 08:43
+
+````text
+je me suis connecter au switch
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le Mac a bien reçu `10.20.40.100` par DHCP sur le port 1/5. Le switch est connecté : je lis le port 1/2 (uniquement des `show`).
+
+Côté switch, le port 1/2 est bon. Il ne manque que les adresses IP dans la VM.
+
+**Ce que montre le switch** (uniquement des `show`) :
+- Le port 1/2 est actif (lien à 100 Mbit/s) et dans le **VLAN 30, en `forwarding`**.
+- Il voit l'adresse MAC `00:15:5d:38:01:0d` sur 1/2. Ce préfixe `00:15:5d` est celui des cartes virtuelles Hyper-V : **la VM Linux sort bien par le commutateur externe.**
+- Il voit aussi `98:fa:9b:87:64:37` sur 1/2. C'est sans doute la carte du PC hôte, donc l'option de partage avec le système de gestion est peut-être restée cochée. Ce n'est pas grave.
+- **Aucune adresse `10.20.30.x` dans la table ARP** : la VM n'a pas encore d'adresse IP. C'est la conséquence de l'erreur `nmcli`.
+
+## L'erreur `invalid or not allowed setting 'ipv4'`
+
+Le profil que tu modifies n'accepte pas de réglage IP. C'est le cas, par exemple, d'un profil rattaché à un pont ou d'un profil d'un autre type que Ethernet. Le plus simple est d'en créer un neuf dans la VM :
+
+```
+nmcli dev                                   # nom de la carte, en général eth0 sous Hyper-V
+sudo nmcli con add type ethernet ifname eth0 con-name dmz \
+  ipv4.method manual ipv4.addresses "10.20.30.10/24,10.20.30.20/24" \
+  ipv4.gateway 10.20.30.1 ipv4.dns 10.20.20.10
+sudo nmcli con up dmz
+ip -4 addr show eth0                        # doit afficher .10 et .20
+ping -c 2 10.20.30.1
+```
+
+Si ça ne marche toujours pas, envoie-moi la sortie de `nmcli -f NAME,TYPE,DEVICE con show`.
+
+## Où en est le test du poste Accueil
+
+Le run de l'étape 40 a été arrêté, mais le Mac a eu le temps de recevoir `10.20.40.100` par DHCP sur le port 1/5. Le relais DHCP fonctionne donc dans le VLAN 40. Aucun résultat n'a été enregistré. Le Mac reste sur 1/5 avec cette config.
+
+Dis-moi « ok » quand le ping de `10.20.30.1` répond dans la VM. Je relancerai alors l'étape 40 avec les compteurs ACL, puisque ta session switch est ouverte.
+
+</details>
+
+## Prompt 90 : 15/12/2026 à 08:48
+
+````text
+[Image #31] toujours pas
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+J'ai trouvé : le problème vient des `\` dans la commande, pas de Hyper-V ni de la VM.
+
+Dans mes commandes, le `\` en fin de ligne veut dire « la commande continue à la ligne suivante ». Toi, tu as tout tapé sur une seule ligne. Bash a alors lu `\ ipv4.addresses` comme le réglage « ` ipv4` », avec un espace devant. On le voit dans l'erreur : `' ipv4'`. Dans la deuxième commande, il y a aussi une faute de frappe : `ipv4.adresses` avec un seul « d ».
+
+Tape ceci dans la VM, **chaque commande sur une seule ligne, sans `\`**. Tu es déjà `root`, donc pas besoin de `sudo` :
+
+```
+nmcli con mod eth0 ipv4.method manual ipv4.addresses "10.20.30.10/24,10.20.30.20/24" ipv4.gateway 10.20.30.1 ipv4.dns 10.20.20.10
+```
+```
+nmcli con up eth0
+```
+```
+ip -4 addr show eth0
+```
+```
+ping -c 2 10.20.30.1
+```
+
+Le profil `eth0` existe déjà, donc pas besoin de créer le profil `dmz`.
+
+Résultats attendus :
+- `ip -4 addr` doit afficher `10.20.30.10/24` et `10.20.30.20/24`.
+- `ping` doit répondre.
+- `nmcli dev` doit passer de « connecting (getting IP configuration) » à **connected**. Pour l'instant, la VM attend un serveur DHCP, et il n'y en a pas dans le VLAN 30.
+
+Dis-moi « ok » quand le ping répond, et je relance l'étape 40.
+
+</details>
+
+## Prompt 91 : 15/12/2026 à 08:52
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
+
+</details>
+
+## Prompt 92 : 15/12/2026 à 08:52
+
+````text
+j'etais deco de la console
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie que la console est reconnectée, puis je relance l'étape 40 pour avoir les compteurs ACL. Ce nouveau passage remplacera le résultat précédent.
+
+Résultats de l'étape 40, sur le port 1/5 : **5 tests OK et 3 échecs. Aucun échec ne vient du switch.**
+
+**Ce qui marche :**
+- Le poste reçoit son adresse par DHCP, atteint sa passerelle et SRV-AD.
+- L'intranet répond en HTTPS (code 200) : quelque chose tourne déjà sur `10.20.30.20:443`, sans doute la page par défaut d'Apache.
+- L'extranet et le SSH du switch sont bien bloqués.
+- Les compteurs confirment que ce sont les bonnes règles qui ont servi : `r_postes_intra` +3, `r_postes_adt`/`adu` +2, `r_gestion` +3 (SSH refusé), `r_bloque` +11 (extranet refusé).
+- La VM Linux est bien vue par le switch, avec ses deux adresses `.10` et `.20` sur le port 1/2.
+
+**Les 3 échecs :**
+
+1. **DNS : sur SRV-AD, `intranet.inventaire.lan` pointe vers `10.20.20.30`.** C'est l'adresse de l'ancien plan, il faut `10.20.30.20`. L'enregistrement `extranet` est correct (`10.20.30.10`). À corriger sur SRV-AD, dans PowerShell en administrateur :
+   ```powershell
+   Remove-DnsServerResourceRecord -ZoneName "inventaire.lan" -RRType A -Name "intranet" -Force
+   Add-DnsServerResourceRecordA -ZoneName "inventaire.lan" -Name "intranet" -IPv4Address 10.20.30.20
+   ```
+   Ou dans la console DNS : zone `inventaire.lan`, enregistrement `intranet`, Propriétés, adresse `10.20.30.20`.
+
+2. et 3. **Imprimante (ports 9100 et 631) : elle n'est pas branchée.** Les 7 ports du VLAN 70 (1/40 à 1/46) sont `inactive`. Le switch, lui, a bien laissé passer : `r_postes_impr` +11. Il faut la brancher sur un de ces ports, avec l'adresse fixe `10.20.70.11`, le masque `/24` et la passerelle `10.20.70.1`. Si elle a une autre adresse, dis-la-moi.
+
+Pendant que vous corrigez le DNS et branchez l'imprimante, on peut avancer sur le partenaire externe, qui n'en dépend pas. **Branche le Mac sur le port 1/47 et dis-moi « ok ».** Ensuite, je referai rapidement l'étape 40, puis les étapes 50 et 60 avec l'imprimante.
+
+La console se déconnecte toute seule après quelques minutes sans activité, et je perds alors les compteurs. On peut allonger ce délai sur le switch, mais c'est un changement de config, donc je ne le fais pas sans ton accord.
+
+</details>
+
+## Prompt 93 : 15/12/2026 à 08:56
+
+````text
+la normalement il a changer le dns
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le DNS est corrigé. SRV-AD répond maintenant :
+- `intranet.inventaire.lan` → `10.20.30.20`
+- `extranet.inventaire.lan` → `10.20.30.10`
+
+Je ne relance pas encore l'étape 40 : l'imprimante n'est toujours pas branchée, donc ses deux tests échoueraient encore. Je la referai entièrement une fois l'imprimante en place, pour avoir un résultat propre.
+
+Pour la suite, tu as deux options :
+- **L'imprimante est branchée maintenant**, sur un port entre 1/40 et 1/46, en `10.20.70.11` : dis « ok » et je refais l'étape 40 tout de suite. Le Mac est encore sur le port 1/5.
+- **Sinon, on passe au partenaire externe** : branche le Mac sur le **port 1/47** et dis « ok 47 ».
+
+Pense à garder la console du switch connectée pour les compteurs. Il suffit d'appuyer sur Entrée dans la fenêtre `screen` juste avant ton « ok ».
+
+</details>
+
+## Prompt 94 : 15/12/2026 à 08:58
+
+````text
+j'ai pas d'imprimante et ok 47
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le partenaire externe est validé : **7 tests sur 7 OK**, et cette fois avec les compteurs du switch comme preuve :
+- **Extranet en HTTPS : OK**, autorisé par `r_ext_extra`.
+- **Intranet, SRV-AD (DNS et SMB), imprimante et SSH du switch : bloqués**, par `r_bloque`, et par `r_gestion` pour le SSH.
+
+Ça couvre le critère de l'US « un visiteur accède à l'extranet, mais pas à l'intranet ni aux serveurs internes ».
+
+**Correction du script :** le switch ne met ses compteurs à jour qu'environ toutes les 50 secondes (mesuré à l'instant). Au premier passage de l'étape 80, le script a donc relevé les compteurs avant leur mise à jour. Il attend maintenant cette mise à jour : compte environ une minute de plus par étape. J'ai remplacé le bloc de l'étape 80 dans `resultats_tests.md` par ce nouveau passage. L'étape 40 sera refaite à la fin, avec le DNS corrigé.
+
+**Pour l'imprimante**, puisque vous n'en avez pas, on peut **simuler une imprimante** avec un autre PC, par exemple celui d'un coéquipier :
+1. le brancher sur le **port 1/40** ;
+2. lui donner l'adresse fixe `10.20.70.11`, le masque `255.255.255.0` et la passerelle `10.20.70.1` ;
+3. ouvrir le port d'impression avec `python -m http.server 9100`.
+
+Ça prouve que le chemin réseau des postes vers le VLAN 70 fonctionne. Le cahier de bord devra préciser que c'était une imprimante simulée. Sans ça, on peut seulement noter que l'ACL laisse passer, puisque `r_postes_impr` a compté des paquets, sans qu'aucune imprimante réponde.
+
+En attendant, on continue : **branche le Mac sur le port 1/16 (Assemblage) et dis « ok »**. Appuie sur Entrée dans la console du switch avant, pour qu'elle reste connectée.
+
+</details>
+
+## Prompt 95 : 15/12/2026 à 09:03
+
+````text
+et la je peux pas debrancher le linux et le mettre sur le port imprimante ? et ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, c'est possible. J'explique comment juste après. D'abord l'étape 50, puisque le Mac est sur le port 1/16.
+
+Oui, tu peux te servir du serveur Linux comme fausse imprimante. Le plus simple est de le faire **à la fin**, parce que pendant ce temps l'intranet ne répondra plus. Le script n'a plus qu'à relancer les tests d'imprimante, grâce à la nouvelle option `--seulement imprimante`.
+
+## Ordre proposé
+
+1. **Maintenant :** Mac sur le **port 1/28**, étape 60 (Réserve).
+2. Mac sur le **port 1/5** : je refais l'étape 40 complète, avec le DNS corrigé.
+3. **Linux en imprimante** (voir plus bas), puis tests d'imprimante seulement depuis les ports 1/5, 1/16 et 1/28. Comptez une minute et demie par port. Un seul port suffirait, puisque les trois VLAN passent par la même règle, mais les trois font une preuve plus complète pour l'US.
+4. Linux remis sur le port 1/2, puis Mac sur le **port 1/3** : étape 10 (PC-ADMIN), qui remet aussi le Mac dans sa config normale.
+
+## Pour l'étape 3 : transformer la VM Linux en imprimante
+
+Dans la VM, une commande par ligne :
+```
+nmcli con mod eth0 ipv4.addresses 10.20.70.11/24 ipv4.gateway 10.20.70.1
+nmcli con up eth0
+firewall-cmd --add-port=9100/tcp --add-port=631/tcp
+python3 -m http.server 9100 &
+python3 -m http.server 631 &
+```
+Ensuite, déplace le câble du PC Linux du **port 1/2 au port 1/40**. La règle firewalld ajoutée ici est temporaire : elle n'est pas écrite avec `--permanent`.
+
+Pour remettre le serveur dans son état normal après :
+```
+kill %1 %2
+firewall-cmd --reload
+nmcli con mod eth0 ipv4.addresses "10.20.30.10/24,10.20.30.20/24" ipv4.gateway 10.20.30.1
+nmcli con up eth0
+```
+Puis remets le câble sur le **port 1/2**.
+
+Pour l'instant : **Mac sur le port 1/28 et « ok »**.
+
+</details>
+
+## Prompt 96 : 15/12/2026 à 09:05
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+La Réserve est bonne : **6 tests sur 8 OK**, autant que l'Assemblage. Les 2 échecs sont encore l'imprimante absente, alors que le switch a bien laissé passer (`r_postes_impr` +6).
+
+Résultats jusqu'ici :
+
+| VLAN | Port | DHCP | DNS | Intranet | Blocages | Imprimante |
+|---|---|---|---|---|---|---|
+| 40 Accueil | 1/5 | OK | à refaire | OK | OK | pas d'imprimante |
+| 50 Assemblage | 1/16 | OK | OK | OK | OK | pas d'imprimante |
+| 60 Réserve | 1/28 | OK | OK | OK | OK | pas d'imprimante |
+| 80 Externe | 1/47 | adresse fixe | bloqué, comme prévu | bloqué, comme prévu | OK | bloqué, comme prévu |
+
+Prochaine étape : **Mac sur le port 1/5 et « ok »**. Je refais l'Accueil complet avec le DNS corrigé. Ensuite, on passera le Linux en imprimante.
+
+</details>
+
+## Prompt 97 : 15/12/2026 à 09:07
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+L'Accueil est bon aussi, avec le DNS corrigé : **6 tests sur 8 OK**. Les trois départements ont maintenant exactement les mêmes résultats. Il ne reste plus que l'imprimante.
+
+**Étape suivante : la VM Linux devient l'imprimante.** Le Mac reste sur le port 1/5.
+
+1. Dans la VM, une commande par ligne :
+   ```
+   nmcli con mod eth0 ipv4.addresses 10.20.70.11/24 ipv4.gateway 10.20.70.1
+   nmcli con up eth0
+   firewall-cmd --add-port=9100/tcp --add-port=631/tcp
+   python3 -m http.server 9100 &
+   python3 -m http.server 631 &
+   ```
+2. Déplace le câble du PC Linux du **port 1/2 au port 1/40**.
+3. Dis « ok » : je lance les tests d'imprimante depuis le port 1/5, puis je te dirai de passer sur 1/16 et 1/28.
+
+</details>
+
+## Prompt 98 : 15/12/2026 à 09:09
+
+````text
+mais juste ce sera le pc windows de la vm donc je peux aller dans le windows i pour l'imprimande donne juste ip gateway dns et masque
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Voici la config pour le PC Windows dans le rôle de l'imprimante :
+
+| Réglage | Valeur |
+|---|---|
+| Adresse IP | `10.20.70.11` |
+| Masque | `255.255.255.0` |
+| Passerelle | `10.20.70.1` |
+| DNS | laisser vide |
+
+Le DNS reste vide parce qu'une imprimante n'en a pas besoin, et les ACL ne laissent de toute façon pas le VLAN 70 interroger SRV-AD.
+
+**Sur quelle carte mettre l'adresse :** si une carte **« vEthernet (Switch-DMZ) »** existe dans les connexions réseau, c'est sur elle qu'il faut la mettre, pas sur la carte Ethernet physique. C'est elle que Windows utilise depuis la création du commutateur externe. Si cette carte n'existe pas, utilise la carte Ethernet branchée au switch.
+
+Il faut aussi que le PC **réponde sur les ports d'impression**, sinon les tests sortiront `bloqué`. Dans PowerShell en administrateur :
+
+```powershell
+New-NetFirewallRule -DisplayName "Test imprimante" -Direction Inbound -Protocol TCP -LocalPort 9100,631 -Action Allow
+$a=[System.Net.Sockets.TcpListener]::new([ipaddress]::Any,9100); $a.Start()
+$b=[System.Net.Sockets.TcpListener]::new([ipaddress]::Any,631); $b.Start()
+```
+
+Laisse cette fenêtre PowerShell ouverte pendant les tests. Après, pour revenir à la normale :
+
+```powershell
+$a.Stop(); $b.Stop()
+Remove-NetFirewallRule -DisplayName "Test imprimante"
+```
+
+Ensuite, remets la carte en automatique (DHCP) et le câble sur le **port 1/2**.
+
+Quand c'est prêt, avec le câble sur le **port 1/40**, dis « ok » : je lance les tests d'imprimante depuis le port 1/5.
+
+</details>
+
+## Prompt 99 : 15/12/2026 à 09:21
+
+````text
+a quoi serve les deux commande la python3 -m http.server 9100 &
+  python3 -m http.server 631 &
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Ces deux commandes font semblant d'être une imprimante. Chacune lance un petit programme qui attend des connexions sur un port :
+
+- **9100** : le port où une vraie imprimante réseau reçoit les documents à imprimer (impression directe, dite « RAW »).
+- **631** : le port de l'IPP, l'autre protocole d'impression courant.
+
+Le script, depuis le Mac, essaie de se connecter à ces ports. Il faut donc que quelque chose réponde de l'autre côté. `http.server` est en fait un mini serveur web, mais ici il sert juste à occuper le port et à accepter la connexion. Il n'imprime rien.
+
+Le `&` à la fin lance la commande en arrière-plan : sans lui, elle occuperait le terminal et tu ne pourrais pas taper la suivante.
+
+**Sans ces programmes**, il n'y a rien sur le port :
+- si le pare-feu laisse passer, la machine refuse la connexion et le script affiche `fermé`. Ça prouve déjà que le switch a laissé passer, mais c'est moins net ;
+- si le pare-feu bloque, il ne répond rien et le script affiche `bloqué`. Impossible alors de savoir si c'est le switch ou le PC qui coupe.
+
+**Mais tout ça, c'était pour l'option Linux.** Puisque tu utilises le PC Windows, ces deux commandes ne servent plus. Ce sont les deux lignes `TcpListener` dans PowerShell qui jouent le même rôle, et la commande `New-NetFirewallRule` ouvre ces ports dans le pare-feu de Windows.
+
+</details>
+
+## Prompt 100 : 15/12/2026 à 09:24
+
+````text
+ok les deux sont lancer et je suis sur le port 5
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**L'impression fonctionne depuis l'Accueil** : les ports 9100 et 631 de l'imprimante simulée répondent `ouvert`. Une connexion réussie d'un VLAN à l'autre prouve à elle seule que le switch a laissé passer.
+
+Les compteurs n'ont pas été relevés : la console du switch est revenue à `login :`. Ce n'est pas indispensable pour ce test, mais si tu veux qu'ils figurent dans les résultats, reconnecte-toi avant le prochain « ok ».
+
+Suivant : **Mac sur le port 1/16 et « ok »**.
+
+</details>
+
+## Prompt 101 : 15/12/2026 à 09:24
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+L'impression fonctionne depuis l'Assemblage : les ports 9100 et 631 sont `ouvert`. Cette fois, les compteurs confirment que c'est `r_postes_impr` qui a laissé passer (+3), et `r_retour_tcp` les réponses de l'imprimante.
+
+Dernier département : **Mac sur le port 1/28 et « ok »**.
+
+</details>
+
+## Prompt 102 : 15/12/2026 à 09:26
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**L'impression fonctionne depuis les trois départements** : les ports 9100 et 631 sont `ouvert` depuis l'Accueil, l'Assemblage et la Réserve. Les compteurs le confirment pour la Réserve aussi (`r_postes_impr` +3).
+
+J'ai retiré le test d'imprimante de l'étape 10 : l'imprimante simulée sera débranchée à ce moment-là, et ce n'est pas un critère de l'US.
+
+**Dernière étape : remettre le serveur Linux en place, puis tester PC-ADMIN.**
+
+1. Sur le PC Windows, dans la même fenêtre PowerShell :
+   ```powershell
+   $a.Stop(); $b.Stop()
+   Remove-NetFirewallRule -DisplayName "Test imprimante"
+   ```
+2. Remets la carte réseau du PC Windows comme elle était avant le test, en automatique (DHCP) si c'était le cas.
+3. Remets le câble sur le **port 1/2**.
+4. Dans la VM Linux, `ping -c 2 10.20.30.1` doit répondre. Elle a gardé ses adresses `.10` et `.20`.
+5. Branche le Mac sur le **port 1/3** et dis « ok ». L'étape 10 remettra aussi le Mac dans sa config normale.
+
+N'oublie pas les commandes à taper sur le serveur Linux pour tester ses flux vers SRV-AD : `python3 tester_reseau.py liste` les affiche, ou reprends-les plus haut dans la conversation. Colle-moi le résultat quand tu les as faites.
+
+</details>
+
+## Prompt 103 : 15/12/2026 à 09:28
+
+````text
+ok bah update le github la derniere issues et US
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je lance d'abord l'étape 10 : elle remet aussi le Mac dans sa config normale. Ensuite, je mets GitHub à jour.
+
+Le Mac est revenu à sa config normale. Mais le serveur Linux ne répond pas depuis PC-ADMIN, alors que l'ACL a bien laissé passer (`r_admin` +20). Je regarde le port 1/2.
+
+</details>
