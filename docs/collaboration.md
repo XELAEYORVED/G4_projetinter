@@ -100,7 +100,7 @@ Navigateur → public_intranet/index.php (ROUTEUR : switch sur le module)
 - **Une classe Tailwind ajoutée dans une vue n'existe dans le CSS qu'après `npm run build`.**
 - **Composants à réutiliser** dans les vues : `page-header` / `page-title`, `card` + `card-body`, `btn btn-primary|secondary|ghost|danger…`, `badge badge-<couleur>` (les couleurs de `CommandeModel::STATUTS`), `label` + `input` + `help`, `table-wrap` + `table table-hover`, `alert alert-<type>`, `empty`.
 - **Icônes** : `icone('commandes')`, `icone('alerte', 'size-5')` (`app/helpers/view.php`, liste des noms dans la fonction).
-- **Logo** : `logo('size-9')` (SVG en ligne, prend la couleur du texte) ; fichier `front/img/logo.svg` (aussi utilisé comme favicon).
+- **Logo** : `logo('size-9')` (SVG en ligne : joueur qui célèbre, 09 sur le maillot ; prend la couleur du texte) ; fichier `front/img/logo.svg` (aussi utilisé comme favicon).
 - **Animations** : `anim-entree` + `style="--i:N"` (apparition en cascade), `anim-lignes` sur une table, `data-compteur="42"` (compteur animé). Les transitions entre pages sont automatiques (CSS `@view-transition`). Tout est coupé si le système demande de réduire les animations.
 - **Confirmation** avant une action destructive : `<button data-dialog-open="id">` + `<dialog class="dialog" id="id">` (voir `bouton_suppression()` dans `app/helpers/form.php`).
 - **Couleurs** : interface neutre (noir / gris), la couleur est réservée à l'information (statuts, alertes). Utiliser `bg-surface`, `text-fg`, `text-muted`, `border-line` (elles changent avec le thème clair / sombre) plutôt que `bg-white` / `text-gray-*`.

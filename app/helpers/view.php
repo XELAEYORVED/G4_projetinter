@@ -161,18 +161,16 @@ function icone(string $nom, string $classe = ''): string
 }
 
 /**
- * Logo de L'Inventaire (même dessin que assets/img/logo.svg) : un pion de jeu (meeple)
- * découpé dans une tuile. Prend la couleur du texte (currentColor) : s'adapte au thème.
+ * Logo de L'Inventaire (même dessin que assets/img/logo.svg) : silhouette d'un joueur qui célèbre,
+ * de dos, avec le 09 sur le maillot, découpée dans une tuile. Prend la couleur du texte (currentColor).
  */
 function logo(string $classe = 'size-9'): string
 {
     static $n = 0;
-    $id = 'logo-pion-' . ++$n;   // identifiant unique si le logo apparaît plusieurs fois dans la page
+    $id = 'logo-09-' . ++$n;   // identifiant unique si le logo apparaît plusieurs fois dans la page
 
-    return '<svg class="' . e($classe) . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="' . e(APP_NAME) . '">'
-        . '<defs><mask id="' . $id . '"><rect width="32" height="32" fill="#fff"/>'
-        . '<path d="M16 6.2a3.7 3.7 0 0 1 3.6 4.5c3 .8 6 1.8 6 4.1 0 1.6-1.6 2.1-3.8 2.1l3.7 7.7c.5 1-.2 1.8-1.3 1.8h-4L16 22.1l-4.2 4.3h-4c-1.1 0-1.8-.8-1.3-1.8l3.7-7.7c-2.2 0-3.8-.5-3.8-2.1 0-2.3 3-3.3 6-4.1A3.7 3.7 0 0 1 16 6.2Z" fill="#000"/></mask></defs>'
-        . '<rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor" mask="url(#' . $id . ')"/></svg>';
+    return '<svg class="' . e($classe) . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="' . e(APP_NAME) . '">'
+        . '<defs><mask id="' . $id . '"><rect width="64" height="64" fill="#fff"/><g transform="translate(32 33) scale(.86) translate(-32 -33)"><g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="12" r="5.6" stroke="none"/><path d="M24.5 23.5 15 13.5 11 4.5" fill="none" stroke-width="5.4"/><path d="M39.5 23.5 49 13.5 53 4.5" fill="none" stroke-width="5.4"/><path d="M20.5 21.8Q32 17.2 43.5 21.8L40.5 40H23.5Z" stroke-width="1.5"/><path d="M23.8 39H40.2L41.4 47H33.6L32 43.8 30.4 47H22.6Z" stroke-width="1.5"/><path d="M27 46.5 24.8 59.5" fill="none" stroke-width="5.6"/><path d="M37 46.5 39.2 59.5" fill="none" stroke-width="5.6"/></g><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="25" y="25" width="5.6" height="10" rx="2.8"/><circle cx="36.2" cy="27.9" r="2.8"/><path d="M39 28v4.2c0 1.8-1.3 2.8-2.9 2.8-1 0-1.9-.4-2.4-1.1"/></g></g></mask></defs><rect x="2" y="2" width="60" height="60" rx="16" fill="currentColor" mask="url(#' . $id . ')"/></svg>';
 }
 
 /**
