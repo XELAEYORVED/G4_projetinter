@@ -151,3 +151,26 @@ Intérêt : 12 employés utilisent les postes partagés et retrouvent leur burea
 | Contrôleur de domaine joignable | `nltest /dsgetdc:inventaire.lan` | SRV-AD |
 | GPO appliquée |  |
 | Droits sur le partage | Accès effectif | ATL modifie, ACC lit |
+
+## 12. LDAPS (certificat de l'autorité de certification)
+
+**Pourquoi** : l'intranet (serveur Linux) vérifie les identifiants dans l'AD. En LDAP classique (port 389), les mots de passe circulent en clair. LDAPS (port 636) chiffre la connexion, et la règle `SRV-LINUX > SRV-AD : TCP 636` du plan l'autorise.
+
+**Côté SRV-AD**
+- Rôle installé : Services de certificats Active Directory, service de rôle **Autorité de certification** uniquement
+- Configuration : AC d'entreprise, AC racine, RSA 2048 / SHA256, nom `inventaire-SRV-AD-CA`
+- Le contrôleur de domaine reçoit automatiquement son certificat
+- Vérification : `Test-NetConnection localhost -Port 636` doit renvoyer `True`
+
+**Côté serveur Linux** : il doit faire confiance à l'AC.
+1. Exporter le certificat de l'AC (partie publique) : `certutil "-ca.cert" C:\ca-inventaire.cer`
+2. Le convertir en texte : `certutil -encode C:\ca-inventaire.cer C:\ca-inventaire.pem`
+3. Le copier sur Linux (copier-coller, car les ACL bloquent le SSH de SRV-AD vers le VLAN 30)
+4. L'installer :
+   ```
+   sudo cp inventaire-ca.crt /etc/pki/ca-trust/source/anchors/
+   sudo update-ca-trust
+   ```
+
+**Test** depuis le serveur Linux :
+`openssl s_client -connect 10.20.20.10:636`, avec `Verify return code: 0 (ok)`.
