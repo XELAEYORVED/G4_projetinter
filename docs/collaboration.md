@@ -40,7 +40,7 @@ Base MySQL commune : SRV-DB 10.20.20.20. Serveurs **AlmaLinux 10** (Apache + PHP
    - intranet : http://localhost:8888/G4_projetinter/public_intranet/
    - extranet : http://localhost:8888/G4_projetinter/public_extranet/
 
-**Comptes de test** (mot de passe **`Dev2026!`** pour tous) :
+**Comptes de test** (mot de passe **`Lukaku09`** pour tous) :
 
 | Identifiant | Rôle |
 |---|---|
