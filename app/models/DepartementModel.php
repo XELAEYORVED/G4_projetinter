@@ -24,8 +24,8 @@ class DepartementModel extends Model
 
     /**
      * Département correspondant à une OU de l'AD.
-     * Accepte l'OU seule ("OU=ATL,OU=Inventaire,DC=inventaire,DC=lan")
-     * ou le DN complet d'un utilisateur ("CN=Jonas Rolin,OU=ATL,…") :
+     * Accepte l'OU seule ("OU=Assemblage,DC=inventaire,DC=lan")
+     * ou le DN complet d'un utilisateur ("CN=Jonas Rolin,OU=Assemblage,…") :
      * on cherche le département dont l'OU termine ce DN.
      *
      * @return array<string, mixed>|null

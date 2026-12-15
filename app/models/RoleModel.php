@@ -16,8 +16,8 @@ class RoleModel extends Model
 
     /**
      * Rôle le plus élevé parmi les groupes AD d'un employé.
-     * Accepte les noms courts ("GG_Inventaire_Atelier") ou les DN renvoyés par
-     * l'attribut memberOf ("CN=GG_Inventaire_Atelier,OU=Groupes,DC=…").
+     * Accepte les noms courts ("GG_ass") ou les DN renvoyés par
+     * l'attribut memberOf ("CN=GG_ass,OU=Groupes globaux,OU=Groups,DC=…").
      *
      * @param string[] $groupes
      * @return array<string, mixed>|null null si aucun groupe de l'application
