@@ -15,60 +15,62 @@ $position = array_search($commande['statut'], $ordre, true);   // false si annul
 ?>
 <?= fil_ariane([['Mes commandes', url('commande.index')], [$commande['code_commande'], null]]) ?>
 
-<div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-    <h1 class="h3 mb-0"><?= e($commande['code_commande']) ?></h1>
-    <span class="badge fs-6 text-bg-<?= e($couleurStatut) ?>"><?= e($libelleStatut) ?></span>
+<div class="page-header anim-entree">
+    <h1 class="page-title"><?= e($commande['code_commande']) ?></h1>
+    <span class="badge badge-lg badge-<?= e($couleurStatut) ?>"><?= e($libelleStatut) ?></span>
     <?php if (in_array($commande['statut'], ['controlee', 'remise'], true)): ?>
         <!-- feature/fiche-fabrication : bon à présenter à l'accueil -->
-        <a class="btn btn-outline-success btn-sm ms-auto" href="<?= e(url('bon.show', ['id' => $commande['id_commande']])) ?>">Bon de retrait</a>
+        <a class="btn btn-success-outline btn-sm ml-auto" href="<?= e(url('bon.show', ['id' => $commande['id_commande']])) ?>"><?= icone('imprimer') ?>Bon de retrait</a>
     <?php endif; ?>
 </div>
 
 <?php if ($position === false): ?>
-    <div class="alert alert-secondary">Cette commande a été annulée.</div>
+    <div class="alert alert-secondary anim-entree mb-6" style="--i:1"><?= icone('info') ?><span>Cette commande a été annulée.</span></div>
 <?php else: ?>
     <!-- Avancement : une pastille par étape -->
-    <ol class="list-group list-group-horizontal-md mb-4">
+    <ol class="steps">
         <?php foreach ($ordre as $i => $code): ?>
-            <li class="list-group-item flex-fill <?= $i <= $position ? 'list-group-item-success' : 'text-secondary' ?>">
-                <?= $i <= $position ? '✔' : '○' ?> <?= e($etapes[$code]) ?>
+            <li class="step anim-entree<?= $i <= $position ? ' is-done' : '' ?><?= $i === $position ? ' is-current' : '' ?>" style="--i:<?= $i + 1 ?>">
+                <span class="step-dot"><?= $i <= $position ? icone('coche', 'size-3.5') : $i + 1 ?></span>
+                <span class="font-medium"><?= e($etapes[$code]) ?></span>
             </li>
         <?php endforeach; ?>
     </ol>
 <?php endif; ?>
 
-<div class="card border-0 shadow-sm">
+<div class="card anim-entree" style="--i:3">
     <div class="card-body">
-        <dl class="row mb-0">
-            <dt class="col-sm-4">Jeu</dt>
-            <dd class="col-sm-8"><?= e($commande['modele_nom']) ?></dd>
+        <h2 class="section-title">Détails</h2>
+        <dl class="dl-grid">
+            <dt>Jeu</dt>
+            <dd><?= e($commande['modele_nom']) ?></dd>
 
-            <dt class="col-sm-4">Boîtes demandées</dt>
-            <dd class="col-sm-8"><?= e($commande['nb_boites_demandees']) ?></dd>
+            <dt>Boîtes demandées</dt>
+            <dd class="tabular-nums"><?= e($commande['nb_boites_demandees']) ?></dd>
 
-            <dt class="col-sm-4">Boîtes confirmées</dt>
-            <dd class="col-sm-8">
+            <dt>Boîtes confirmées</dt>
+            <dd>
                 <?php if ($commande['nb_boites_validees'] === null): ?>
-                    <span class="text-secondary">en attente de confirmation par l'atelier</span>
+                    <span class="font-normal text-muted">en attente de confirmation par l'atelier</span>
                 <?php else: ?>
                     <?= e($commande['nb_boites_validees']) ?>
                     <?php if ($commande['nb_boites_validees'] < $commande['nb_boites_demandees']): ?>
-                        <span class="text-secondary small">(moins que demandé)</span>
+                        <span class="text-xs font-normal text-muted">(moins que demandé)</span>
                     <?php endif; ?>
                 <?php endif; ?>
             </dd>
 
-            <dt class="col-sm-4">Demandée le</dt>
-            <dd class="col-sm-8"><?= e(date_heure_fr($commande['date_demande'])) ?></dd>
+            <dt>Demandée le</dt>
+            <dd><?= e(date_heure_fr($commande['date_demande'])) ?></dd>
 
             <?php if ($commande['date_validation'] !== null): ?>
-                <dt class="col-sm-4">Confirmée le</dt>
-                <dd class="col-sm-8"><?= e(date_heure_fr($commande['date_validation'])) ?></dd>
+                <dt>Confirmée le</dt>
+                <dd><?= e(date_heure_fr($commande['date_validation'])) ?></dd>
             <?php endif; ?>
 
             <?php if ($commande['date_remise'] !== null): ?>
-                <dt class="col-sm-4">Remise le</dt>
-                <dd class="col-sm-8"><?= e(date_heure_fr($commande['date_remise'])) ?></dd>
+                <dt>Remise le</dt>
+                <dd><?= e(date_heure_fr($commande['date_remise'])) ?></dd>
             <?php endif; ?>
         </dl>
     </div>

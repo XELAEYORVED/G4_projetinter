@@ -2,14 +2,14 @@
 /**
  * Fiche de fabrication (INTERNE). Variables : $commande, $pieces, $controles, $fiche (ou null),
  * $peutModifier, $erreurs, $saisie. Imprimable : le menu, les boutons et le formulaire
- * ne sont pas imprimés (classes d-print-none + règles @media print de app.css).
+ * ne sont pas imprimés (classes print:hidden + règles @media print de front/app.css).
  */
 [$libelleStatut, $couleurStatut] = CommandeModel::STATUTS[$commande['statut']];
 $confirmee = $commande['nb_boites_validees'] !== null;
 $nbBoites = $commande['nb_boites_validees'] ?? $commande['nb_boites_demandees'];
 $dernierControle = $controles[0] ?? null;
 ?>
-<div class="d-print-none">
+<div class="print:hidden">
     <?= fil_ariane([
         ['Commandes', url('commande.index')],
         [$commande['code_commande'], url('commande.show', ['id' => $commande['id_commande']])],
@@ -17,139 +17,137 @@ $dernierControle = $controles[0] ?? null;
     ]) ?>
 </div>
 
-<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">Fiche de fabrication · <?= e($commande['code_commande']) ?></h1>
-    <span class="badge text-bg-<?= e($couleurStatut) ?>"><?= e($libelleStatut) ?></span>
-    <span class="badge text-bg-dark">Document interne</span>
-    <button type="button" class="btn btn-outline-secondary btn-sm ms-auto d-print-none" data-imprimer>Imprimer</button>
+<div class="page-header anim-entree">
+    <h1 class="page-title">Fiche de fabrication · <?= e($commande['code_commande']) ?></h1>
+    <span class="badge badge-<?= e($couleurStatut) ?>"><?= e($libelleStatut) ?></span>
+    <span class="badge badge-dark badge-plain">Document interne</span>
+    <button type="button" class="btn btn-secondary btn-sm ml-auto print:hidden" data-imprimer><?= icone('imprimer') ?>Imprimer</button>
 </div>
 
 <?php if ($commande['statut'] === 'annulee'): ?>
-    <div class="alert alert-secondary">Commande annulée : rien à assembler.</div>
+    <div class="alert alert-secondary anim-entree mb-6"><?= icone('info') ?><span>Commande annulée : rien à assembler.</span></div>
 <?php elseif (!$confirmee): ?>
-    <div class="alert alert-warning">
-        Quantité pas encore confirmée par la réserve : la fiche est calculée sur les <?= e($nbBoites) ?> boîte(s) demandée(s).
+    <div class="alert alert-warning anim-entree mb-6">
+        <?= icone('alerte') ?>
+        <span>Quantité pas encore confirmée par la réserve : la fiche est calculée sur les <?= e($nbBoites) ?> boîte(s) demandée(s).</span>
     </div>
 <?php endif; ?>
 
-<div class="row g-3 mb-3">
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <dl class="row mb-0">
-                    <dt class="col-5">Jeu (modèle)</dt>
-                    <dd class="col-7"><?= e($commande['modele_nom']) ?> <span class="text-secondary">(<?= e($commande['code_modele']) ?>)</span></dd>
+<div class="mb-6 grid gap-6 md:grid-cols-2">
+    <section class="card anim-entree" style="--i:1">
+        <div class="card-body">
+            <dl class="dl-grid">
+                <dt>Jeu (modèle)</dt>
+                <dd><?= e($commande['modele_nom']) ?> <span class="font-normal text-muted">(<?= e($commande['code_modele']) ?>)</span></dd>
 
-                    <dt class="col-5">Boîtes à assembler</dt>
-                    <dd class="col-7 fs-5 fw-bold"><?= e($nbBoites) ?></dd>
+                <dt>Boîtes à assembler</dt>
+                <dd class="text-2xl font-bold tabular-nums"><?= e($nbBoites) ?></dd>
 
-                    <dt class="col-5">Pour</dt>
-                    <dd class="col-7"><?= e($commande['organisation']) ?></dd>
+                <dt>Pour</dt>
+                <dd><?= e($commande['organisation']) ?></dd>
 
-                    <?php if ($commande['date_validation'] !== null): ?>
-                        <dt class="col-5">Validée le</dt>
-                        <dd class="col-7"><?= e(date_heure_fr($commande['date_validation'])) ?></dd>
-                    <?php endif; ?>
-                </dl>
-            </div>
-        </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <h2 class="h6">Dernier contrôle</h2>
-                <?php if ($dernierControle === null): ?>
-                    <p class="text-secondary mb-0">Pas encore contrôlé.</p>
-                <?php else: ?>
-                    <p class="mb-0">
-                        <span class="badge text-bg-<?= $dernierControle['resultat'] === 'conforme' ? 'success' : 'danger' ?>">
-                            <?= $dernierControle['resultat'] === 'conforme' ? 'Conforme' : 'Non conforme' ?>
-                        </span>
-                        <?= e($dernierControle['nb_boites_conformes']) ?> / <?= e($dernierControle['nb_boites_controlees']) ?> boîtes,
-                        le <?= e(date_heure_fr($dernierControle['date_controle'])) ?> (<?= e($dernierControle['controleur_nom']) ?>)
-                        <?php if ($dernierControle['remarque'] !== null): ?>
-                            <br><span class="small text-secondary"><?= e($dernierControle['remarque']) ?></span>
-                        <?php endif; ?>
-                    </p>
+                <?php if ($commande['date_validation'] !== null): ?>
+                    <dt>Validée le</dt>
+                    <dd><?= e(date_heure_fr($commande['date_validation'])) ?></dd>
                 <?php endif; ?>
-            </div>
+            </dl>
         </div>
-    </div>
+    </section>
+    <section class="card anim-entree" style="--i:2">
+        <div class="card-body">
+            <h2 class="section-title">Dernier contrôle</h2>
+            <?php if ($dernierControle === null): ?>
+                <p class="text-sm text-muted">Pas encore contrôlé.</p>
+            <?php else: ?>
+                <?php $conforme = $dernierControle['resultat'] === 'conforme'; ?>
+                <div class="flex flex-wrap items-center gap-2 text-sm">
+                    <span class="badge badge-<?= $conforme ? 'success' : 'danger' ?>"><?= $conforme ? 'Conforme' : 'Non conforme' ?></span>
+                    <span class="font-medium"><?= e($dernierControle['nb_boites_conformes']) ?> / <?= e($dernierControle['nb_boites_controlees']) ?> boîtes</span>
+                </div>
+                <p class="mt-1 text-xs text-muted">le <?= e(date_heure_fr($dernierControle['date_controle'])) ?> (<?= e($dernierControle['controleur_nom']) ?>)</p>
+                <?php if ($dernierControle['remarque'] !== null): ?>
+                    <p class="mt-3 rounded-xl bg-surface-2 px-3 py-2 text-sm text-muted"><?= e($dernierControle['remarque']) ?></p>
+                <?php endif; ?>
+            <?php endif; ?>
+        </div>
+    </section>
 </div>
 
 <!-- Pièces à réunir -->
-<div class="card border-0 shadow-sm mb-3">
+<section class="card anim-entree mb-6" style="--i:3">
     <div class="card-body">
-        <h2 class="h5">Pièces à réunir pour <?= e($nbBoites) ?> boîte<?= $nbBoites > 1 ? 's' : '' ?></h2>
-        <div class="table-responsive">
-            <table class="table table-sm table-bordered align-middle mb-0">
-                <thead class="table-light">
+        <h2 class="section-title">Pièces à réunir pour <?= e($nbBoites) ?> boîte<?= $nbBoites > 1 ? 's' : '' ?></h2>
+        <div class="overflow-x-auto">
+            <table class="table table-compact">
+                <thead>
                 <tr>
                     <th scope="col">Code</th>
                     <th scope="col">Pièce</th>
-                    <th scope="col" class="text-end">Par boîte</th>
-                    <th scope="col" class="text-end">Total à réunir</th>
+                    <th scope="col" class="text-right">Par boîte</th>
+                    <th scope="col" class="text-right">Total à réunir</th>
                     <th scope="col" class="text-center">Réuni</th>
                 </tr>
                 </thead>
                 <tbody>
                 <?php foreach ($pieces as $p): ?>
                     <tr>
-                        <td><?= e($p['code_element']) ?></td>
+                        <td class="font-mono text-xs text-muted"><?= e($p['code_element']) ?></td>
                         <td><?= e($p['libelle']) ?></td>
-                        <td class="text-end"><?= e($p['unites_par_boite']) ?></td>
-                        <td class="text-end fw-bold"><?= e($p['unites_par_boite'] * $nbBoites) ?></td>
-                        <td class="text-center case-a-cocher" aria-label="à cocher">☐</td>
+                        <td class="text-right tabular-nums"><?= e($p['unites_par_boite']) ?></td>
+                        <td class="text-right font-bold tabular-nums"><?= e($p['unites_par_boite'] * $nbBoites) ?></td>
+                        <td class="text-center" aria-label="à cocher"><span class="inline-block size-4 rounded border-2 border-line align-middle"></span></td>
                     </tr>
                 <?php endforeach; ?>
                 </tbody>
             </table>
         </div>
-        <p class="small text-secondary mt-2 mb-0">
-            Chaque boîte doit contenir <strong>toutes</strong> les pièces de la colonne « Par boîte » :
+        <p class="mt-4 text-xs text-muted">
+            Chaque boîte doit contenir <strong class="text-fg">toutes</strong> les pièces de la colonne « Par boîte » :
             vérifiez-la avant de la fermer (le contrôle porte sur le lot complet).
         </p>
     </div>
-</div>
+</section>
 
 <!-- Suivi boîte par boîte : à cocher sur la fiche imprimée -->
 <?php if ($nbBoites <= 100 && $commande['statut'] !== 'annulee'): ?>
-    <div class="card border-0 shadow-sm mb-3">
+    <section class="card anim-entree mb-6" style="--i:4">
         <div class="card-body">
-            <h2 class="h5">Boîtes complètes</h2>
-            <div class="d-flex flex-wrap gap-2">
+            <h2 class="section-title">Boîtes complètes</h2>
+            <div class="flex flex-wrap gap-2">
                 <?php for ($i = 1; $i <= $nbBoites; $i++): ?>
-                    <span class="border rounded px-2 py-1 small">☐ Boîte <?= e($i) ?></span>
+                    <span class="inline-flex items-center gap-2 rounded-lg border border-line px-2.5 py-1 text-xs">
+                        <span class="inline-block size-3 rounded-sm border-2 border-line"></span>Boîte <?= e($i) ?>
+                    </span>
                 <?php endfor; ?>
             </div>
         </div>
-    </div>
+    </section>
 <?php endif; ?>
 
 <!-- Consignes de l'atelier (seule partie enregistrée) -->
-<div class="card border-0 shadow-sm">
+<section class="card anim-entree" style="--i:5">
     <div class="card-body">
-        <h2 class="h5">Consignes d'assemblage</h2>
+        <h2 class="section-title">Consignes d'assemblage</h2>
         <?php if ($fiche === null): ?>
-            <p class="text-secondary">Aucune consigne pour cette série.</p>
+            <p class="text-sm text-muted">Aucune consigne pour cette série.</p>
         <?php else: ?>
-            <p class="mb-1"><?= nl2br(e($fiche['consignes'])) ?></p>
-            <p class="small text-secondary">
+            <div class="rounded-xl border border-line bg-surface-2/50 p-4 text-sm leading-relaxed"><?= nl2br(e($fiche['consignes'])) ?></div>
+            <p class="mt-2 text-xs text-muted">
                 Dernière modification le <?= e(date_heure_fr($fiche['modifie_le'])) ?>
             </p>
         <?php endif; ?>
 
         <?php if ($peutModifier): ?>
-            <form method="post" action="<?= e(url('fiche.update', ['id' => $commande['id_commande']])) ?>" class="d-print-none mt-3" novalidate>
+            <form method="post" action="<?= e(url('fiche.update', ['id' => $commande['id_commande']])) ?>" class="mt-6 border-t border-line pt-6 print:hidden" novalidate>
                 <?= csrf_champ() ?>
-                <label for="consignes" class="form-label"><?= $fiche === null ? 'Écrire les consignes' : 'Modifier les consignes' ?></label>
-                <textarea class="form-control<?= f_classe($erreurs, 'consignes') ?>" id="consignes" name="consignes" rows="5"
+                <label for="consignes" class="label"><?= $fiche === null ? 'Écrire les consignes' : 'Modifier les consignes' ?></label>
+                <textarea class="input<?= f_classe($erreurs, 'consignes') ?>" id="consignes" name="consignes" rows="5"
                           maxlength="<?= e(FicheFabricationModel::CONSIGNES_MAX) ?>" required><?= e($saisie['consignes'] ?? $fiche['consignes'] ?? '') ?></textarea>
                 <?= f_erreur($erreurs, 'consignes') ?>
-                <button type="submit" class="btn btn-inventaire mt-2">Enregistrer la fiche</button>
+                <button type="submit" class="btn btn-primary mt-4"><?= icone('coche') ?>Enregistrer la fiche</button>
             </form>
         <?php endif; ?>
     </div>
-</div>
+</section>
 
 <script src="assets/js/impression.js"></script>
