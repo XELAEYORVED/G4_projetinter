@@ -23,7 +23,7 @@ Ce document dit **ce dont l'application a besoin** ; la façon de configurer les
 | 5 | `storage/` pas inscriptible | En prod l'erreur est **masquée** et le journal d'erreurs ne s'écrit pas → impossible de déboguer | Propriétaire `apache` + contexte SELinux `httpd_sys_rw_content_t` |
 | 6 | Compte MariaDB extranet **sans `LOCK TABLES`** | Tout marche… sauf **« Demander une série »** → 500 (`SELECT with locking clause command denied`) | Voir les droits exacts en section 1 (testé) |
 | 7 | Mots de passe partenaires | `seed.sql` met `!` comme mot de passe : **aucun partenaire ne peut se connecter** | Définir un mot de passe par partenaire (section 4) |
-| 8 | Employés AD mal placés | « Identifiants incorrects » alors que le mot de passe AD est bon | Login AD = colonne `identifiant`, bon groupe `GG_Inventaire_*`, bonne OU (section 3) |
+| 8 | Employés AD mal placés | « Identifiants incorrects » alors que le mot de passe AD est bon | Login AD = colonne `identifiant`, membre direct de `GG_acc` / `GG_ass` / `GG_res` / `GG_adm`, rangé dans la bonne OU (section 3) |
 | 9 | Limite d'envoi de PHP (**2 Mo** par défaut sur AlmaLinux) | Un document de 3 à 10 Mo est refusé (« fichier trop volumineux ») alors que l'appli accepte 10 Mo | `upload_max_filesize = 10M`, `post_max_size = 12M` (section 2) |
 
 ---
@@ -165,12 +165,13 @@ php -i | grep -E 'upload_max_filesize|post_max_size'     # doit afficher 10M et 
 
 L'application **ne crée pas** les employés : elle vérifie le mot de passe auprès de l'AD, puis cherche la fiche dans la table `employe`.
 
-| Condition | Valeur attendue |
+| Condition | Valeur attendue (AD d'Aurélien) |
 |---|---|
-| Login AD (sAMAccountName) | = colonne `employe.identifiant` (ex. `nbailly`, `admin.app`) |
-| Groupe AD → rôle | `GG_Inventaire_Accueil` (ACC), `GG_Inventaire_Atelier` (ATL), `GG_Inventaire_Reserve` (RES), `GG_Inventaire_Admin` (ADM) |
-| OU → département | `OU=ACC`, `OU=ATL` ou `OU=RES` sous `OU=Inventaire,DC=inventaire,DC=lan` |
-| `admin.app` | doit exister dans l'AD, groupe `GG_Inventaire_Admin`, rangé dans `OU=RES` |
+| Login AD (sAMAccountName) | = colonne `employe.identifiant` (ex. `nbailly`, `admin.app`) → liste dans `comptes_ad.csv` |
+| Groupe global → rôle | `GG_acc` (ACC), `GG_ass` (ATL), `GG_res` (RES), **`GG_adm` (ADM, à créer)** — l'utilisateur doit en être **membre direct** |
+| OU → département | `OU=Accueil`, `OU=Assemblage`, `OU=Reserve`, `OU=Admin` (directement sous `DC=inventaire,DC=lan` ; une sous-OU fonctionne aussi) |
+| Groupes locaux `GL_*` | **ignorés par l'appli** (AGDLP : ils servent aux droits sur les partages de fichiers) |
+| `admin.app` | rangé dans `OU=Admin`, membre de `GG_adm` |
 | LDAPS | `ldaps://srv-ad.inventaire.lan:636` → le **certificat de l'AC de l'AD** doit être approuvé par SRV-INTRA, et le nom `srv-ad.inventaire.lan` doit se résoudre (DNS = 10.20.20.10) |
 
 Installer le certificat de l'AC sur SRV-INTRA :
