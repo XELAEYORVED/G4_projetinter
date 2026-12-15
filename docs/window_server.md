@@ -87,24 +87,19 @@ foreach ($line in $employe) {
 }
 ```
 
-> Adapte les valeurs du tableau `$uoParDepartement` au nom exact de tes UO. Le mot de passe est à changer à la première connexion.
+## 7. Groupes (GG & GL)
 
-![Utilisateurs dans l'UO ACC](screens/10_utilisateurs_acc.png)
-
-## 7. Groupes (méthode AGDLP)
-
-Les utilisateurs vont dans des **groupes globaux (GG)**, les GG dans des **groupes locaux (GL)**, et les droits sont donnés aux GL.
+Les utilisateurs vont dans des **GG**, les GG dans des **GL**, et les droits sont donnés aux GL.
 
 | Groupe global | Membres | Groupe local | Droit |
 |---|---|---|---|
 | GG_ATL | employés ATL | GL_atl_rw | Modification |
 | GG_ACC | employés ACC | GL_acc_r | Lecture |
-| GG_RES | employés RES | (à définir) | à confirmer avec le client |
 
 Ces droits viennent des réponses du client : l'atelier modifie les fiches de fabrication, l'accueil les lit.
 
-![Membres de GG_ATL](screens/11_gg_atl.png)
-![Membres de GL_atl_rw](screens/12_gl_atl_rw.png)
+<img width="480" height="445" alt="image" src="https://github.com/user-attachments/assets/1ce3a3c7-7841-4055-b751-a20a417d94d4" />
+<img width="482" height="196" alt="image" src="https://github.com/user-attachments/assets/a89b53cd-7313-4d6c-9dc0-8ac7229ca518" />
 
 ## 8. Dossier partagé des fiches de fabrication
 
@@ -118,28 +113,20 @@ Ces droits viennent des réponses du client : l'atelier modifie les fiches de fa
 | GL_acc_r | Lecture et exécution |
 | Administrateurs | Contrôle total |
 
-![Droits NTFS](screens/13_droits_ntfs.png)
-![Accès effectif d'un utilisateur ACC](screens/14_acces_effectif.png)
-
-## 9. Profils itinérants (optionnel)
+## 9. Profils itinérants
 
 Intérêt : 12 employés utilisent les postes partagés et retrouvent leur bureau sur n'importe quel poste.
 
-- Dossier `C:\Profils`, partagé en `Profils$`
-- `Utilisateurs du domaine` : *Liste du dossier* et *Création de dossiers*, sur **ce dossier uniquement**
-- `CREATEUR PROPRIETAIRE` : Contrôle total, sur **sous-dossiers et fichiers uniquement**
-- Chemin du profil de chaque utilisateur : `\\SRV-AD\Profils$\%username%`
-
-![Chemin du profil](screens/15_chemin_profil.png)
+- Dossier `C:\Profiles`, partagé en `Profiles$`
+- `Domain Users` : *Liste du dossier* et *Création de dossiers*, sur **ce dossier uniquement**
+- `Creator Owner` : Contrôle total, sur **sous-dossiers et fichiers uniquement**
+- Chemin du profil de chaque utilisateur : `\\SRV-AD\Profiles$\%username%`
 
 ## 10. GPO : fond d'écran
 
 - GPO `Background`, liée aux UO `ACC`, `ATL`, `RES`
 - Configuration utilisateur > Modèles d'administration > Bureau > Bureau > **Papier peint du Bureau** : *Activé*, chemin réseau de l'image (`\\SRV-AD\Fond\fond.jpg`)
-- L'image est sur un partage en lecture pour `Utilisateurs du domaine`
-
-![GPO Background](screens/16_gpo_background.png)
-![Résultat sur le client](screens/17_fond_client.png)
+- L'image est sur un partage en lecture pour `Domain Users`
 
 ## 11. Tests
 
@@ -148,12 +135,5 @@ Intérêt : 12 employés utilisent les postes partagés et retrouvent leur burea
 | Adresse reçue en DHCP | `ipconfig /all` | IP dans la plage, DNS `10.20.20.10` |
 | Résolution DNS | `nslookup intranet.inventaire.lan` | `10.20.30.20` |
 | Contrôleur de domaine joignable | `nltest /dsgetdc:inventaire.lan` | SRV-AD |
-| GPO appliquée | `gpresult /r /scope user` | `Background` listée |
+| GPO appliquée |  |
 | Droits sur le partage | Accès effectif | ATL modifie, ACC lit |
-
-![Test DHCP](screens/18_test_dhcp.png)
-
-## 12. Points à confirmer
-
-- Droits de la réserve (`GG_RES`) sur les fiches de fabrication
-- Test du relais DHCP avec le vrai switch (sans lui, test réalisé avec une étendue temporaire)
