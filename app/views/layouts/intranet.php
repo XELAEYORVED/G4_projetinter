@@ -11,7 +11,7 @@ $menu = [
     ['dashboard.index', 'Tableau de bord', null],
     ['commande.index', 'Commandes', null],
     // ['modele.index', 'Modèles de boîte', null],
-    // ['element.index', 'Stock des éléments', null],
+    ['element.index', 'Stock', null],
     // ['journal.index', 'Journal', ['ADM']],
 ];
 ?>

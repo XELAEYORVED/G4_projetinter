@@ -86,6 +86,7 @@ Navigateur → public_intranet/index.php (ROUTEUR : switch sur le module)
 | `app/helpers/journal.php` | `journaliser('ACTION', 'cible#id', 'détails')` |
 | `app/models/CommandeModel.php` | statuts (`STATUTS`, `STATUTS_ENGAGES`), `creer()`, `valider()`, `enregistrerControle()`, `remettre()`, `changerStatut()`, `findPieces()`, `sqlStatutsEngages()` |
 | `app/models/ModeleModel.php` | `findAllAvecBoitesPossibles()`, `findPiecesAvecBoitesPossibles()` (pièce limitante) |
+| `app/models/ElementModel.php` | `findAllAvecStock()`, `findAvecStock($id)` (stock, réservé, libre, alerte), `compterAlertes()`, `ajouterStock()`, `corrigerStock()` |
 
 **Module de référence à imiter** : `app/controllers/intranet/commande_controller.php` + `app/views/intranet/commande/`.
 
@@ -180,7 +181,7 @@ Conflit simple sur une liste (deux `case` ou deux lignes de menu ajoutés en mê
 | socle, base, conception | MVC, connexion intra/extra, schéma, données de test | — | Alexandre | ✅ fait |
 | `feature/commandes` | liste, fiche, valider, préparer, contrôler, remettre, annuler | RES/ATL/ACC/ADM | Alexandre | ✅ fait |
 | `feature/extranet-commandes` | le partenaire demande une série et suit ses commandes | partenaire | Alexandre | ✅ fait |
-| `feature/stock` | liste des éléments (stock, réservé, libre), **entrée / correction de stock**, **alerte stock bas** | tous / RES | Alexandre | ⏳ à faire |
+| `feature/stock` | liste des éléments (stock, réservé, libre), **entrée / correction de stock**, **alerte stock bas** | tous / RES | Alexandre | ✅ fait |
 | `feature/dashboard` | tableau de bord par rôle (à valider, à préparer, à remettre, alertes) | tous | Alexandre | ⏳ à faire |
 | `feature/modeles` | liste des modèles, composition, boîtes possibles, pièce limitante | tous | Alexandre | ⏳ à faire |
 | `feature/fiche-fabrication` | fiche de fabrication (ATL modifie, ACC lit, partenaire jamais) + **bon de retrait** imprimable | ATL / ACC | Nicolas | ⏳ à faire |
@@ -204,4 +205,5 @@ Conflit simple sur une liste (deux `case` ou deux lignes de menu ajoutés en mê
 > Chaque Claude écrit ici ce que l'autre doit savoir : nouvelle méthode partagée, changement de table, problème rencontré.
 > Format : `- **AAAA-MM-JJ — Prénom** : message`
 
+- **2026-12-15 — Alexandre** : `feature/stock` fusionnée. Routes `element.index`, `element.show`, `element.entree` (POST), `element.corriger` (POST). Nouvelle constante `STOCK_ALERTE_BOITES` (5) dans `config.php` : une pièce est en alerte si elle ne permet plus 5 boîtes d'un jeu. Actions journalisées : `STOCK_ENTREE`, `STOCK_CORRIGER` (le motif est la saisie brute de l'utilisateur → **toujours `e()`** dans la page Journal). Aucune table modifiée.
 - **2026-12-15 — Alexandre** : création de ce fichier. `develop` contient le socle, les commandes (intranet + extranet) et la réservation à la demande. Merci de partir de `develop` à jour.

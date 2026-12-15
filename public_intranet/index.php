@@ -88,7 +88,19 @@ try {
             };
             break;
 
-        // --- Modules à venir : document, element, modele, journal
+        // --- Stock des éléments ---------------------------------------------
+        case 'element':
+            require CTRL . '/element_controller.php';
+            match ($action) {
+                'index'    => element_index(),
+                'show'     => element_show(),
+                'entree'   => element_entree(),    // POST
+                'corriger' => element_corriger(),  // POST
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Modules à venir : document, modele, journal
 
         default:
             afficher_erreur(404, 'Cette page n\'existe pas (ou pas encore).');
