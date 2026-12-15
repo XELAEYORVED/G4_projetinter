@@ -39,9 +39,9 @@
 <text x="960" y="234.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#ffffff">CONTRÔLEUR — fonctions</text>
 <text x="802.0" y="261.0" font-weight="bold">app/controllers/intranet/</text>
 <text x="802.0" y="278.0" font-family="Menlo, Consolas, monospace" font-size="11">auth  dashboard  modele  element</text>
-<text x="802.0" y="295.0" font-family="Menlo, Consolas, monospace" font-size="11">commande  controle  document  journal</text>
+<text x="802.0" y="295.0" font-family="Menlo, Consolas, monospace" font-size="11">commande  document  fiche  bon  journal  materiel</text>
 <text x="802.0" y="312.0" font-weight="bold">app/controllers/extranet/</text>
-<text x="802.0" y="329.0" font-family="Menlo, Consolas, monospace" font-size="11">auth  commande  document</text>
+<text x="802.0" y="329.0" font-family="Menlo, Consolas, monospace" font-size="11">auth  accueil  commande  document  bon</text>
 <text x="802.0" y="346.0"></text>
 <text x="802.0" y="363.0" font-style="italic" fill="#555">1 fonction = 1 action, ex. :</text>
 <text x="802.0" y="380.0" font-family="Menlo, Consolas, monospace" font-size="11">commande_valider($id)</text>

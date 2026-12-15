@@ -258,21 +258,19 @@ CREATE TABLE document (
     CONSTRAINT ck_document_taille CHECK (taille > 0 AND taille <= 10485760)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- FICHE_FABRICATION (id_fiche, consignes, modifie_le, #id_commande, #id_employe?)
+-- FICHE_FABRICATION (id_fiche, consignes, modifie_le, #id_commande)
 -- Partie modifiable par l'atelier de la fiche de fabrication (réponse 15 du client) : une fiche
 -- au plus par commande. Le reste de la fiche (modèle, pièces, quantités) est calculé à l'affichage.
+-- L'auteur de chaque modification est dans le journal (action FICHE_MODIFIER).
 CREATE TABLE fiche_fabrication (
     id_fiche            INT UNSIGNED NOT NULL AUTO_INCREMENT,
     consignes           TEXT         NOT NULL,          -- consignes d'assemblage de la série
     modifie_le          DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     id_commande         INT UNSIGNED NOT NULL,
-    id_employe          INT UNSIGNED NULL,              -- dernier employé qui l'a modifiée
     CONSTRAINT pk_fiche_fabrication PRIMARY KEY (id_fiche),
     CONSTRAINT uq_fiche_commande UNIQUE (id_commande),
     CONSTRAINT fk_fiche_commande FOREIGN KEY (id_commande)
-        REFERENCES commande (id_commande) ON UPDATE CASCADE ON DELETE CASCADE,
-    CONSTRAINT fk_fiche_employe FOREIGN KEY (id_employe)
-        REFERENCES employe (id_employe) ON UPDATE CASCADE ON DELETE SET NULL
+        REFERENCES commande (id_commande) ON UPDATE CASCADE ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

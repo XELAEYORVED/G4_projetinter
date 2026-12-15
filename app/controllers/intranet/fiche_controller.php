@@ -55,7 +55,7 @@ function fiche_update(): void
         return;
     }
 
-    (new FicheFabricationModel())->enregistrer($id, $saisie['consignes'], employe_connecte()['id']);
+    (new FicheFabricationModel())->enregistrer($id, $saisie['consignes']);
 
     journaliser('FICHE_MODIFIER', 'commande#' . $id, mb_strlen($saisie['consignes']) . ' caractère(s) de consignes');
     flash('success', "Fiche de fabrication de {$commande['code_commande']} enregistrée.");

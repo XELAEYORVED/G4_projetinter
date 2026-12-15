@@ -135,7 +135,7 @@ $dernierControle = $controles[0] ?? null;
         <?php else: ?>
             <p class="mb-1"><?= nl2br(e($fiche['consignes'])) ?></p>
             <p class="small text-secondary">
-                Modifiée le <?= e(date_heure_fr($fiche['modifie_le'])) ?><?= $fiche['employe_nom'] !== null ? ' par ' . e($fiche['employe_nom']) : '' ?>
+                Dernière modification le <?= e(date_heure_fr($fiche['modifie_le'])) ?>
             </p>
         <?php endif; ?>
 

@@ -13,23 +13,20 @@ class FicheFabricationModel extends Model
 {
     protected string $table      = 'fiche_fabrication';
     protected string $primaryKey = 'id_fiche';
-    protected array  $colonnes   = ['consignes', 'id_commande', 'id_employe'];
+    protected array  $colonnes   = ['consignes', 'id_commande'];
 
     /** Longueur maximale des consignes (garde-fou ; la colonne TEXT accepte 65 535 octets). */
     public const CONSIGNES_MAX = 5000;
 
     /**
-     * La fiche d'une commande, avec le nom du dernier employé qui l'a modifiée, ou null.
+     * La fiche d'une commande, ou null si l'atelier n'a pas encore écrit de consignes.
      *
      * @return array<string, mixed>|null
      */
     public function findDeCommande(int $idCommande): ?array
     {
         $ligne = $this->query(
-            "SELECT f.*, CONCAT(e.prenom, ' ', e.nom) AS employe_nom
-             FROM fiche_fabrication f
-             LEFT JOIN employe e ON e.id_employe = f.id_employe
-             WHERE f.id_commande = :c",
+            'SELECT * FROM fiche_fabrication WHERE id_commande = :c',
             ['c' => $idCommande]
         )->fetch();
 
@@ -39,16 +36,16 @@ class FicheFabricationModel extends Model
     /**
      * Crée la fiche de la commande ou remplace ses consignes (une seule requête :
      * la contrainte UNIQUE sur id_commande transforme l'INSERT en UPDATE si la fiche existe).
+     * L'auteur de la modification est noté dans le journal par le contrôleur.
      */
-    public function enregistrer(int $idCommande, string $consignes, int $idEmploye): void
+    public function enregistrer(int $idCommande, string $consignes): void
     {
         $this->query(
-            'INSERT INTO fiche_fabrication (consignes, id_commande, id_employe)
-             VALUES (:consignes, :commande, :employe)
-             ON DUPLICATE KEY UPDATE consignes = :consignes2, id_employe = :employe2',
-            // Marqueurs répétés sous un autre nom : VALUES() est obsolète en MySQL 8.
-            ['consignes' => $consignes, 'commande' => $idCommande, 'employe' => $idEmploye,
-             'consignes2' => $consignes, 'employe2' => $idEmploye]
+            'INSERT INTO fiche_fabrication (consignes, id_commande)
+             VALUES (:consignes, :commande)
+             ON DUPLICATE KEY UPDATE consignes = :consignes2',
+            // Marqueur répété sous un autre nom : VALUES() est obsolète en MySQL 8.
+            ['consignes' => $consignes, 'commande' => $idCommande, 'consignes2' => $consignes]
         );
     }
 }

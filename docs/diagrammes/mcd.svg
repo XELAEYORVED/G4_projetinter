@@ -2,6 +2,8 @@
 <defs><marker id="fleche" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f3a5f"/></marker><marker id="heritage" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="16" markerHeight="16" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.2"/></marker><marker id="ouverte" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f3a5f" stroke-width="1.4"/></marker></defs>
 <rect width="1700" height="1080" fill="#ffffff"/>
 <text x="20" y="32" font-size="20" font-weight="bold" fill="#1f3a5f">MCD — L'Inventaire (Merise)</text>
+<polyline points="965.0,437.0 965.0,395.0 815.0,395.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="760.0,337.0 760.0,375.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
 <polyline points="1456.8,930.0 1349.6,930.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
 <polyline points="1106.8,930.0 1230.4,930.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
 <polyline points="1530.0,829.0 1530.0,735.0 1345.0,735.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
@@ -102,6 +104,12 @@
 <text x="965.2" y="973.0" fill="#222">taille</text>
 <text x="965.2" y="991.0" fill="#222">visible_partenaire</text>
 <text x="965.2" y="1009.0" fill="#222">depose_le</text>
+<rect x="678.7" y="243.0" width="162.6" height="94.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="678.7" y="243.0" width="162.6" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="760.0" y="263.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">FICHE_FABRICATION</text>
+<text x="690.7" y="288.0" text-decoration="underline" font-weight="bold" fill="#222">id_fiche</text>
+<text x="690.7" y="306.0" fill="#222">consignes</text>
+<text x="690.7" y="324.0" fill="#222">modifie_le</text>
 <rect x="1456.8" y="829.0" width="146.4" height="202.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
 <rect x="1456.8" y="829.0" width="146.4" height="30" rx="4" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.6"/>
 <text x="1530.0" y="849.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">PARTENAIRE</text>
@@ -148,6 +156,8 @@
 <text x="1290" y="739" text-anchor="middle" font-weight="bold" fill="#7a4a00">PASSER</text>
 <ellipse cx="1290" cy="930" rx="59.6" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
 <text x="1290" y="934" text-anchor="middle" font-weight="bold" fill="#7a4a00">TRANSMETTRE</text>
+<ellipse cx="760" cy="395" rx="55.0" ry="20.0" fill="#fff6e0" stroke="#b26b00" stroke-width="1.6"/>
+<text x="760" y="399" text-anchor="middle" font-weight="bold" fill="#7a4a00">DÉCRIRE</text>
 <text x="427.0" y="419.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
 <text x="427.0" y="213.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
 <text x="369.2" y="513.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
@@ -178,5 +188,7 @@
 <text x="1537.0" y="811.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
 <text x="1130.8" y="923.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
 <text x="1432.8" y="923.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="767.0" y="363.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="972.0" y="419.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
 <text x="20" y="1045" font-size="11.5" fill="#555">Rectangle = entité (identifiant souligné) · Ellipse = association (attribut porté sous le trait) · Cardinalité (min,max) écrite côté entité.</text>
 </svg>

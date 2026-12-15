@@ -269,11 +269,11 @@ JOIN commande c ON c.code_commande = k.code
 JOIN employe e  ON e.code_employe = 'EMP-006';
 
 -- ---------------------------------------------------------------------
--- Fiche de fabrication : consignes de l'atelier (responsable EMP-006) pour la série en préparation
+-- Fiche de fabrication : consignes de l'atelier pour la série en préparation
 -- ---------------------------------------------------------------------
-INSERT INTO fiche_fabrication (consignes, id_commande, id_employe)
-SELECT 'Vérifier que chaque boîte contient son livret avant de la fermer (contrôle du 1er essai : 2 livrets manquants).\nPoser le plateau en premier, puis les pions dans le sachet.', c.id_commande, e.id_employe
-FROM commande c JOIN employe e ON e.code_employe = 'EMP-006'
+INSERT INTO fiche_fabrication (consignes, id_commande)
+SELECT 'Vérifier que chaque boîte contient son livret avant de la fermer (contrôle du 1er essai : 2 livrets manquants).\nPoser le plateau en premier, puis les pions dans le sachet.', c.id_commande
+FROM commande c
 WHERE c.code_commande = 'CMD-2026-0003';
 
 -- ---------------------------------------------------------------------
