@@ -123,14 +123,15 @@ function commande_preparer(): void
 }
 
 /**
- * POST ?route=commande.controler&id=N — contrôle qualité du lot. Rôles : ATL, RES, ADM.
+ * POST ?route=commande.controler&id=N — contrôle qualité du lot. Rôles : ATL, ADM.
+ * Réponse 4 du client : le contrôle est fait par le responsable qualité, qui fait partie de l'atelier.
  * Conforme si toutes les boîtes validées sont conformes ; sinon remarque obligatoire.
  */
 function commande_controler(): void
 {
     exiger_post();
     csrf_verifier();
-    require_role(['ATL', 'RES', 'ADM']);
+    require_role(['ATL', 'ADM']);
 
     $commandes = new CommandeModel();
     $commande = commande_charger($commandes);
