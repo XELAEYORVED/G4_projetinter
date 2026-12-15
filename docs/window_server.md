@@ -7,6 +7,7 @@
 - Roles installés : Active Directory (AD DS), DNS, DHCP
 - Clients : VLAN 40 (ACC), 50 (ATL), 60 (RES), adresses données par DHCP
 
+```mermaid
 flowchart LR
     U1[Utilisateurs Accueil] --> GG_acc
     U2[Utilisateurs Assemblage] --> GG_ass
@@ -15,6 +16,7 @@ flowchart LR
     GG_ass --> GL_ass_rw
     GL_acc_r -->|Lecture| D[Fiches de fabrication]
     GL_ass_rw -->|Modification| D
+```
 
 ## 2. Préparation de SRV-AD
 
