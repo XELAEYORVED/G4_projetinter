@@ -93,6 +93,14 @@ define('UPLOAD_TYPES_AUTORISES', [
 ]);
 
 // ---------------------------------------------------------------------
+// Stock : alerte « stock bas » (réponse 12 du client)
+// Une pièce est en alerte si ce qui reste libre ne permet plus de faire
+// STOCK_ALERTE_BOITES boîtes d'un des jeux qui l'utilisent. Mesurer en boîtes
+// (et pas en unités) marche pour toutes les pièces : 20 jetons, c'est peu ; 20 plateaux, beaucoup.
+// ---------------------------------------------------------------------
+define('STOCK_ALERTE_BOITES', 5);
+
+// ---------------------------------------------------------------------
 // Garde-fous : configuration incohérente = arrêt immédiat
 // ---------------------------------------------------------------------
 if (!in_array(APP_ENV, ['dev', 'prod'], true)) {
