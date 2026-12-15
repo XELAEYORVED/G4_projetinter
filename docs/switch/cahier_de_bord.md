@@ -153,7 +153,7 @@ Le PC d'administration (`10.20.10.50`) garde l'accès au switch et à SRV-AD. Re
 
 - **Choix :** un schéma en Mermaid, écrit directement dans `schema_reseau.md`, avec de courtes explications au-dessus : un schéma des VLAN, avec leurs adresses et leurs ports, et un schéma des flux autorisés par les ACL. La configuration finale est exportée telle que le switch l'affiche avec `show configuration snapshot all`, dans `config_finale_switch.txt`.
 - **Problème :** une première version du schéma était un fichier SVG. Un SVG écrit directement dans un fichier `.md` n'est pas affiché par GitHub. Vérifié avec l'API de rendu Markdown de GitHub sur un petit SVG de test : le dessin est supprimé et seul son texte reste.
-- **Résolution :** passage à Mermaid, que GitHub dessine à partir du `.md`. La syntaxe a été relue, mais le rendu n'a pas pu être testé localement : il reste à vérifier sur la page GitHub. L'export de la configuration vient du relevé du 15 décembre, comparé à `config_switch.md` (entrée 18). Il ne contient ni mot de passe ni clé.
+- **Résolution :** passage à Mermaid, que GitHub dessine à partir du `.md`. La syntaxe a été relue, mais le rendu n'a pas pu être testé localement : il reste à vérifier sur la page GitHub. L'export de la configuration vient du relevé du 15 décembre, comparé à `config_switch.md` (entrée 18). Il ne contient ni mot de passe ni clé. La version SVG du schéma est gardée à côté (`schema_reseau.svg`), comme image pour le dossier et la présentation.
 
 ### 20. Tests des flux depuis chaque VLAN
 
