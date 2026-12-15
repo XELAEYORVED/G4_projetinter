@@ -85,6 +85,7 @@ function auth_ldap(string $login, string $motDePasse): ?array
 
     // Bind avec le compte de l'utilisateur (login@inventaire.lan) : l'AD vérifie le mot de passe.
     if (!@ldap_bind($connexion, $login . LDAP_UPN_SUFFIX, $motDePasse)) {
+        ldap_journaliser_echec($connexion, 'bind', $login);
         ldap_unbind($connexion);
         return null;
     }
@@ -92,6 +93,9 @@ function auth_ldap(string $login, string $motDePasse): ?array
     // Lecture du DN (→ OU = département) et des groupes (→ rôle). Login échappé : pas d'injection LDAP.
     $filtre = '(sAMAccountName=' . ldap_escape($login, '', LDAP_ESCAPE_FILTER) . ')';
     $recherche = @ldap_search($connexion, LDAP_BASE_DN, $filtre, ['distinguishedName', 'memberOf']);
+    if ($recherche === false) {
+        ldap_journaliser_echec($connexion, 'recherche', $login);
+    }
     $entrees = $recherche ? ldap_get_entries($connexion, $recherche) : false;
     ldap_unbind($connexion);
 
@@ -106,6 +110,27 @@ function auth_ldap(string $login, string $motDePasse): ?array
         'dn'      => $entrees[0]['distinguishedname'][0] ?? $entrees[0]['dn'],
         'groupes' => array_values($groupes),
     ];
+}
+
+/**
+ * Écrit dans le journal d'erreurs PHP la raison donnée par l'AD (jamais le mot de passe).
+ * Exemples : « Can't contact LDAP server » (port, DNS, certificat),
+ * « Invalid credentials … data 52e » (mauvais mot de passe), « data 773 » (mot de passe à changer).
+ */
+function ldap_journaliser_echec($connexion, string $etape, string $login): void
+{
+    $diagnostic = '';
+    @ldap_get_option($connexion, LDAP_OPT_DIAGNOSTIC_MESSAGE, $diagnostic);
+    // Le login vient de l'utilisateur : on retire les caractères de contrôle (pas de fausses lignes dans le journal).
+    $loginPropre = mb_substr(preg_replace('/[\x00-\x1F\x7F]/u', '', $login) ?? '', 0, 64);
+    error_log(sprintf(
+        '[auth_ldap] Échec %s pour « %s » : %s (%d) %s',
+        $etape,
+        $loginPropre,
+        ldap_error($connexion),
+        ldap_errno($connexion),
+        is_string($diagnostic) ? $diagnostic : ''
+    ));
 }
 
 // ---------------------------------------------------------------------
