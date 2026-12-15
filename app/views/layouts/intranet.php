@@ -13,6 +13,7 @@ $menu = [
     // ['modele.index', 'Modèles de boîte', null],
     ['element.index', 'Stock', null],
     // ['journal.index', 'Journal', ['ADM']],
+    ['materiel.index', 'Parc', ['ADM']],
 ];
 ?>
 <!DOCTYPE html>
