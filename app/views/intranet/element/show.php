@@ -43,7 +43,7 @@ $peutModifier = a_le_role(['RES', 'ADM']);
                         <tbody>
                         <?php foreach ($modeles as $m): ?>
                             <tr<?= $m['boites_possibles'] < STOCK_ALERTE_BOITES ? ' class="table-warning"' : '' ?>>
-                                <td><?= e($m['nom']) ?></td>
+                                <td><a href="<?= e(url('modele.show', ['id' => $m['id_modele']])) ?>"><?= e($m['nom']) ?></a></td>
                                 <td class="text-end"><?= e($m['unites_par_boite']) ?></td>
                                 <td class="text-end"><?= e($m['boites_possibles']) ?></td>
                             </tr>
