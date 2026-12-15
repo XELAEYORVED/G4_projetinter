@@ -4,13 +4,13 @@
 -- ⚠️  JAMAIS EN PRODUCTION : en prod, les employés se connectent par l'AD (AUTH_MODE=ldap)
 --     et ce fichier est exclu de l'archive de déploiement (.gitattributes : export-ignore).
 --
--- Mot de passe de tous les comptes de test : Dev2026!
--- Hash bcrypt obtenu par : php -r 'echo password_hash("Dev2026!", PASSWORD_DEFAULT);'
+-- Mot de passe de tous les comptes de test : Lukaku09
+-- Hash bcrypt obtenu par : php -r 'echo password_hash("Lukaku09", PASSWORD_DEFAULT);'
 -- =====================================================================
 
 USE inventaire;
 
-SET @hash_dev = '$2y$12$1EIsJcI6w7Oxht1r2RLDdOG67VBaEt31zodmgVna3K0A5z50I.EwG';
+SET @hash_dev = '$2y$10$MZ/XONcH0ACaWUYTQNQNzeH/zAaaC3Ov2KQGqLhSRK64CwbQrDW6K';
 
 -- Employés : un compte local par employé (utilisé seulement si AUTH_MODE=local)
 DELETE FROM compte_local;
