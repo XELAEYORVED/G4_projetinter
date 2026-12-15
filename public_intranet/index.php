@@ -105,6 +105,7 @@ try {
             require CTRL . '/modele_controller.php';
             match ($action) {
                 'index' => modele_index(),
+                'show'  => modele_show(),
                 default => afficher_erreur(404),
             };
             break;
