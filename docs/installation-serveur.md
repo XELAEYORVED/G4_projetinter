@@ -6,7 +6,7 @@ Ce document dit **ce dont l'application a besoin** ; la façon de configurer les
 | Serveur | IP | Rôle pour l'application |
 |---|---|---|
 | SRV-AD | 10.20.20.10 | Connexion des employés (LDAPS, port 636) |
-| SRV-DB | 10.20.20.20 | MySQL, base `inventaire` |
+| SRV-DB | 10.20.20.20 | **MariaDB**, base `inventaire` |
 | SRV-INTRA | 10.20.20.30 | Apache + PHP, dossier `public_intranet/` |
 | SRV-EXTRA (DMZ) | 10.20.30.10 | Apache + PHP, dossier `public_extranet/` |
 
@@ -19,21 +19,32 @@ Ce document dit **ce dont l'application a besoin** ; la façon de configurer les
 | 1 | **HTTPS obligatoire** : en prod, le cookie de session est `Secure` | La connexion « réussit » mais on revient **toujours sur la page de login** | `dnf install mod_ssl` (crée un certificat auto-signé) et accéder en `https://` |
 | 2 | `DocumentRoot` sur la **racine du projet** | `app/`, `env.php`, `database/` lisibles depuis le navigateur | `DocumentRoot` = `…/public_intranet` (ou `public_extranet`) |
 | 3 | Pas de `app/config/env.php` | L'appli essaie MySQL en `root/root` sur 127.0.0.1:8889 (valeurs MAMP) → erreur 500 | Copier `env.exemple.php` en `env.php` et le remplir |
-| 4 | **SELinux** bloque Apache vers MySQL / l'AD | Erreur 500, `Permission denied` / `SQLSTATE[HY000] [2002]` | `setsebool -P httpd_can_network_connect_db on` (+ `httpd_can_connect_ldap on` sur l'intra) |
+| 4 | **SELinux** bloque Apache vers MariaDB / l'AD | Erreur 500, `Permission denied` / `SQLSTATE[HY000] [2002]` | `setsebool -P httpd_can_network_connect_db on` (+ `httpd_can_connect_ldap on` sur l'intra) |
 | 5 | `storage/` pas inscriptible | En prod l'erreur est **masquée** et le journal d'erreurs ne s'écrit pas → impossible de déboguer | Propriétaire `apache` + contexte SELinux `httpd_sys_rw_content_t` |
-| 6 | Compte MySQL extranet **sans `LOCK TABLES`** | Tout marche… sauf **« Demander une série »** → 500 (`SELECT with locking clause command denied`) | Voir les droits exacts en section 1 (testé) |
+| 6 | Compte MariaDB extranet **sans `LOCK TABLES`** | Tout marche… sauf **« Demander une série »** → 500 (`SELECT with locking clause command denied`) | Voir les droits exacts en section 1 (testé) |
 | 7 | Mots de passe partenaires | `seed.sql` met `!` comme mot de passe : **aucun partenaire ne peut se connecter** | Définir un mot de passe par partenaire (section 4) |
-| 8 | Employés AD mal placés | « Identifiants incorrects » alors que le mot de passe AD est bon | Login AD = colonne `identifiant`, bon groupe `GG_Inventaire_*`, bonne OU (section 3) |
+| 8 | Employés AD mal placés | « Identifiants incorrects » alors que le mot de passe AD est bon | Login AD = colonne `identifiant`, membre direct de `GG_acc` / `GG_ass` / `GG_res` / `GG_adm`, rangé dans la bonne OU (section 3) |
 | 9 | Limite d'envoi de PHP (**2 Mo** par défaut sur AlmaLinux) | Un document de 3 à 10 Mo est refusé (« fichier trop volumineux ») alors que l'appli accepte 10 Mo | `upload_max_filesize = 10M`, `post_max_size = 12M` (section 2) |
 
 ---
 
-## 1. SRV-DB (MySQL)
+## 1. SRV-DB (MariaDB)
+
+> **Testé le 15/12 sur MariaDB 10.11** (version d'AlmaLinux 10) : import des 3 scripts sans erreur, données identiques à MySQL,
+> puis **45 tests** du site complet (intranet + extranet avec le compte restreint) : tout fonctionne, aucune modification du code.
+> L'application parle à MariaDB avec `pdo_mysql`, comme à MySQL : rien à changer côté PHP.
+
+```bash
+sudo dnf install mariadb-server
+sudo systemctl enable --now mariadb
+sudo mariadb-secure-installation        # mot de passe root, supprime les comptes anonymes et la base test
+mariadb --version                       # 10.11 attendu
+```
 
 **Importer la base** (une seule fois — `schema.sql` **supprime et recrée** les tables, `seed.sql` les **vide**) :
 ```bash
-mysql -u root -p < schema.sql
-mysql -u root -p inventaire < seed.sql
+mariadb -u root -p < schema.sql
+mariadb -u root -p inventaire < seed.sql
 # JAMAIS seed_dev_comptes_locaux.sql en production (comptes de test, mot de passe connu de tous)
 ```
 
@@ -64,18 +75,24 @@ GRANT LOCK TABLES ON inventaire.* TO 'inventaire_extra'@'10.20.30.10';
 > Le compte extranet ne peut **pas** : modifier le stock ou un statut, lire `compte_local` ni `fiche_fabrication`,
 > modifier / supprimer un document, effacer le journal, supprimer une table.
 >
-> Les documents sont stockés **dans la base** (LONGBLOB, 10 Mo max) : `max_allowed_packet` doit valoir **au moins 16M**
-> (64M par défaut en MySQL 8 : vérifier avec `SHOW VARIABLES LIKE 'max_allowed_packet';`).
+> Les documents sont stockés **dans la base** (LONGBLOB, 10 Mo max) : `max_allowed_packet` doit valoir **au moins 16M**.
+> MariaDB 10.11 a **16M par défaut** : testé avec un document de 9,9 Mo → OK. Pour garder de la marge, mettre `32M` (voir ci-dessous).
 
 **Réseau** :
-- MySQL doit écouter sur le réseau (`bind-address` ≠ `127.0.0.1`).
+- MariaDB doit écouter sur le réseau. Dans `/etc/my.cnf.d/mariadb-server.cnf`, section `[mysqld]` :
+  ```ini
+  bind-address       = 0.0.0.0
+  max_allowed_packet = 32M
+  ```
+  puis `sudo systemctl restart mariadb`.
 - Pare-feu : le port **3306 ouvert seulement** pour 10.20.20.30 et 10.20.30.10 :
 ```bash
 firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.20.20.30" port port="3306" protocol="tcp" accept'
 firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="10.20.30.10" port port="3306" protocol="tcp" accept'
 firewall-cmd --reload
 ```
-- AlmaLinux 10 fournit MySQL **8.4** (développé sur 8.0) : rien de spécial attendu, mais à vérifier avec les tests de la section 5.
+- Développé sous MySQL 8.0 (MAMP), installé sous MariaDB 10.11 : le SQL n'utilise **aucune syntaxe propre à MySQL 8**
+  (collation `utf8mb4_unicode_ci` et pas `utf8mb4_0900_ai_ci`, pas de `VALUES ROW()`, pas de JSON…), d'où la compatibilité.
 
 ---
 
@@ -148,12 +165,13 @@ php -i | grep -E 'upload_max_filesize|post_max_size'     # doit afficher 10M et 
 
 L'application **ne crée pas** les employés : elle vérifie le mot de passe auprès de l'AD, puis cherche la fiche dans la table `employe`.
 
-| Condition | Valeur attendue |
+| Condition | Valeur attendue (AD d'Aurélien) |
 |---|---|
-| Login AD (sAMAccountName) | = colonne `employe.identifiant` (ex. `nbailly`, `admin.app`) |
-| Groupe AD → rôle | `GG_Inventaire_Accueil` (ACC), `GG_Inventaire_Atelier` (ATL), `GG_Inventaire_Reserve` (RES), `GG_Inventaire_Admin` (ADM) |
-| OU → département | `OU=ACC`, `OU=ATL` ou `OU=RES` sous `OU=Inventaire,DC=inventaire,DC=lan` |
-| `admin.app` | doit exister dans l'AD, groupe `GG_Inventaire_Admin`, rangé dans `OU=RES` |
+| Login AD (sAMAccountName) | = colonne `employe.identifiant` (ex. `nbailly`, `admin.app`) → liste dans `comptes_ad.csv` |
+| Groupe global → rôle | `GG_acc` (ACC), `GG_ass` (ATL), `GG_res` (RES), **`GG_adm` (ADM, à créer)** — l'utilisateur doit en être **membre direct** |
+| OU → département | `OU=Accueil`, `OU=Assemblage`, `OU=Reserve`, `OU=Admin` (directement sous `DC=inventaire,DC=lan` ; une sous-OU fonctionne aussi) |
+| Groupes locaux `GL_*` | **ignorés par l'appli** (AGDLP : ils servent aux droits sur les partages de fichiers) |
+| `admin.app` | rangé dans `OU=Admin`, membre de `GG_adm` |
 | LDAPS | `ldaps://srv-ad.inventaire.lan:636` → le **certificat de l'AC de l'AD** doit être approuvé par SRV-INTRA, et le nom `srv-ad.inventaire.lan` doit se résoudre (DNS = 10.20.20.10) |
 
 Installer le certificat de l'AC sur SRV-INTRA :
@@ -164,7 +182,13 @@ sudo systemctl restart php-fpm
 # test hors application :
 openssl s_client -connect srv-ad.inventaire.lan:636 -brief </dev/null    # doit dire « Verification: OK »
 ```
-Si un employé est refusé alors que son mot de passe AD est bon, la raison exacte est écrite dans `storage/logs/php_errors.log` (« fiche, groupe ou OU de l'application manquant »).
+**LDAPS demande un certificat sur le contrôleur de domaine.** Le plus simple : installer le rôle **AD CS** (Services de certificats Active Directory) en **AC d'entreprise racine**. Le contrôleur de domaine reçoit alors automatiquement un certificat (redémarrer SRV-AD, ou `certutil -pulse`). Exporter ensuite le certificat de l'AC pour SRV-INTRA :
+```powershell
+certutil -ca.cert C:\ca-inventaire.cer          # puis, sous Linux :
+# openssl x509 -inform DER -in ca-inventaire.cer -out ca-inventaire.crt
+```
+
+Si un employé est refusé, la raison exacte est écrite dans `storage/logs/php_errors.log` : ligne `[auth_ldap]` (refus de l'AD : réseau, certificat, mot de passe) ou ligne `[auth]` (mot de passe bon, mais fiche, groupe ou OU manquant). Voir la section 6.
 
 ---
 
@@ -204,6 +228,10 @@ UPDATE partenaire SET mot_de_passe_hash = '$2y$12$…colle-ici…' WHERE email =
 | `SQLSTATE[HY000] [2002]` | `getsebool httpd_can_network_connect_db`, pare-feu SRV-DB | SELinux ou port 3306 fermé |
 | `SQLSTATE[HY000] [1045] Access denied` | `env.php`, `SELECT user,host FROM mysql.user` | Mauvais mot de passe ou mauvaise IP dans `'user'@'IP'` |
 | `command denied … for table` | droits de la section 1 | Droit manquant pour le compte de ce serveur |
-| Login employé refusé | `php_errors.log` | AD injoignable, certificat LDAPS, groupe ou OU |
+| Login employé refusé, `[auth_ldap] … Can't contact LDAP server (-1)` | `getent hosts srv-ad.inventaire.lan`, `openssl s_client` (section 3) | DNS, port 636 fermé, **pas de certificat sur l'AD (rôle AD CS)** ou AC non approuvée, `httpd_can_connect_ldap` |
+| `[auth_ldap] … Invalid credentials (49) … data 52e` | — | Mauvais login ou mot de passe |
+| `[auth_ldap] … data 773` | `Get-ADUser <login> -Properties pwdLastSet` | Mot de passe **à changer à la première connexion** (`ChangePasswordAtLogon`) |
+| `[auth_ldap] … data 533` / `775` | — | Compte désactivé / verrouillé dans l'AD |
+| `[auth] … fiche, groupe ou OU de l'application manquant` | section 3 | Mot de passe AD bon, mais login absent de `employe`, pas membre direct d'un `GG_`, ou hors des 4 OU |
 | Retour permanent au login | barre d'adresse | Site ouvert en `http://` au lieu de `https://` |
 | `AVC denied` | `sudo ausearch -m avc -ts recent` | Règle SELinux manquante |

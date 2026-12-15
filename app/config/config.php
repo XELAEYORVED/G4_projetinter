@@ -63,11 +63,12 @@ define('DB_CHARSET', 'utf8mb4');
 // ---------------------------------------------------------------------
 define('AUTH_MODE', $env('AUTH_MODE', 'local'));
 
-// Paramètres Active Directory (noms des OU et du DC à confirmer avec la partie Windows Server)
+// Paramètres Active Directory (domaine inventaire.lan).
+// Les noms des groupes (→ rôle) et des OU (→ département) ne sont PAS ici : ce sont des données,
+// colonnes role.groupe_ad et departement.ou_ad (database/seed.sql).
 define('LDAP_URI', $env('LDAP_URI', 'ldaps://srv-ad.inventaire.lan:636'));
 define('LDAP_BASE_DN', 'DC=inventaire,DC=lan');
 define('LDAP_UPN_SUFFIX', '@inventaire.lan');             // bind avec login@inventaire.lan
-define('LDAP_OU_RACINE', 'OU=Inventaire,DC=inventaire,DC=lan');
 define('LDAP_TIMEOUT', 5);                                // secondes
 
 // ---------------------------------------------------------------------
