@@ -12,7 +12,7 @@ Ce document dit **ce dont l'application a besoin** ; la façon de configurer les
 
 ---
 
-## ⚠️ Les 8 pièges qui font planter la migration (à lire en premier)
+## ⚠️ Les 9 pièges qui font planter la migration (à lire en premier)
 
 | # | Piège | Symptôme si on l'oublie | Solution |
 |---|---|---|---|
@@ -24,6 +24,7 @@ Ce document dit **ce dont l'application a besoin** ; la façon de configurer les
 | 6 | Compte MySQL extranet **sans `LOCK TABLES`** | Tout marche… sauf **« Demander une série »** → 500 (`SELECT with locking clause command denied`) | Voir les droits exacts en section 1 (testé) |
 | 7 | Mots de passe partenaires | `seed.sql` met `!` comme mot de passe : **aucun partenaire ne peut se connecter** | Définir un mot de passe par partenaire (section 4) |
 | 8 | Employés AD mal placés | « Identifiants incorrects » alors que le mot de passe AD est bon | Login AD = colonne `identifiant`, bon groupe `GG_Inventaire_*`, bonne OU (section 3) |
+| 9 | Limite d'envoi de PHP (**2 Mo** par défaut sur AlmaLinux) | Un document de 3 à 10 Mo est refusé (« fichier trop volumineux ») alors que l'appli accepte 10 Mo | `upload_max_filesize = 10M`, `post_max_size = 12M` (section 2) |
 
 ---
 
@@ -54,11 +55,17 @@ GRANT SELECT ON inventaire.controle           TO 'inventaire_extra'@'10.20.30.10
 GRANT SELECT, INSERT ON inventaire.commande   TO 'inventaire_extra'@'10.20.30.10';
 GRANT SELECT, INSERT ON inventaire.engagement TO 'inventaire_extra'@'10.20.30.10';
 GRANT SELECT, INSERT ON inventaire.journal    TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT, INSERT ON inventaire.document   TO 'inventaire_extra'@'10.20.30.10';   -- le partenaire envoie / télécharge ses documents
 -- Indispensable : la demande d'une série verrouille les pièces (SELECT … FOR UPDATE)
 -- pour que deux partenaires ne réservent pas les mêmes. LOCK TABLES autorise le verrou, PAS la modification.
 GRANT LOCK TABLES ON inventaire.* TO 'inventaire_extra'@'10.20.30.10';
 ```
-> Quand le module **documents** (Nicolas) sera fusionné, l'extranet aura aussi besoin de droits sur la table `document`.
+> **Testé le 15/12** avec toutes les features (commandes, documents, bon de retrait) : tout fonctionne avec ces droits.
+> Le compte extranet ne peut **pas** : modifier le stock ou un statut, lire `compte_local` ni `fiche_fabrication`,
+> modifier / supprimer un document, effacer le journal, supprimer une table.
+>
+> Les documents sont stockés **dans la base** (LONGBLOB, 10 Mo max) : `max_allowed_packet` doit valoir **au moins 16M**
+> (64M par défaut en MySQL 8 : vérifier avec `SHOW VARIABLES LIKE 'max_allowed_packet';`).
 
 **Réseau** :
 - MySQL doit écouter sur le réseau (`bind-address` ≠ `127.0.0.1`).
@@ -126,6 +133,13 @@ sudo firewall-cmd --permanent --add-service=http --add-service=https && sudo fir
 sudo systemctl enable --now php-fpm httpd
 ```
 
+**Taille des envois** (documents jusqu'à 10 Mo) — sur les deux serveurs :
+```bash
+printf 'upload_max_filesize = 10M\npost_max_size = 12M\n' | sudo tee /etc/php.d/99-inventaire.ini
+sudo systemctl restart php-fpm
+php -i | grep -E 'upload_max_filesize|post_max_size'     # doit afficher 10M et 12M
+```
+
 **Navigateurs** : Bootstrap est chargé depuis `cdn.jsdelivr.net`. Si les postes clients n'ont pas Internet, le site marche mais **sans mise en forme**.
 
 ---
@@ -176,6 +190,7 @@ UPDATE partenaire SET mot_de_passe_hash = '$2y$12$…colle-ici…' WHERE email =
 | 3 | `https://…/app/config/env.php` et `https://…/../database/schema.sql` | **404 / 403** (sinon : piège 2) |
 | 4 | Extranet → login partenaire → **Demander une série** de 1 boîte | Commande créée (sinon : piège 6) |
 | 5 | Intra en RES → la commande apparaît → **Valider** | Statut « Validée » |
+| 5b | Extranet → sur une commande, **envoyer un PDF de ~5 Mo**, puis le télécharger depuis l'intra | Le fichier s'ouvre (sinon : piège 9 ou `max_allowed_packet`) |
 | 6 | Mauvais mot de passe 5 fois | Blocage 15 min, ligne `LOGIN_ECHEC` dans le journal |
 | 7 | `ls -l /var/www/inventaire/storage/logs/` | `php_errors.log` créé si une erreur a eu lieu (sinon : piège 5) |
 
