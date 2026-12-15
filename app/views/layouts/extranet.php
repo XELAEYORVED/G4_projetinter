@@ -1,68 +1,88 @@
 <?php
 /**
- * Gabarit de l'extranet (partenaires). Variables : $contenu, $titre.
+ * Gabarit de l'extranet (partenaires) : barre de navigation horizontale. Variables : $contenu, $titre.
  */
 $partenaire = partenaire_connecte();
 $moduleActif = is_string($_GET['route'] ?? null) ? explode('.', $_GET['route'])[0] : 'accueil';
+$titreDefaut = 'Extranet';
 
-// Menu : [route, libellé]. Ajouter ici chaque module terminé.
+// Menu : [route, libellé, icône]. Ajouter ici chaque module terminé.
 $menu = $partenaire
-    ? [['accueil.index', 'Accueil'], ['commande.index', 'Mes commandes']]
-    : [['accueil.index', 'Accueil']];
+    ? [['accueil.index', 'Accueil', 'accueil'], ['commande.index', 'Mes commandes', 'commandes']]
+    : [['accueil.index', 'Accueil', 'accueil']];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><?= e($titre ?? 'Extranet') ?> · <?= e(APP_NAME) ?></title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    <link rel="stylesheet" href="assets/css/app.css">
+    <?php require VIEW_PATH . '/partials/head.php'; ?>
 </head>
-<body class="bg-light d-flex flex-column min-vh-100">
-<nav class="navbar navbar-expand-lg navbar-dark bg-inventaire">
-    <div class="container">
-        <a class="navbar-brand fw-bold" href="<?= e(url('accueil.index')) ?>"><?= e(APP_NAME) ?> <span class="fw-normal small">partenaires</span></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-extranet"
-                aria-controls="menu-extranet" aria-expanded="false" aria-label="Ouvrir le menu">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="menu-extranet">
-            <ul class="navbar-nav me-auto">
-                <?php foreach ($menu as [$route, $libelle]): ?>
-                    <?php $actif = explode('.', $route)[0] === $moduleActif; ?>
-                    <li class="nav-item">
-                        <a class="nav-link<?= $actif ? ' active' : '' ?>"<?= $actif ? ' aria-current="page"' : '' ?> href="<?= e(url($route)) ?>"><?= e($libelle) ?></a>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
+<body class="flex min-h-screen flex-col">
+<header class="topbar">
+    <div class="mx-auto flex w-full max-w-6xl items-center gap-6">
+        <a class="flex items-center gap-3 text-fg no-underline hover:no-underline" href="<?= e(url('accueil.index')) ?>">
+            <span class="logo-mark"><?= icone('boite') ?></span>
+            <span class="leading-tight">
+                <span class="block font-semibold tracking-tight"><?= e(APP_NAME) ?></span>
+                <span class="block text-xs text-muted">Espace partenaires</span>
+            </span>
+        </a>
+
+        <nav class="hidden items-center gap-1 md:flex" aria-label="Menu principal">
+            <?php foreach ($menu as [$route, $libelle, $icone]): ?>
+                <?php $actif = explode('.', $route)[0] === $moduleActif; ?>
+                <a class="nav-link<?= $actif ? ' is-active' : '' ?> before:hidden"<?= $actif ? ' aria-current="page"' : '' ?> href="<?= e(url($route)) ?>"><?= icone($icone) ?><?= e($libelle) ?></a>
+            <?php endforeach; ?>
+        </nav>
+
+        <div class="ml-auto flex items-center gap-2">
+            <?php require VIEW_PATH . '/partials/theme_toggle.php'; ?>
             <?php if ($partenaire): ?>
-                <span class="navbar-text text-white me-3"><?= e($partenaire['prenom'] . ' ' . $partenaire['nom'] . ' · ' . $partenaire['organisation']) ?></span>
-                <form method="post" action="<?= e(url('auth.logout')) ?>" class="m-0">
+                <span class="hidden text-right leading-tight lg:block">
+                    <span class="block text-sm font-medium"><?= e($partenaire['prenom'] . ' ' . $partenaire['nom']) ?></span>
+                    <span class="block text-xs text-muted"><?= e($partenaire['organisation']) ?></span>
+                </span>
+                <form method="post" action="<?= e(url('auth.logout')) ?>" class="m-0 hidden md:block">
                     <?= csrf_champ() ?>
-                    <button type="submit" class="btn btn-sm btn-outline-light">Déconnexion</button>
+                    <button type="submit" class="btn btn-secondary btn-sm"><?= icone('deconnexion') ?>Déconnexion</button>
                 </form>
             <?php else: ?>
-                <a class="btn btn-sm btn-outline-light" href="<?= e(url('auth.login')) ?>">Espace partenaire</a>
+                <a class="btn btn-primary btn-sm hidden md:inline-flex" href="<?= e(url('auth.login')) ?>"><?= icone('cadenas') ?>Espace partenaire</a>
             <?php endif; ?>
+            <button type="button" class="btn btn-ghost btn-icon md:hidden" data-menu-toggle="menu-mobile" aria-controls="menu-mobile" aria-expanded="false" aria-label="Ouvrir le menu">
+                <?= icone('menu', 'size-5') ?>
+            </button>
         </div>
     </div>
-</nav>
+</header>
 
-<main class="container py-4 flex-grow-1">
-    <?php foreach (flash_lire() as $flash): ?>
-        <div class="alert alert-<?= e($flash['type']) ?> alert-dismissible fade show" role="alert">
-            <?= e($flash['message']) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
-        </div>
-    <?php endforeach; ?>
+<!-- Menu mobile (déplié par assets/js/app.js) -->
+<div id="menu-mobile" class="border-b border-line bg-surface px-4 py-3 md:hidden" hidden>
+    <nav class="space-y-1" aria-label="Menu mobile">
+        <?php foreach ($menu as [$route, $libelle, $icone]): ?>
+            <?php $actif = explode('.', $route)[0] === $moduleActif; ?>
+            <a class="nav-link<?= $actif ? ' is-active' : '' ?> before:hidden" href="<?= e(url($route)) ?>"><?= icone($icone) ?><?= e($libelle) ?></a>
+        <?php endforeach; ?>
+    </nav>
+    <div class="mt-3 border-t border-line pt-3">
+        <?php if ($partenaire): ?>
+            <form method="post" action="<?= e(url('auth.logout')) ?>" class="m-0">
+                <?= csrf_champ() ?>
+                <button type="submit" class="btn btn-secondary w-full"><?= icone('deconnexion') ?>Déconnexion</button>
+            </form>
+        <?php else: ?>
+            <a class="btn btn-primary w-full" href="<?= e(url('auth.login')) ?>"><?= icone('cadenas') ?>Espace partenaire</a>
+        <?php endif; ?>
+    </div>
+</div>
 
+<?php require VIEW_PATH . '/partials/toasts.php'; ?>
+
+<main class="contenu-page mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
     <?= $contenu ?>
 </main>
 
-<footer class="py-3 text-center small text-secondary border-top bg-white"><?= e(APP_NAME) ?> — atelier de fabrication de jeux de société</footer>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<footer class="border-t border-line py-6 text-center text-xs text-muted">
+    <?= e(APP_NAME) ?> — atelier de fabrication de jeux de société
+</footer>
 </body>
 </html>
