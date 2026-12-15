@@ -1,0 +1,207 @@
+# Collaboration — L'Inventaire (à lire par chaque Claude Code de l'équipe)
+
+> **Pour qui ?** Les assistants Claude Code d'**Alexandre** et de **Nicolas**, qui codent le site en parallèle.
+> **Comment l'utiliser ?** Au début de chaque session, dis à ton Claude : *« Lis `docs/collaboration.md` avant de coder »*.
+> Ce fichier est **la source commune** : quand une feature change d'état, on met à jour le tableau de la section 8 **dans le même commit**.
+
+---
+
+## 1. Le projet en bref
+
+**L'Inventaire** est un atelier qui assemble de petites séries de jeux de société pour des associations du campus.
+Projet HEH BAC2, équipe de 4, semaine du 14 au 18/12/2026 (démo **vendredi 18**, dossier Moodle à 17 h).
+
+| | Intranet | Extranet |
+|---|---|---|
+| Pour qui | employés : accueil (`ACC`), atelier (`ATL`), réserve (`RES`), admin (`ADM`) | partenaires (associations) |
+| Dossier web | `public_intranet/` | `public_extranet/` |
+| Connexion | Active Directory `inventaire.lan` (LDAPS) ; en dev : table `compte_local` | e-mail + mot de passe (`password_hash`) |
+| Serveur prod | SRV-INTRA 10.20.20.30 | SRV-EXTRA 10.20.30.10 (DMZ) |
+
+Base MySQL commune : SRV-DB 10.20.20.20. Serveurs **AlmaLinux 10** (Apache + PHP 8.3).
+
+**Documents de référence** (dans `docs/`) : `cdcinventaire.md` (cahier des charges), `reponses_client.md` (réponses du client — **elles priment**), `conception.md` (MCD, MLD, MVC, classes), `navigation.md` (pages + **matrice des droits**), `plan_adressage.md`.
+
+---
+
+## 2. Installer le projet en local (MAMP)
+
+1. Cloner le dépôt dans `htdocs` de MAMP (ex. `/Applications/MAMP/htdocs/G4_projetinter`), puis `git switch develop`.
+2. Démarrer MAMP : Apache port **8888**, MySQL port **8889**, utilisateur `root` / `root`.
+3. Importer la base (macOS ; sous Windows, adapter le chemin de `mysql`) :
+   ```
+   mysql -uroot -proot -S /Applications/MAMP/tmp/mysql/mysql.sock < database/schema.sql
+   mysql -uroot -proot -S /Applications/MAMP/tmp/mysql/mysql.sock inventaire < database/seed.sql
+   mysql -uroot -proot -S /Applications/MAMP/tmp/mysql/mysql.sock inventaire < database/seed_dev_comptes_locaux.sql
+   ```
+   Sur macOS, le client est `/Applications/MAMP/Library/bin/mysql80/bin/mysql`.
+4. **Aucun `env.php` n'est nécessaire en local** : `app/config/config.php` a des valeurs par défaut pour MAMP (`APP_ENV=dev`, `AUTH_MODE=local`, base `inventaire`).
+5. Ouvrir :
+   - intranet : http://localhost:8888/G4_projetinter/public_intranet/
+   - extranet : http://localhost:8888/G4_projetinter/public_extranet/
+
+**Comptes de test** (mot de passe **`Dev2026!`** pour tous) :
+
+| Identifiant | Rôle |
+|---|---|
+| `nbailly` | RES — Réserve et coordination |
+| `jrolin` | ATL — Atelier (responsable) |
+| `ccollet` | ACC — Accueil et remises |
+| `admin.app` | ADM — Administrateur |
+| `camille.verhaegen@ludo-campus.test` | partenaire (extranet) |
+| `hugo.lambert@desrieurs.test` | partenaire (extranet) |
+| `ines.moreau@bde-info.test` | partenaire **désactivé** (connexion refusée) |
+
+> ⚠️ 5 mauvais mots de passe en 15 min bloquent le compte : réimporter `seed.sql` vide le journal et débloque.
+
+---
+
+## 3. Architecture (imposée par le professeur — NE PAS la changer)
+
+```
+Navigateur → public_intranet/index.php (ROUTEUR : switch sur le module)
+               → app/controllers/intranet/xxx_controller.php  (FONCTIONS xxx_action())
+                   → app/models/XxxModel.php                  (CLASSES, POO, PDO)
+                   → render('intranet/xxx/vue', [...])         (VUES PHP + gabarit Bootstrap 5)
+```
+
+- **POO uniquement dans les modèles** :
+  - `Database` = singleton PDO (`Database::getConnection()`).
+  - `Model` = classe **abstraite** avec le CRUD générique : `findAll($orderBy)`, `findById`, `create`, `update`, `delete`, `count`, plus `query($sql, $params)` (requête préparée) et `filtrer()` (liste blanche `$colonnes`).
+  - **Une classe par table** : `class XxxModel extends Model` avec `$table`, `$primaryKey`, `$colonnes`.
+- **Contrôleurs = fonctions** nommées `module_action()`, un fichier par module.
+- **Routeur = `switch ($module)`** + `match ($action)` dans `public_*/index.php`. **Pas de classe Router.**
+- **URL** : `index.php?route=module.action&id=N`. Actions : `index`, `show`, `create` (GET), `store` (POST), `edit` (GET), `update` (POST), `delete` (POST), plus des actions métier en POST (`valider`, `remettre`…).
+- **Vues** : `render($vue, $donnees, $gabarit)` ; gabarits dans `app/views/layouts/` (`intranet`, `extranet`, `simple`).
+- PHP **8.2+**, compatible **8.3**, `declare(strict_types=1);` en tête de chaque fichier PHP. Pas de framework, Bootstrap 5 par CDN (avec SRI).
+
+### Fichiers existants à connaître
+
+| Fichier | Rôle |
+|---|---|
+| `app/helpers/view.php` | `e()`, `render()`, `url()`, `redirect()`, `flash()`, `afficher_erreur($code)`, `exiger_post()` |
+| `app/helpers/csrf.php` | `csrf_champ()` (dans chaque formulaire POST), `csrf_verifier()` |
+| `app/helpers/auth.php` | `employe_connecte()`, `a_le_role([...])`, `require_role([...])`, `partenaire_connecte()` |
+| `app/helpers/form.php` | `saisie()`, `saisie_id()`, `f_classe()`, `f_erreur()`, `f_valeur()`, `f_selected()`, `date_fr()`, `date_heure_fr()`, `fil_ariane()` |
+| `app/helpers/journal.php` | `journaliser('ACTION', 'cible#id', 'détails')` |
+| `app/models/CommandeModel.php` | statuts (`STATUTS`, `STATUTS_ENGAGES`), `creer()`, `valider()`, `enregistrerControle()`, `remettre()`, `changerStatut()`, `findPieces()`, `sqlStatutsEngages()` |
+| `app/models/ModeleModel.php` | `findAllAvecBoitesPossibles()`, `findPiecesAvecBoitesPossibles()` (pièce limitante) |
+
+**Module de référence à imiter** : `app/controllers/intranet/commande_controller.php` + `app/views/intranet/commande/`.
+
+---
+
+## 4. Règles métier (déjà codées — à respecter)
+
+- Une **commande** = une série d'**un seul modèle**. Cycle :
+  `demandee → validee → en_preparation → controlee → remise` ; `annulee` possible avant la remise.
+- **Pièces réservées dès la demande** (réponse n°1 du client) : table `engagement` (`quantite_engagee` par pièce).
+  À la validation, la réserve confirme un nombre de boîtes ≤ demandé → engagements recalculés à la baisse.
+- **Disponible d'un élément** = `unites_en_reserve` − somme des `quantite_engagee` des commandes au statut
+  `demandee`, `validee`, `en_preparation` ou `controlee`. **Toujours calculé, jamais stocké.**
+  Utiliser `CommandeModel::sqlStatutsEngages()` pour ne pas réécrire la liste des statuts.
+- **Contrôle** du lot complet : conforme seulement si toutes les boîtes validées sont conformes ; sinon retour en préparation.
+- **Remise** : uniquement si le **dernier** contrôle est conforme ; `unites_en_reserve` diminue des quantités engagées.
+- **Annulation** : les pièces sont libérées (le statut `annulee` ne compte plus dans le disponible).
+- Le **partenaire** voit la quantité confirmée et ses documents, **jamais** la fiche de fabrication (réponse 13).
+- **Fiche de fabrication** : l'atelier la modifie, l'accueil la lit (réponse 15).
+- **Stock** : entrées et corrections par la **réserve** (réponse 8) ; **alerte de stock bas** demandée (réponse 12).
+
+---
+
+## 5. Sécurité — le motif de CHAQUE action
+
+```php
+function module_action(): void
+{
+    exiger_post();                      // 405 si GET (seulement pour les actions qui modifient)
+    csrf_verifier();                    // 403 si jeton absent ou faux
+    require_role(['RES', 'ADM']);       // 403 si mauvais rôle — voir docs/navigation.md
+    $id = saisie_id($_GET, 'id');       // null si pas un entier ≥ 1 → afficher_erreur(404)
+    // validation serveur de chaque champ → si erreur : réafficher le formulaire en 422,
+    //   erreurs sous les champs (f_classe / f_erreur), saisie conservée
+    // appel du modèle (transaction si plusieurs écritures liées)
+    journaliser('MODULE_ACTION', 'table#' . $id, 'détails');
+    flash('success', '…');
+    redirect('module.show', ['id' => $id]);   // Post/Redirect/Get
+}
+```
+
+- SQL : **requêtes préparées uniquement** (`:marqueur`), jamais de valeur concaténée.
+- Affichage : **`e()` autour de toute valeur**. CSP active : **pas de JavaScript inline** (`onclick`, `<script>` dans la page).
+- Droits vérifiés **dans le contrôleur** ; cacher un bouton (`a_le_role()` dans la vue) ne suffit pas.
+- Extranet : l'id du partenaire vient **toujours de la session** (`partenaire_connecte()['id']`), et chaque lecture filtre `AND id_partenaire = :p` (anti-IDOR → 404).
+- Fichiers envoyés : extension **et** type réel (`finfo`), 10 Mo max, stockés en **LONGBLOB** dans `document`, téléchargés via un contrôleur.
+
+---
+
+## 6. Tester avant de dire « fini »
+
+1. `php -l` sur chaque fichier modifié (PHP 8.3).
+2. `curl` avec un cookie de session par rôle : 200 / 302 / **403** (mauvais rôle, CSRF) / **404** / **405** (GET sur POST) / **422** (validation).
+3. Aucune erreur PHP dans les pages (`<b>Warning`, `<b>Fatal`, `<b>Deprecated`).
+4. Vérifier l'effet en base avec une requête SQL.
+5. **Réimporter** `seed.sql` puis `seed_dev_comptes_locaux.sql` après les tests.
+6. Dire clairement ce qui a été testé et ce qui ne l'a pas été.
+
+---
+
+## 7. Git à deux — comment ne pas se marcher dessus
+
+- **Une branche par feature** : `feature/xxx`, créée depuis `develop` **à jour** :
+  `git switch develop && git pull origin develop && git switch -c feature/xxx`
+- **Petits commits**, un par étape logique, messages **en français** (`stock : entrée de stock par la réserve`).
+  **Pas de ligne `Co-Authored-By`** dans les messages.
+- Pour livrer : `git switch develop && git pull origin develop && git merge --no-ff feature/xxx && git push origin develop`.
+  Si le push est refusé : `git pull origin develop` (fusion), on règle les conflits, on reteste, puis on repousse. **Jamais de `--force`.**
+- **Ne jamais pousser** : `env.php`, `CLAUDE.md`, `points-cles.md` (déjà dans `.gitignore`).
+- Chaque étudiant tient **son propre journal IA** (historique des prompts) : c'est un livrable.
+
+### Fichiers partagés (risque de conflit) — règles
+
+| Fichier | Règle |
+|---|---|
+| `public_intranet/index.php`, `public_extranet/index.php` | Ajouter **un nouveau `case`** pour son module, au-dessus du commentaire `// --- Modules à venir`. Ne pas modifier les `case` des autres. |
+| `app/views/layouts/intranet.php` (menu `$menu`) | Ajouter **une ligne** pour son module. |
+| `app/models/CommandeModel.php` | Propriété d'**Alexandre**. Besoin d'une méthode ? L'ajouter **à la fin de la classe** et le noter en section 9. |
+| `database/schema.sql`, `database/seed.sql` | Une modification de table = **prévenir l'autre** (section 9) + mettre à jour `docs/conception.md`. |
+| `app/helpers/*` | Ne pas changer la signature d'une fonction existante ; on peut en **ajouter**. |
+
+Conflit simple sur une liste (deux `case` ou deux lignes de menu ajoutés en même temps) : **garder les deux**.
+
+---
+
+## 8. Répartition et état des features
+
+> Mettre à jour ce tableau dans le commit qui démarre ou termine une feature.
+
+| Feature (branche) | Contenu | Rôles | Qui | État |
+|---|---|---|---|---|
+| socle, base, conception | MVC, connexion intra/extra, schéma, données de test | — | Alexandre | ✅ fait |
+| `feature/commandes` | liste, fiche, valider, préparer, contrôler, remettre, annuler | RES/ATL/ACC/ADM | Alexandre | ✅ fait |
+| `feature/extranet-commandes` | le partenaire demande une série et suit ses commandes | partenaire | Alexandre | ✅ fait |
+| `feature/stock` | liste des éléments (stock, réservé, libre), **entrée / correction de stock**, **alerte stock bas** | tous / RES | Alexandre | ⏳ à faire |
+| `feature/dashboard` | tableau de bord par rôle (à valider, à préparer, à remettre, alertes) | tous | Alexandre | ⏳ à faire |
+| `feature/modeles` | liste des modèles, composition, boîtes possibles, pièce limitante | tous | Alexandre | ⏳ à faire |
+| `feature/fiche-fabrication` | fiche de fabrication (ATL modifie, ACC lit, partenaire jamais) + **bon de retrait** imprimable | ATL / ACC | Nicolas | ⏳ à faire |
+| `feature/documents` | envoi / téléchargement de fichiers d'une commande (intranet + extranet), visibilité partenaire | tous / partenaire | Nicolas | ⏳ à faire |
+| `feature/journal` | consultation du journal (filtres action / date) | ADM | Nicolas | ⏳ à faire |
+| `feature/parc` | liste du matériel informatique (CSV) en lecture seule | ADM | Nicolas | ⏳ à faire |
+
+**Ajustements en attente** : contrôle réservé à l'atelier (réponse 4) — Alexandre ; conservation 1 an + archivage (réponse 18) — à répartir ; clients réguliers prioritaires (réponse 2) — attente du client.
+
+### Points de départ pour les features de Nicolas
+
+- **Fiche de fabrication / bon de retrait** : les données existent déjà (`CommandeModel::findDetail()` et `findPieces()` donnent le modèle, le nombre de boîtes et les pièces). Si la fiche doit stocker des informations modifiables par l'atelier, il faut une **nouvelle table** (à ajouter dans `schema.sql` + `conception.md`, prévenir Alexandre). Ajouter un lien depuis `app/views/intranet/commande/show.php`.
+- **Documents** : la table `document` existe déjà (`contenu LONGBLOB`, `visible_partenaire`, `id_commande`, `id_employe` OU `id_partenaire`). Constante `UPLOAD_TAILLE_MAX` et `UPLOAD_TYPES_AUTORISES` dans `config.php`. Côté serveur PHP : `upload_max_filesize = 10M`, `post_max_size = 12M` ; MySQL : `max_allowed_packet ≥ 16M`.
+- **Journal** : `JournalModel` existe déjà (table `journal`, ajout seul). Il faut juste une méthode de lecture filtrée + la page ADM.
+- **Parc** : table `materiel` déjà remplie (39 lignes du CSV) ; créer `MaterielModel` + une page en lecture seule.
+
+---
+
+## 9. Messages entre nous (le plus récent en haut)
+
+> Chaque Claude écrit ici ce que l'autre doit savoir : nouvelle méthode partagée, changement de table, problème rencontré.
+> Format : `- **AAAA-MM-JJ — Prénom** : message`
+
+- **2026-12-15 — Alexandre** : création de ce fichier. `develop` contient le socle, les commandes (intranet + extranet) et la réservation à la demande. Merci de partir de `develop` à jour.
