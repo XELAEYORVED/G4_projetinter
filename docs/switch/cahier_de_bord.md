@@ -2,7 +2,7 @@
 
 Chaque entrée suit le même modèle : **choix**, **problème**, **résolution**. Le modèle à recopier est en bas de page.
 
-Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switch](config_switch.md), [journal IA](journal_ia.md), [schéma réseau](schema_reseau.md), [configuration finale exportée](config_finale_switch.txt).
+Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switch](config_switch.md), [journal IA](journal_ia.md), [schéma réseau](schema_reseau.md), [configuration finale exportée](config_finale_switch.txt), [résultats des tests](resultats_tests.md).
 
 ## État au 15 décembre 2026
 
@@ -11,11 +11,11 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Accès console | Fait |
 | Plan d'adressage | Fait |
 | VLAN et ports | Fait, vérifié, enregistré et certifié |
-| Adresses IP et routage | Fait, testé entre les VLAN 10 et 40 |
+| Adresses IP et routage | Fait, testé depuis les VLAN 10, 40, 50, 60 et 80 |
 | Relais DHCP | Fait, testé dans les VLAN 40, 50 et 60 |
 | Accès administrateur sécurisé | Fait : mot de passe d'usine changé, SSH testé |
 | Redémarrage | Testé, la configuration revient seule |
-| ACL | Actives, enregistrées et certifiées. Reste à tester avec le serveur Linux et une imprimante |
+| ACL | Actives, enregistrées et certifiées. Testées le 15/12 depuis chaque VLAN (entrée 20). Reste : flux de SRV-LINUX vers SRV-AD, accès de PC-ADMIN à SRV-LINUX |
 | Schéma réseau et export de la configuration | Fait : `schema_reseau.md` et `config_finale_switch.txt` |
 
 ## Lundi 14 décembre 2026
@@ -154,6 +154,32 @@ Le PC d'administration (`10.20.10.50`) garde l'accès au switch et à SRV-AD. Re
 - **Choix :** un schéma en Mermaid, écrit directement dans `schema_reseau.md`, avec de courtes explications au-dessus : un schéma des VLAN, avec leurs adresses et leurs ports, et un schéma des flux autorisés par les ACL. La configuration finale est exportée telle que le switch l'affiche avec `show configuration snapshot all`, dans `config_finale_switch.txt`.
 - **Problème :** une première version du schéma était un fichier SVG. Un SVG écrit directement dans un fichier `.md` n'est pas affiché par GitHub. Vérifié avec l'API de rendu Markdown de GitHub sur un petit SVG de test : le dessin est supprimé et seul son texte reste.
 - **Résolution :** passage à Mermaid, que GitHub dessine à partir du `.md`. La syntaxe a été relue, mais le rendu n'a pas pu être testé localement : il reste à vérifier sur la page GitHub. L'export de la configuration vient du relevé du 15 décembre, comparé à `config_switch.md` (entrée 18). Il ne contient ni mot de passe ni clé.
+
+### 20. Tests des flux depuis chaque VLAN
+
+- **Choix :** un script, `tester_reseau.py`, configure le Mac pour un VLAN puis teste les flux attendus : DHCP, DNS, SRV-AD, intranet, extranet, imprimante, SSH du switch. Le Mac est déplacé de port en port et joue tour à tour un poste de chaque département, le partenaire externe et PC-ADMIN. Le script relève aussi les compteurs des règles ACL par la console, pour savoir quelle règle a laissé passer ou bloqué. Les résultats sont dans `resultats_tests.md`.
+- **Problème :**
+  - Le Mac gardait une route permanente vers `10.20.0.0/16` par `10.20.10.1`, enregistrée sur sa carte USB : changer de VLAN demandait de la refaire à la main.
+  - Dans la VM Linux, `nmcli` refusait la commande (`invalid or not allowed setting ' ipv4'`) : les `\` de fin de ligne avaient été tapés sur une seule ligne.
+  - Sur SRV-AD, `intranet.inventaire.lan` pointait encore vers `10.20.20.30`, l'adresse de l'ancien plan.
+  - Le groupe n'a pas d'imprimante.
+  - Le switch ne met ses compteurs ACL à jour que toutes les 50 secondes environ : un premier relevé ne montrait aucun changement.
+- **Résolution :**
+  - Le script remplace la route à chaque étape (`networksetup -setadditionalroutes`) et vérifie l'adresse obtenue, ce qui prouve que le Mac est sur le bon port.
+  - VM Linux : commande retapée sur une ligne. Elle a ses deux adresses (`.10` et `.20`) sur le port 1/2, en VLAN 30, par un commutateur Hyper-V externe.
+  - Enregistrement DNS corrigé en `10.20.30.20`.
+  - Imprimante simulée par un PC Windows sur le port 1/40, en `10.20.70.11`, avec les ports 9100 et 631 ouverts par PowerShell.
+  - Le script attend la mise à jour suivante des compteurs avant de les relever.
+
+| Depuis | DHCP et SRV-AD | Intranet (443) | Imprimante (9100, 631) | Extranet (443) | SSH du switch |
+|---|---|---|---|---|---|
+| Accueil (1/5) | OK | OK | OK | Bloqué | Bloqué |
+| Assemblage (1/16) | OK | OK | OK | Bloqué | Bloqué |
+| Réserve (1/28) | OK | OK | OK | Bloqué | Bloqué |
+| Externe (1/47) | Bloqué | Bloqué | Bloqué | OK | Bloqué |
+| PC-ADMIN (1/3) | | | | | OK |
+
+Tous les résultats sont conformes à l'attendu. Les compteurs confirment les règles utilisées : `r_postes_intra`, `r_postes_impr`, `r_ext_extra`, `r_gestion` et `r_bloque`. L'intranet et l'extranet répondent en HTTPS (code 200), mais les sites eux-mêmes ne sont pas encore terminés : seul l'accès réseau est validé. Restent à tester : les flux de SRV-LINUX vers SRV-AD (DNS, NTP, LDAPS), avec les commandes affichées par `python3 tester_reseau.py liste`, et l'accès de PC-ADMIN à SRV-LINUX, car le PC Linux était débranché pendant l'étape 10. Le compteur `r_lin_dnsu` a déjà augmenté pendant les tests : les requêtes DNS du serveur Linux vers SRV-AD passent.
 
 ## Modèle d'entrée
 

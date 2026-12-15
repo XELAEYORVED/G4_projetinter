@@ -3418,7 +3418,26 @@ Passez sur le port 3, refaites le ping et dites-moi si ça répond.
 
 </details>
 
-## Prompt 73 : 15/12/2026 à 08:01
+## Prompt 73 : 15/12/2026 à 09:20
+
+````text
+check la branche develop et lit le collaboration.md et realise tout ce que les taches de nicolas doit realiser et garde tout les promptes etc dans le journal ia
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je commence par regarder la branche develop et le fichier de collaboration.
+
+Nicolas a 4 features : fiche de fabrication + bon de retrait, documents, journal, parc. Je regarde l'environnement et le code existant.
+
+Docker est installé mais arrêté ; je l'utiliserai pour tester (PHP 8.3 + MySQL). Je passe sur `develop` et je lis le code.
+
+Docker tourne. Je monte un environnement de test (PHP 8.3 + MySQL 8) dans le scratchpad pendant que je code.
+
+</details>
+
+## Prompt 74 : 15/12/2026 à 08:01
 
 ````text
 <command-name>/clear</command-name>
@@ -3433,7 +3452,7 @@ Passez sur le port 3, refaites le ping et dites-moi si ça répond.
 
 </details>
 
-## Prompt 74 : 15/12/2026 à 08:02
+## Prompt 75 : 15/12/2026 à 08:02
 
 ````text
 check pourquoi je peux pas me co au switch
@@ -3474,7 +3493,7 @@ Je peux aussi faire en sorte que `restaurer_switch.py` trouve le port tout seul 
 
 </details>
 
-## Prompt 75 : 15/12/2026 à 08:04
+## Prompt 76 : 15/12/2026 à 08:04
 
 ````text
 check si la config est toujours bonne
@@ -3496,7 +3515,7 @@ Ensuite, j'envoie dans cette session `show running-directory`, `show configurati
 
 </details>
 
-## Prompt 76 : 15/12/2026 à 08:04
+## Prompt 77 : 15/12/2026 à 08:04
 
 ````text
 c'est bon
@@ -3531,7 +3550,7 @@ Je peux régler la date et l'heure du switch, puis ajouter une entrée au cahier
 
 </details>
 
-## Prompt 77 : 15/12/2026 à 08:08
+## Prompt 78 : 15/12/2026 à 08:08
 
 ````text
 oui tu peux remettre l'horloge + l'entrée
@@ -3558,7 +3577,7 @@ Je n'ai rien commité : les deux fichiers sont modifiés sur `feature/config-swi
 
 </details>
 
-## Prompt 78 : 15/12/2026 à 08:14
+## Prompt 79 : 15/12/2026 à 08:14
 
 ````text
 Tu peux faire le schema le schema reseau en svg pour que ce soit bien propre avec des petites expliquation en dessus et tu mets tout dans un .md
@@ -3582,7 +3601,7 @@ Rien n'est commité : `cahier_de_bord.md` et `journal_ia.md` sont modifiés, et 
 
 </details>
 
-## Prompt 79 : 15/12/2026 à 08:16
+## Prompt 80 : 15/12/2026 à 08:16
 
 ````text
 le svg tu pouvais le mettre dans le .md
@@ -3611,7 +3630,7 @@ Tu gardes la version actuelle, ou tu préfères que je passe à l'option 1 ou 2 
 
 </details>
 
-## Prompt 80 : 15/12/2026 à 08:17
+## Prompt 81 : 15/12/2026 à 08:17
 
 ````text
 ah ouais alors dans le .md mais le en mermaid et update le github et la issues 12 en mettant la config final du switch si tout est bien fais et update cahier de bord + journal IA
@@ -3623,5 +3642,699 @@ ah ouais alors dans le .md mais le en mermaid et update le github et la issues 1
 Le fichier d'export ne contient aucun secret : les `kpasswd` sont juste les noms des services Kerberos dans les ACL. J'écris maintenant le schéma en Mermaid.
 
 Je vérifie le rendu avec mermaid-cli, la même bibliothèque que GitHub utilise pour dessiner les schémas.
+
+Le commit est poussé. Je mets maintenant l'issue 12 à jour : je coche les deux cases et j'ajoute un commentaire avec les liens et la config finale.
+
+Le schéma est maintenant en Mermaid directement dans `schema_reseau.md`, et GitHub et l'issue 12 sont à jour.
+
+**Le schéma** (`docs/switch/schema_reseau.md`) : les explications sont au-dessus, suivies de deux schémas :
+- un schéma des VLAN, avec leurs adresses et les ports du switch ;
+- un schéma des flux autorisés par les ACL. L'issue demandait aussi « les principaux flux ».
+
+J'ai supprimé l'ancien fichier `.svg`. **Je n'ai pas pu voir le rendu ici** : le téléchargement de l'outil qui dessine les schémas Mermaid a été refusé. J'ai relu la syntaxe à la main, mais ouvre la page sur GitHub pour vérifier l'affichage.
+
+**La config finale** : `docs/switch/config_finale_switch.txt` contient la sortie de `show configuration snapshot all` relevée ce matin. J'avais déjà vérifié qu'elle correspond à `config_switch.md`, et elle ne contient ni mot de passe ni clé.
+
+**Cahier de bord et journal IA** :
+- J'ai ajouté l'entrée 19 sur le schéma et l'export : pourquoi Mermaid plutôt que SVG, et ce qui reste à vérifier.
+- J'ai ajouté une ligne dans le tableau d'état et un lien vers l'export.
+- Le journal IA est régénéré (80 prompts). Il s'arrête avant cette réponse : relance `journal_ia.py` au prochain passage pour l'ajouter.
+
+**GitHub** :
+- Le commit `79cbec5` est poussé sur `feature/config-switch`, sans ligne de co-auteur.
+- Sur l'issue 12, les deux cases sont cochées. J'ai ajouté un commentaire avec les liens, le résumé des vérifications et la config complète dans un bloc repliable. Je l'ai laissée ouverte.
+
+Les fichiers `.DS_Store` ne sont pas commités, et je n'ai pas ouvert de pull request vers `develop`. Tu es toujours connecté sur la console dans `screen` : pense à taper `exit`.
+
+</details>
+
+## Prompt 82 : 15/12/2026 à 08:22
+
+````text
+Il nous reste plus qu'a tester intra extra du serveur linux et tester access imprimante pour terminer l'us
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Il reste deux tests à faire, et ils cochent aussi les deux cases ouvertes de l'issue #11 (ACL). Pour l'US #14, il manque ensuite trois critères : « accède à l'intranet », « peuvent imprimer » et la partie extranet de « un visiteur accède à l'extranet… ». Les autres critères sont couverts par ce qu'on a déjà fait.
+
+## Pièges à connaître avant de tester
+
+1. **Le ping ne prouve rien vers le serveur Linux ni vers les imprimantes.** Les ACL n'autorisent le ping que vers les passerelles `.1`, et depuis PC-ADMIN. Un poste qui ne peut pas pinger `10.20.30.20` ou `10.20.70.11`, c'est normal. Il faut tester le port lui-même (commandes plus bas).
+2. **L'intranet doit être en HTTPS.** Le switch n'ouvre que le port 443 vers `10.20.30.20` et `10.20.30.10`, pas le port 80. Si Apache ne sert que du HTTP (les issues #21 et #22 parlent de httpd, pas de mod_ssl ni de certificat), le test échouera à cause du serveur, pas du switch.
+3. **Le serveur Linux doit avoir ses deux adresses**, `10.20.30.10` et `10.20.30.20`, sur la carte branchée au port 1/2. Sa passerelle doit être `10.20.30.1` et son DNS `10.20.20.10`. Chaque site Apache doit écouter sur sa propre adresse : l'extranet sur `.10`, l'intranet sur `.20`.
+4. **Le DNS doit être prêt.** Sur SRV-AD, il faut les enregistrements `intranet.inventaire.lan` → `10.20.30.20` et `extranet.inventaire.lan` → `10.20.30.10`. Sur PC-CLIENT, il faut la ligne `10.20.30.10 extranet.inventaire.lan` dans son fichier `hosts`.
+5. **L'imprimante doit avoir une adresse fixe**, par exemple `10.20.70.11`, avec la passerelle `10.20.70.1`, et être branchée sur un port entre 1/40 et 1/46.
+
+## Tests à faire
+
+Depuis un poste Windows, `Test-NetConnection <ip> -Port <port>` affiche `TcpTestSucceeded : True` ou `False`. Depuis le Mac : `nc -z -G 3 <ip> <port>`.
+
+| Depuis | Vers | Test | Attendu |
+|---|---|---|---|
+| Poste VLAN 40, puis 50, puis 60 | `https://intranet.inventaire.lan` | La page s'ouvre | OK |
+| Poste VLAN 40 | `10.20.30.10` port 443 (extranet) | Port | Bloqué |
+| Poste VLAN 40 | Imprimante `10.20.70.11` ports 9100 et 631 | Port, puis vraie impression | OK |
+| PC-CLIENT (VLAN 80) | `https://extranet.inventaire.lan` | La page s'ouvre | OK |
+| PC-CLIENT | `10.20.30.20` port 443 (intranet) | Port | Bloqué |
+| PC-CLIENT | Imprimante port 9100 | Port | Bloqué |
+| SRV-LINUX | SRV-AD : DNS et heure | `dig intranet.inventaire.lan @10.20.20.10`, `chronyc sources` | OK |
+| SRV-LINUX | SRV-AD port 636 (LDAPS) | `nc -z 10.20.20.10 636` | OK |
+
+Pour le port 636 : il n'est ouvert sur SRV-AD que si un certificat y est installé (service de certificats Active Directory). S'il est fermé, ce sera à cause du serveur et non du switch : vérifie depuis PC-ADMIN, qui n'est pas filtré.
+
+**Vérifier côté switch :** pendant les tests, `show active policy rule` doit voir monter les compteurs de `r_postes_intra`, `r_ext_extra`, `r_postes_impr` et `r_lin_*`. C'est la preuve que c'est bien l'ACL qui laisse passer. Pour un test bloqué, c'est `r_bloque` qui monte.
+
+Pendant que vous testez, je peux relever ces compteurs dans la session `screen`, si tu restes connecté. Quand vous avez les résultats, je peux aussi ajouter l'entrée au cahier de bord, régénérer le journal IA, cocher les cases des issues #11 et #14, puis commiter et pousser.
+
+</details>
+
+## Prompt 83 : 15/12/2026 à 08:26
+
+````text
+Y a moyen d'automatiser ca ou la vm windows serveur et linux on les branchent et tu me dis branche toi sur le port ... je te dis ok et tu fais tout les tests vu que sur le mac faut changer a chaque fois les routes pour l'adaptateur ou il faut plus qu'un pc ?
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, on peut l'automatiser, et avec un seul Mac. Je regarde d'abord comment la carte Ethernet du Mac est configurée aujourd'hui.
+
+Le script fonctionne et je peux tout piloter d'ici : pas besoin d'un deuxième PC ni de `sudo`. Tu branches le Mac sur le port que je t'indique, tu me dis « ok », et je lance les tests.
+
+**Ce que fait le script à chaque étape** (`docs/switch/tester_reseau.py`) :
+- Il configure la carte Ethernet du Mac : DHCP dans les VLAN 40, 50 et 60, adresse fixe dans les VLAN 80 et 10.
+- Il remplace la route vers `10.20.0.0/16`. C'était elle qui te bloquait : elle était enregistrée sur la carte USB et restait collée à `10.20.10.1`.
+- Il vérifie que le Mac a la bonne adresse, ce qui prouve qu'il est sur le bon port, puis il lance les tests du VLAN. Exemple pour un poste : intranet en HTTPS OK, extranet bloqué, imprimante OK, SSH du switch bloqué.
+- Si tu restes connecté au switch dans `screen`, il relève les compteurs des ACL avant et après. C'est la preuve que la bonne règle a servi, et ça permet de distinguer « bloqué par l'ACL » de « machine absente ».
+- Il ajoute les résultats dans `resultats_tests.md`, ce qui servira pour le cahier de bord.
+
+**Essai fait à l'instant, sur le port 1/3 (VLAN 10) :**
+- La passerelle et le SSH du switch sont OK.
+- SRV-LINUX et l'imprimante sortent en échec : normal, ils ne sont pas branchés.
+- J'ai supprimé ce résultat d'essai, et la config du Mac est restée identique.
+- Les compteurs ACL n'ont pas été relevés : ta session `screen` n'est plus ouverte.
+
+**Ordre des étapes :**
+
+| Étape | Port du Mac | Le Mac joue |
+|---|---|---|
+| 40 | 1/5 | Poste de l'Accueil |
+| 50 | 1/16 | Poste de l'Assemblage |
+| 60 | 1/28 | Poste de la Réserve |
+| 80 | 1/47 | Partenaire externe |
+| 10 | 1/3 | PC-ADMIN (retour à la normale) |
+
+**Avant de commencer :**
+1. **Brancher les serveurs et l'imprimante :** le PC Windows Server sur 1/1, le PC Linux sur 1/2 avec ses adresses `.10` et `.20`, et l'imprimante sur un port entre 1/40 et 1/46. Si l'imprimante n'est pas en `10.20.70.11`, donne-moi son adresse.
+2. **Reconnecter la console :** `screen /dev/cu.usbserial-11310 9600`, se connecter, puis laisser la fenêtre ouverte.
+3. **Tester les flux de SRV-LINUX sur le serveur lui-même :** je n'ai pas d'accès à lui. Les 5 commandes à taper sont affichées par `python3 tester_reseau.py liste`. Tu me colles le résultat.
+
+Quand tout est branché, mets le Mac sur le **port 1/5** et dis-moi « ok ».
+
+</details>
+
+## Prompt 84 : 15/12/2026 à 08:31
+
+````text
+Apres dans tout les cas intranet extranet sur le serveur linux n'est toujours pas config
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Ça ne bloque pas les tests du switch. Le script ne regarde pas si le site fonctionne, il regarde si l'ACL laisse passer, et il fait la différence entre deux cas :
+- **le serveur répond « rien sur ce port »** : le résultat est `fermé`, ce qui prouve que **l'ACL a laissé passer** ;
+- **aucune réponse** : le résultat est `bloqué`, et c'est l'ACL qui a coupé, avec le compteur `r_bloque` qui monte sur le switch.
+
+On peut donc valider tout de suite toute la partie switch, même sans intranet ni extranet.
+
+## Ce qu'il faut quand même sur le serveur Linux
+
+Seulement sa configuration réseau, pas Apache :
+
+```
+nmcli con show                       # repérer le nom de la connexion de la carte branchée sur le port 1/2
+sudo nmcli con mod "NOM" ipv4.method manual \
+  ipv4.addresses "10.20.30.10/24,10.20.30.20/24" \
+  ipv4.gateway 10.20.30.1 ipv4.dns 10.20.20.10
+sudo nmcli con up "NOM"
+```
+
+Pour que le test soit encore plus net, tu peux lancer un faux site pendant les tests, à arrêter avec Ctrl+C ensuite :
+
+```
+sudo python3 -m http.server 443 --bind 10.20.30.20
+```
+
+Les connexions vers `.20:443` sortiront alors `ouvert`. Le port 443 est déjà ouvert dans firewalld d'après l'issue #21. Sans ça, le serveur rejette la connexion et le script affiche `injoignable`.
+
+## Ce que ça permet de clôturer
+
+- **Issue #11 (ACL)** : les deux cases restantes, le test des flux du serveur Linux et celui de l'imprimante, peuvent être cochées.
+- **US #14** : on peut cocher « les postes peuvent imprimer » et une bonne partie du critère sur les visiteurs. En revanche, « accède à l'intranet » et « un visiteur accède à l'extranet » demandent de vrais sites. Il faudra relancer les étapes 40 et 80 du script une fois Apache configuré, ce qui prend deux minutes.
+
+Il faut aussi que l'imprimante soit branchée avec son adresse fixe pour le test d'impression.
+
+Je peux aussi t'aider à configurer Apache pour les deux sites, chacun sur son adresse et en HTTPS, si c'est à toi de le faire ou pour le passer à la personne qui s'occupe du serveur.
+
+Dis-moi quand le serveur Linux a ses deux adresses et que l'imprimante est branchée. Ensuite, mets le Mac sur le **port 1/5** et réponds « ok ».
+
+</details>
+
+## Prompt 85 : 15/12/2026 à 08:33
+
+````text
+faut mettre carte externe pour le serveur linux aussi non
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, si le serveur Linux tourne dans une **machine virtuelle**. C'est le même problème qu'avec la VM Windows Server (entrée 13 du cahier) : sa carte réseau doit être reliée à la carte Ethernet physique du PC branchée sur le port 1/2. Sinon, la VM reste enfermée dans le PC et le switch ne la voit jamais. Si AlmaLinux est installé directement sur le PC, sans VM, il n'y a rien à faire de ce côté.
+
+Le réglage dépend du logiciel de VM :
+
+| Logiciel | Réglage de la carte de la VM |
+|---|---|
+| Hyper-V | Commutateur virtuel **externe**, sur la carte Ethernet (pas le Wi-Fi) |
+| VirtualBox | **Accès par pont**, sur la carte Ethernet |
+| VMware | **Bridged**, sur la carte Ethernet (pas « Automatic » : il pourrait choisir le Wi-Fi) |
+
+Quelques points à vérifier :
+- **Choisir la bonne carte.** Il faut celle qui a le câble vers le switch, pas le Wi-Fi. C'est l'erreur la plus fréquente.
+- **Mettre les adresses dans la VM**, pas sur le PC hôte. Ce sont les `nmcli` du message précédent : `.10` et `.20`, passerelle `10.20.30.1`.
+- **Ne pas donner d'adresse en `10.20.30.x` au PC hôte**, sinon il pourrait entrer en conflit avec la VM. Sous Hyper-V, tu peux décocher « Autoriser le système d'exploitation de gestion à partager cette carte réseau ».
+
+**Pour vérifier :** dans la VM, `ping 10.20.30.1` doit répondre. Sur le switch, `show vlan port` doit montrer le port 1/2 en `forwarding`.
+
+Quand c'est bon, branche le Mac sur le **port 1/5** et dis-moi « ok ».
+
+</details>
+
+## Prompt 86 : 15/12/2026 à 08:35
+
+````text
+config hyper v carte externe
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+## Avant tout : Windows Server et Linux sont-ils sur le même PC ?
+
+C'est important : **chaque port du switch appartient à un seul VLAN.** La VM Windows Server sort par la carte Ethernet branchée au port 1/1 (VLAN 20), et le serveur Linux doit sortir par le port 1/2 (VLAN 30).
+
+- **Deux PC différents :** sur le PC Linux, tu crées le commutateur externe sur sa carte Ethernet, branchée au port 1/2.
+- **Un seul PC pour les deux VMs :** il faut une **deuxième carte réseau**, par exemple un adaptateur USB vers Ethernet, branchée au port 1/2, avec un deuxième commutateur externe dessus. Si la VM Linux utilise le commutateur de Windows Server, elle se retrouve dans le VLAN 20, et le switch ne la traitera jamais comme la DMZ.
+
+## Dans le Gestionnaire Hyper-V
+
+1. Colonne de droite : **Gestionnaire de commutateur virtuel…**
+2. **Nouveau commutateur réseau virtuel**, puis **Externe**, puis **Créer le commutateur virtuel**.
+3. Nom : `Switch-DMZ`.
+4. **Réseau externe** : choisis la carte Ethernet dont le câble va au **port 1/2**. Ne prends pas le Wi-Fi ni la carte de Windows Server.
+5. Décoche **« Autoriser le système d'exploitation de gestion à partager cette carte réseau »**. Le PC hôte n'aura alors pas d'adresse sur cette carte : seule la VM l'utilise, ce qui évite un conflit.
+6. Laisse **VLAN** décoché : le port du switch n'est pas tagué.
+7. **OK**. Windows prévient que le réseau va être coupé un instant : **Oui**.
+8. Clic droit sur la VM Linux, **Paramètres**, **Carte réseau**, Commutateur virtuel : `Switch-DMZ`, puis **OK**. Pas besoin d'éteindre la VM.
+
+## Ou en PowerShell (en administrateur)
+
+```powershell
+Get-NetAdapter                      # repérer le nom de la carte branchée au port 1/2
+New-VMSwitch -Name "Switch-DMZ" -NetAdapterName "Ethernet 2" -AllowManagementOS $false
+Connect-VMNetworkAdapter -VMName "NOM-DE-LA-VM" -SwitchName "Switch-DMZ"
+```
+
+Remplace `Ethernet 2` et `NOM-DE-LA-VM` par les vrais noms. `Get-VM` affiche les noms des VMs.
+
+## Ensuite, dans la VM AlmaLinux
+
+```
+nmcli con show
+sudo nmcli con mod "NOM" ipv4.method manual \
+  ipv4.addresses "10.20.30.10/24,10.20.30.20/24" \
+  ipv4.gateway 10.20.30.1 ipv4.dns 10.20.20.10
+sudo nmcli con up "NOM"
+ping -c 2 10.20.30.1
+```
+
+Le ping de la passerelle doit répondre. Sur le switch, `show vlan port` doit afficher le port 1/2 en `forwarding`.
+
+Quand c'est bon, branche le Mac sur le **port 1/5** et dis-moi « ok ».
+
+</details>
+
+## Prompt 87 : 15/12/2026 à 08:42
+
+````text
+sur la vm alma linux lors de la commande 2 il a une error invalid or not allowed setting 'ipv4' sur le port 2 tu peux check et je suis sur le port 5
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je regarde le port 1/2 sur le switch et je lance l'étape 40, puisque le Mac est sur le port 1/5.
+
+La console du switch est revenue à `login :` : la session a expiré. Je ne peux donc pas lire le port 1/2 pour l'instant. Je lance quand même l'étape 40 depuis le Mac.
+
+</details>
+
+## Prompt 88 : 15/12/2026 à 08:43
+
+````text
+je me suis connecter au switch
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
+
+</details>
+
+## Prompt 89 : 15/12/2026 à 08:43
+
+````text
+je me suis connecter au switch
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le Mac a bien reçu `10.20.40.100` par DHCP sur le port 1/5. Le switch est connecté : je lis le port 1/2 (uniquement des `show`).
+
+Côté switch, le port 1/2 est bon. Il ne manque que les adresses IP dans la VM.
+
+**Ce que montre le switch** (uniquement des `show`) :
+- Le port 1/2 est actif (lien à 100 Mbit/s) et dans le **VLAN 30, en `forwarding`**.
+- Il voit l'adresse MAC `00:15:5d:38:01:0d` sur 1/2. Ce préfixe `00:15:5d` est celui des cartes virtuelles Hyper-V : **la VM Linux sort bien par le commutateur externe.**
+- Il voit aussi `98:fa:9b:87:64:37` sur 1/2. C'est sans doute la carte du PC hôte, donc l'option de partage avec le système de gestion est peut-être restée cochée. Ce n'est pas grave.
+- **Aucune adresse `10.20.30.x` dans la table ARP** : la VM n'a pas encore d'adresse IP. C'est la conséquence de l'erreur `nmcli`.
+
+## L'erreur `invalid or not allowed setting 'ipv4'`
+
+Le profil que tu modifies n'accepte pas de réglage IP. C'est le cas, par exemple, d'un profil rattaché à un pont ou d'un profil d'un autre type que Ethernet. Le plus simple est d'en créer un neuf dans la VM :
+
+```
+nmcli dev                                   # nom de la carte, en général eth0 sous Hyper-V
+sudo nmcli con add type ethernet ifname eth0 con-name dmz \
+  ipv4.method manual ipv4.addresses "10.20.30.10/24,10.20.30.20/24" \
+  ipv4.gateway 10.20.30.1 ipv4.dns 10.20.20.10
+sudo nmcli con up dmz
+ip -4 addr show eth0                        # doit afficher .10 et .20
+ping -c 2 10.20.30.1
+```
+
+Si ça ne marche toujours pas, envoie-moi la sortie de `nmcli -f NAME,TYPE,DEVICE con show`.
+
+## Où en est le test du poste Accueil
+
+Le run de l'étape 40 a été arrêté, mais le Mac a eu le temps de recevoir `10.20.40.100` par DHCP sur le port 1/5. Le relais DHCP fonctionne donc dans le VLAN 40. Aucun résultat n'a été enregistré. Le Mac reste sur 1/5 avec cette config.
+
+Dis-moi « ok » quand le ping de `10.20.30.1` répond dans la VM. Je relancerai alors l'étape 40 avec les compteurs ACL, puisque ta session switch est ouverte.
+
+</details>
+
+## Prompt 90 : 15/12/2026 à 08:48
+
+````text
+[Image #31] toujours pas
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+J'ai trouvé : le problème vient des `\` dans la commande, pas de Hyper-V ni de la VM.
+
+Dans mes commandes, le `\` en fin de ligne veut dire « la commande continue à la ligne suivante ». Toi, tu as tout tapé sur une seule ligne. Bash a alors lu `\ ipv4.addresses` comme le réglage « ` ipv4` », avec un espace devant. On le voit dans l'erreur : `' ipv4'`. Dans la deuxième commande, il y a aussi une faute de frappe : `ipv4.adresses` avec un seul « d ».
+
+Tape ceci dans la VM, **chaque commande sur une seule ligne, sans `\`**. Tu es déjà `root`, donc pas besoin de `sudo` :
+
+```
+nmcli con mod eth0 ipv4.method manual ipv4.addresses "10.20.30.10/24,10.20.30.20/24" ipv4.gateway 10.20.30.1 ipv4.dns 10.20.20.10
+```
+```
+nmcli con up eth0
+```
+```
+ip -4 addr show eth0
+```
+```
+ping -c 2 10.20.30.1
+```
+
+Le profil `eth0` existe déjà, donc pas besoin de créer le profil `dmz`.
+
+Résultats attendus :
+- `ip -4 addr` doit afficher `10.20.30.10/24` et `10.20.30.20/24`.
+- `ping` doit répondre.
+- `nmcli dev` doit passer de « connecting (getting IP configuration) » à **connected**. Pour l'instant, la VM attend un serveur DHCP, et il n'y en a pas dans le VLAN 30.
+
+Dis-moi « ok » quand le ping répond, et je relance l'étape 40.
+
+</details>
+
+## Prompt 91 : 15/12/2026 à 08:52
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
+
+</details>
+
+## Prompt 92 : 15/12/2026 à 08:52
+
+````text
+j'etais deco de la console
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je vérifie que la console est reconnectée, puis je relance l'étape 40 pour avoir les compteurs ACL. Ce nouveau passage remplacera le résultat précédent.
+
+Résultats de l'étape 40, sur le port 1/5 : **5 tests OK et 3 échecs. Aucun échec ne vient du switch.**
+
+**Ce qui marche :**
+- Le poste reçoit son adresse par DHCP, atteint sa passerelle et SRV-AD.
+- L'intranet répond en HTTPS (code 200) : quelque chose tourne déjà sur `10.20.30.20:443`, sans doute la page par défaut d'Apache.
+- L'extranet et le SSH du switch sont bien bloqués.
+- Les compteurs confirment que ce sont les bonnes règles qui ont servi : `r_postes_intra` +3, `r_postes_adt`/`adu` +2, `r_gestion` +3 (SSH refusé), `r_bloque` +11 (extranet refusé).
+- La VM Linux est bien vue par le switch, avec ses deux adresses `.10` et `.20` sur le port 1/2.
+
+**Les 3 échecs :**
+
+1. **DNS : sur SRV-AD, `intranet.inventaire.lan` pointe vers `10.20.20.30`.** C'est l'adresse de l'ancien plan, il faut `10.20.30.20`. L'enregistrement `extranet` est correct (`10.20.30.10`). À corriger sur SRV-AD, dans PowerShell en administrateur :
+   ```powershell
+   Remove-DnsServerResourceRecord -ZoneName "inventaire.lan" -RRType A -Name "intranet" -Force
+   Add-DnsServerResourceRecordA -ZoneName "inventaire.lan" -Name "intranet" -IPv4Address 10.20.30.20
+   ```
+   Ou dans la console DNS : zone `inventaire.lan`, enregistrement `intranet`, Propriétés, adresse `10.20.30.20`.
+
+2. et 3. **Imprimante (ports 9100 et 631) : elle n'est pas branchée.** Les 7 ports du VLAN 70 (1/40 à 1/46) sont `inactive`. Le switch, lui, a bien laissé passer : `r_postes_impr` +11. Il faut la brancher sur un de ces ports, avec l'adresse fixe `10.20.70.11`, le masque `/24` et la passerelle `10.20.70.1`. Si elle a une autre adresse, dis-la-moi.
+
+Pendant que vous corrigez le DNS et branchez l'imprimante, on peut avancer sur le partenaire externe, qui n'en dépend pas. **Branche le Mac sur le port 1/47 et dis-moi « ok ».** Ensuite, je referai rapidement l'étape 40, puis les étapes 50 et 60 avec l'imprimante.
+
+La console se déconnecte toute seule après quelques minutes sans activité, et je perds alors les compteurs. On peut allonger ce délai sur le switch, mais c'est un changement de config, donc je ne le fais pas sans ton accord.
+
+</details>
+
+## Prompt 93 : 15/12/2026 à 08:56
+
+````text
+la normalement il a changer le dns
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le DNS est corrigé. SRV-AD répond maintenant :
+- `intranet.inventaire.lan` → `10.20.30.20`
+- `extranet.inventaire.lan` → `10.20.30.10`
+
+Je ne relance pas encore l'étape 40 : l'imprimante n'est toujours pas branchée, donc ses deux tests échoueraient encore. Je la referai entièrement une fois l'imprimante en place, pour avoir un résultat propre.
+
+Pour la suite, tu as deux options :
+- **L'imprimante est branchée maintenant**, sur un port entre 1/40 et 1/46, en `10.20.70.11` : dis « ok » et je refais l'étape 40 tout de suite. Le Mac est encore sur le port 1/5.
+- **Sinon, on passe au partenaire externe** : branche le Mac sur le **port 1/47** et dis « ok 47 ».
+
+Pense à garder la console du switch connectée pour les compteurs. Il suffit d'appuyer sur Entrée dans la fenêtre `screen` juste avant ton « ok ».
+
+</details>
+
+## Prompt 94 : 15/12/2026 à 08:58
+
+````text
+j'ai pas d'imprimante et ok 47
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Le partenaire externe est validé : **7 tests sur 7 OK**, et cette fois avec les compteurs du switch comme preuve :
+- **Extranet en HTTPS : OK**, autorisé par `r_ext_extra`.
+- **Intranet, SRV-AD (DNS et SMB), imprimante et SSH du switch : bloqués**, par `r_bloque`, et par `r_gestion` pour le SSH.
+
+Ça couvre le critère de l'US « un visiteur accède à l'extranet, mais pas à l'intranet ni aux serveurs internes ».
+
+**Correction du script :** le switch ne met ses compteurs à jour qu'environ toutes les 50 secondes (mesuré à l'instant). Au premier passage de l'étape 80, le script a donc relevé les compteurs avant leur mise à jour. Il attend maintenant cette mise à jour : compte environ une minute de plus par étape. J'ai remplacé le bloc de l'étape 80 dans `resultats_tests.md` par ce nouveau passage. L'étape 40 sera refaite à la fin, avec le DNS corrigé.
+
+**Pour l'imprimante**, puisque vous n'en avez pas, on peut **simuler une imprimante** avec un autre PC, par exemple celui d'un coéquipier :
+1. le brancher sur le **port 1/40** ;
+2. lui donner l'adresse fixe `10.20.70.11`, le masque `255.255.255.0` et la passerelle `10.20.70.1` ;
+3. ouvrir le port d'impression avec `python -m http.server 9100`.
+
+Ça prouve que le chemin réseau des postes vers le VLAN 70 fonctionne. Le cahier de bord devra préciser que c'était une imprimante simulée. Sans ça, on peut seulement noter que l'ACL laisse passer, puisque `r_postes_impr` a compté des paquets, sans qu'aucune imprimante réponde.
+
+En attendant, on continue : **branche le Mac sur le port 1/16 (Assemblage) et dis « ok »**. Appuie sur Entrée dans la console du switch avant, pour qu'elle reste connectée.
+
+</details>
+
+## Prompt 95 : 15/12/2026 à 09:03
+
+````text
+et la je peux pas debrancher le linux et le mettre sur le port imprimante ? et ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Oui, c'est possible. J'explique comment juste après. D'abord l'étape 50, puisque le Mac est sur le port 1/16.
+
+Oui, tu peux te servir du serveur Linux comme fausse imprimante. Le plus simple est de le faire **à la fin**, parce que pendant ce temps l'intranet ne répondra plus. Le script n'a plus qu'à relancer les tests d'imprimante, grâce à la nouvelle option `--seulement imprimante`.
+
+## Ordre proposé
+
+1. **Maintenant :** Mac sur le **port 1/28**, étape 60 (Réserve).
+2. Mac sur le **port 1/5** : je refais l'étape 40 complète, avec le DNS corrigé.
+3. **Linux en imprimante** (voir plus bas), puis tests d'imprimante seulement depuis les ports 1/5, 1/16 et 1/28. Comptez une minute et demie par port. Un seul port suffirait, puisque les trois VLAN passent par la même règle, mais les trois font une preuve plus complète pour l'US.
+4. Linux remis sur le port 1/2, puis Mac sur le **port 1/3** : étape 10 (PC-ADMIN), qui remet aussi le Mac dans sa config normale.
+
+## Pour l'étape 3 : transformer la VM Linux en imprimante
+
+Dans la VM, une commande par ligne :
+```
+nmcli con mod eth0 ipv4.addresses 10.20.70.11/24 ipv4.gateway 10.20.70.1
+nmcli con up eth0
+firewall-cmd --add-port=9100/tcp --add-port=631/tcp
+python3 -m http.server 9100 &
+python3 -m http.server 631 &
+```
+Ensuite, déplace le câble du PC Linux du **port 1/2 au port 1/40**. La règle firewalld ajoutée ici est temporaire : elle n'est pas écrite avec `--permanent`.
+
+Pour remettre le serveur dans son état normal après :
+```
+kill %1 %2
+firewall-cmd --reload
+nmcli con mod eth0 ipv4.addresses "10.20.30.10/24,10.20.30.20/24" ipv4.gateway 10.20.30.1
+nmcli con up eth0
+```
+Puis remets le câble sur le **port 1/2**.
+
+Pour l'instant : **Mac sur le port 1/28 et « ok »**.
+
+</details>
+
+## Prompt 96 : 15/12/2026 à 09:05
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+La Réserve est bonne : **6 tests sur 8 OK**, autant que l'Assemblage. Les 2 échecs sont encore l'imprimante absente, alors que le switch a bien laissé passer (`r_postes_impr` +6).
+
+Résultats jusqu'ici :
+
+| VLAN | Port | DHCP | DNS | Intranet | Blocages | Imprimante |
+|---|---|---|---|---|---|---|
+| 40 Accueil | 1/5 | OK | à refaire | OK | OK | pas d'imprimante |
+| 50 Assemblage | 1/16 | OK | OK | OK | OK | pas d'imprimante |
+| 60 Réserve | 1/28 | OK | OK | OK | OK | pas d'imprimante |
+| 80 Externe | 1/47 | adresse fixe | bloqué, comme prévu | bloqué, comme prévu | OK | bloqué, comme prévu |
+
+Prochaine étape : **Mac sur le port 1/5 et « ok »**. Je refais l'Accueil complet avec le DNS corrigé. Ensuite, on passera le Linux en imprimante.
+
+</details>
+
+## Prompt 97 : 15/12/2026 à 09:07
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+L'Accueil est bon aussi, avec le DNS corrigé : **6 tests sur 8 OK**. Les trois départements ont maintenant exactement les mêmes résultats. Il ne reste plus que l'imprimante.
+
+**Étape suivante : la VM Linux devient l'imprimante.** Le Mac reste sur le port 1/5.
+
+1. Dans la VM, une commande par ligne :
+   ```
+   nmcli con mod eth0 ipv4.addresses 10.20.70.11/24 ipv4.gateway 10.20.70.1
+   nmcli con up eth0
+   firewall-cmd --add-port=9100/tcp --add-port=631/tcp
+   python3 -m http.server 9100 &
+   python3 -m http.server 631 &
+   ```
+2. Déplace le câble du PC Linux du **port 1/2 au port 1/40**.
+3. Dis « ok » : je lance les tests d'imprimante depuis le port 1/5, puis je te dirai de passer sur 1/16 et 1/28.
+
+</details>
+
+## Prompt 98 : 15/12/2026 à 09:09
+
+````text
+mais juste ce sera le pc windows de la vm donc je peux aller dans le windows i pour l'imprimande donne juste ip gateway dns et masque
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Voici la config pour le PC Windows dans le rôle de l'imprimante :
+
+| Réglage | Valeur |
+|---|---|
+| Adresse IP | `10.20.70.11` |
+| Masque | `255.255.255.0` |
+| Passerelle | `10.20.70.1` |
+| DNS | laisser vide |
+
+Le DNS reste vide parce qu'une imprimante n'en a pas besoin, et les ACL ne laissent de toute façon pas le VLAN 70 interroger SRV-AD.
+
+**Sur quelle carte mettre l'adresse :** si une carte **« vEthernet (Switch-DMZ) »** existe dans les connexions réseau, c'est sur elle qu'il faut la mettre, pas sur la carte Ethernet physique. C'est elle que Windows utilise depuis la création du commutateur externe. Si cette carte n'existe pas, utilise la carte Ethernet branchée au switch.
+
+Il faut aussi que le PC **réponde sur les ports d'impression**, sinon les tests sortiront `bloqué`. Dans PowerShell en administrateur :
+
+```powershell
+New-NetFirewallRule -DisplayName "Test imprimante" -Direction Inbound -Protocol TCP -LocalPort 9100,631 -Action Allow
+$a=[System.Net.Sockets.TcpListener]::new([ipaddress]::Any,9100); $a.Start()
+$b=[System.Net.Sockets.TcpListener]::new([ipaddress]::Any,631); $b.Start()
+```
+
+Laisse cette fenêtre PowerShell ouverte pendant les tests. Après, pour revenir à la normale :
+
+```powershell
+$a.Stop(); $b.Stop()
+Remove-NetFirewallRule -DisplayName "Test imprimante"
+```
+
+Ensuite, remets la carte en automatique (DHCP) et le câble sur le **port 1/2**.
+
+Quand c'est prêt, avec le câble sur le **port 1/40**, dis « ok » : je lance les tests d'imprimante depuis le port 1/5.
+
+</details>
+
+## Prompt 99 : 15/12/2026 à 09:21
+
+````text
+a quoi serve les deux commande la python3 -m http.server 9100 &
+  python3 -m http.server 631 &
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Ces deux commandes font semblant d'être une imprimante. Chacune lance un petit programme qui attend des connexions sur un port :
+
+- **9100** : le port où une vraie imprimante réseau reçoit les documents à imprimer (impression directe, dite « RAW »).
+- **631** : le port de l'IPP, l'autre protocole d'impression courant.
+
+Le script, depuis le Mac, essaie de se connecter à ces ports. Il faut donc que quelque chose réponde de l'autre côté. `http.server` est en fait un mini serveur web, mais ici il sert juste à occuper le port et à accepter la connexion. Il n'imprime rien.
+
+Le `&` à la fin lance la commande en arrière-plan : sans lui, elle occuperait le terminal et tu ne pourrais pas taper la suivante.
+
+**Sans ces programmes**, il n'y a rien sur le port :
+- si le pare-feu laisse passer, la machine refuse la connexion et le script affiche `fermé`. Ça prouve déjà que le switch a laissé passer, mais c'est moins net ;
+- si le pare-feu bloque, il ne répond rien et le script affiche `bloqué`. Impossible alors de savoir si c'est le switch ou le PC qui coupe.
+
+**Mais tout ça, c'était pour l'option Linux.** Puisque tu utilises le PC Windows, ces deux commandes ne servent plus. Ce sont les deux lignes `TcpListener` dans PowerShell qui jouent le même rôle, et la commande `New-NetFirewallRule` ouvre ces ports dans le pare-feu de Windows.
+
+</details>
+
+## Prompt 100 : 15/12/2026 à 09:24
+
+````text
+ok les deux sont lancer et je suis sur le port 5
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**L'impression fonctionne depuis l'Accueil** : les ports 9100 et 631 de l'imprimante simulée répondent `ouvert`. Une connexion réussie d'un VLAN à l'autre prouve à elle seule que le switch a laissé passer.
+
+Les compteurs n'ont pas été relevés : la console du switch est revenue à `login :`. Ce n'est pas indispensable pour ce test, mais si tu veux qu'ils figurent dans les résultats, reconnecte-toi avant le prochain « ok ».
+
+Suivant : **Mac sur le port 1/16 et « ok »**.
+
+</details>
+
+## Prompt 101 : 15/12/2026 à 09:24
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+L'impression fonctionne depuis l'Assemblage : les ports 9100 et 631 sont `ouvert`. Cette fois, les compteurs confirment que c'est `r_postes_impr` qui a laissé passer (+3), et `r_retour_tcp` les réponses de l'imprimante.
+
+Dernier département : **Mac sur le port 1/28 et « ok »**.
+
+</details>
+
+## Prompt 102 : 15/12/2026 à 09:26
+
+````text
+ok
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+**L'impression fonctionne depuis les trois départements** : les ports 9100 et 631 sont `ouvert` depuis l'Accueil, l'Assemblage et la Réserve. Les compteurs le confirment pour la Réserve aussi (`r_postes_impr` +3).
+
+J'ai retiré le test d'imprimante de l'étape 10 : l'imprimante simulée sera débranchée à ce moment-là, et ce n'est pas un critère de l'US.
+
+**Dernière étape : remettre le serveur Linux en place, puis tester PC-ADMIN.**
+
+1. Sur le PC Windows, dans la même fenêtre PowerShell :
+   ```powershell
+   $a.Stop(); $b.Stop()
+   Remove-NetFirewallRule -DisplayName "Test imprimante"
+   ```
+2. Remets la carte réseau du PC Windows comme elle était avant le test, en automatique (DHCP) si c'était le cas.
+3. Remets le câble sur le **port 1/2**.
+4. Dans la VM Linux, `ping -c 2 10.20.30.1` doit répondre. Elle a gardé ses adresses `.10` et `.20`.
+5. Branche le Mac sur le **port 1/3** et dis « ok ». L'étape 10 remettra aussi le Mac dans sa config normale.
+
+N'oublie pas les commandes à taper sur le serveur Linux pour tester ses flux vers SRV-AD : `python3 tester_reseau.py liste` les affiche, ou reprends-les plus haut dans la conversation. Colle-moi le résultat quand tu les as faites.
+
+</details>
+
+## Prompt 103 : 15/12/2026 à 09:28
+
+````text
+ok bah update le github la derniere issues et US
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je lance d'abord l'étape 10 : elle remet aussi le Mac dans sa config normale. Ensuite, je mets GitHub à jour.
+
+Le Mac est revenu à sa config normale. Mais le serveur Linux ne répond pas depuis PC-ADMIN, alors que l'ACL a bien laissé passer (`r_admin` +20). Je regarde le port 1/2.
 
 </details>
