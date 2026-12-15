@@ -4,7 +4,7 @@ Application web de **gestion du stock de pièces de jeux de société et des com
 un **intranet** pour les employés (accueil, atelier d'assemblage, réserve, administration)
 et un **extranet** pour les partenaires (associations, équipes du campus) qui demandent des boîtes.
 
-Projet interdisciplinaire BAC2 — HEH, groupe 4, décembre 2026.
+Projet interdisciplinaire BAC2 HEH, groupe 4, décembre 2026.
 
 ---
 
