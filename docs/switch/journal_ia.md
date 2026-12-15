@@ -3435,9 +3435,132 @@ Docker est installé mais arrêté ; je l'utiliserai pour tester (PHP 8.3 + MySQ
 
 Docker tourne. Je monte un environnement de test (PHP 8.3 + MySQL 8) dans le scratchpad pendant que je code.
 
+Pendant que l'image se télécharge, je regarde la fin du seed (pour savoir quelles commandes existent).
+
+Je commence par la feature la plus simple : **journal** (ADM).
+
+Maintenant la vue du journal.
+
+Vérifions où en est l'environnement de test.
+
+L'image PHP se construit encore. Je committe le journal et j'avance sur le **parc** en parallèle ; je testerai tout dès que l'environnement est prêt.
+
+Journal et parc sont codés et committés. Je passe aux **documents** (envoi/téléchargement, intranet + extranet) ; l'image de test se construit encore en arrière-plan.
+
+Ensuite le helper d'envoi/téléchargement de fichiers, partagé par l'intranet et l'extranet.
+
+L'environnement de test est prêt. Je termine les documents (contrôleurs + vues) puis je teste tout.
+
+Contrôleur documents intranet :
+
+Documents codés (intranet + extranet). Je charge la base dans le conteneur et je lance les premiers tests.
+
+Sessions OK pour tous les rôles. Tests des documents :
+
+Test 7 (fichier > 12 Mo) répond 200 au lieu de rediriger : je regarde.
+
+Tout se comporte comme prévu. Je vérifie l'encodage (les `�` viennent sans doute du client mysql) et la suppression.
+
+Documents validés. Commit, puis la dernière feature : **fiche de fabrication + bon de retrait**.
+
+Les deux fichiers du switch non suivis ont disparu du dossier : je vérifie ce qui s'est passé.
+
+Contrôleurs fiche + bon de retrait :
+
+Maintenant le bon de retrait (intranet + extranet), avec un gabarit d'impression :
+
+Routes et liens depuis la fiche de commande :
+
+La fiche fonctionne avec les bons droits. Tests du bon de retrait :
+
+Tout est conforme (ATL n'a pas accès au bon, selon la matrice des droits ; le bon partenaire ne révèle rien de la fiche). Commits :
+
+Je mets à jour la documentation de conception (nouvelle table). Je regarde le générateur de diagrammes :
+
+J'ajoute la table aux diagrammes MCD et MLD (générés par le script), puis je vérifie le rendu visuellement.
+
+Ce sont mes propres modifications. Maintenant le script des diagrammes (MCD, MLD, classes, navigation) :
+
+J'applique les modifications au script des diagrammes :
+
+MCD et MLD sont propres (pas de croisement). Je vérifie le schéma de navigation :
+
+Le lien vers « Parc » longe le bord de la boîte Journal : je rétrécis un peu les deux boîtes.
+
+Diagrammes corrects. Mise à jour du texte de `conception.md` et `navigation.md` :
+
+Je reteste la fiche après le retrait de la colonne, puis je committe.
+
+Les 4 features sont faites. Je les fusionne dans `develop` (en `--no-ff` comme le prévoit le guide), après avoir vérifié que `develop` n'a pas bougé sur GitHub.
+
+Alexandre a poussé entre-temps (modèles + contrôle par l'atelier). Conflit attendu dans le routeur ; je garde les deux côtés :
+
+Plus simple et plus sûr : je pars de la version de `develop` et j'y réinsère les `case` de chaque feature avec un petit script.
+
+Le `case 'bon'` intranet (sans commentaire propre) n'a pas été repris par le script : je l'ajoute, et je fusionne la matrice des droits en gardant la ligne « contrôle » d'Alexandre.
+
+Fusions faites. Test complet sur `develop` fusionné (lint de tous les fichiers PHP, puis toutes les pages et actions) :
+
+Toutes les pages répondent avec les bons droits. Tests fonctionnels du journal et du parc (pas encore testés), puis je rejoue les flux documents/fiche sur la version fusionnée :
+
+Le cycle complet fonctionne. Je réinitialise la base de test et je mets à jour `collaboration.md` (tableau des features + message pour Alexandre) :
+
+Il reste le **journal IA**. Je regarde comment est structuré l'historique de cette session, pour reprendre le format du `journal_ia.py` existant (celui du switch) :
+
+Journal généré proprement. Commit de la documentation sur `develop` :
+
+Les 4 features de Nicolas sont faites, testées et fusionnées dans `develop`, mais **seulement en local : je n'ai rien poussé sur GitHub**.
+
+## Ce qui a été réalisé
+
+| Feature | Contenu |
+|---|---|
+| **Journal** | Page réservée à l'administrateur, avec filtres par action, employé et dates. |
+| **Parc** | Liste du matériel (39 lignes du CSV) en lecture seule, réservée à l'admin. Filtres par département et par type, avec un tableau récapitulatif. |
+| **Documents** | Côté intranet : envoi, téléchargement, choix « visible ou non par le partenaire » et suppression. Côté extranet, le partenaire voit et envoie les fichiers de **ses** commandes. PDF, PNG ou JPG, 10 Mo maximum, et le contenu réel du fichier est vérifié, pas seulement l'extension. |
+| **Fiche de fabrication + bon de retrait** | La fiche est imprimable. L'atelier modifie les consignes, l'accueil et la réserve la lisent, le partenaire ne la voit jamais. Le bon de retrait existe dès que le lot est contrôlé ou remis ; le partenaire peut aussi imprimer le sien. |
+
+- **Nouvelle table `fiche_fabrication`** : elle est ajoutée au schéma, aux données de test, à `conception.md` et aux diagrammes (MCD, MLD, classes, navigation). Il faut **réimporter `schema.sql`** puis les deux fichiers de seed.
+- **`docs/collaboration.md`** : les 4 features sont passées à « ✅ fait », avec un message pour Alexandre. Il indique les petites modifications faites dans ses fichiers : la fiche commande et les liens vers documents, fiche et bon.
+- **Journal IA** : il est dans `docs/journal_ia_nicolas.md`. Il est produit par un script placé à côté de ton `journal_ia.py` : `Projet inter/journal_ia_site.py`. Ce message final n'y est pas encore : relance `python3 journal_ia_site.py` puis committe le fichier.
+
+## Tests
+J'ai tout testé avec curl sur PHP 8.3 + MySQL 8 dans Docker, en me connectant avec chaque rôle et avec deux partenaires :
+- **Vérifié** : codes 200/302/403/404/405/422 aux bons endroits, aucun avertissement PHP, effets vérifiés en base.
+- **Sécurité** : un partenaire ne peut pas ouvrir la commande ou le document d'un autre (404), le texte saisi est bien échappé à l'affichage, et un faux PDF est refusé.
+- **Cycle complet** : demande → contrôle → bon → remise.
+- **Pas testé** : le rendu dans un vrai navigateur et l'impression papier.
+
+## À savoir
+- **Alexandre avait poussé entre-temps** les modèles et le contrôle réservé à l'atelier. J'ai réglé les conflits en gardant son travail et le tien.
+- **Docker** : les deux conteneurs de test tournent encore sur le port 8888, celui de MAMP. Je peux les arrêter si tu en as besoin.
+- **Fichiers du switch** : `resultats_tests.md` et `tester_reseau.py` ne sont plus dans ton dossier de travail, mais rien n'est perdu. Ton autre session les a committés sur `feature/config-switch` (commit `0543c8e`).
+- **Ancien script `journal_ia.py`** : il lit aussi les sessions de ce dossier. Si tu le relances, il mettra ces prompts du site dans le journal du switch.
+
+Veux-tu que je pousse `develop` et les 4 branches feature sur GitHub (origin) ?
+
 </details>
 
-## Prompt 74 : 15/12/2026 à 08:01
+## Prompt 74 : 15/12/2026 à 09:47
+
+````text
+oui tout est ok tu peux pousser sur develop pas de co auteur bg
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+C'est poussé : `develop` est à jour sur GitHub (`fd72ecf..360e5a9`), sans aucune ligne « Co-Authored-By » dans les commits.
+
+Avant de pousser, j'ai régénéré le journal IA et je l'ai committé. Il contient tes 2 prompts, mais pas cette réponse-ci : relance `python3 journal_ia_site.py` à la fin de la session pour l'ajouter.
+
+Je n'ai poussé que `develop` ; les 4 branches feature sont restées en local. Leur contenu est déjà dans `develop`, donc il n'est pas indispensable de les pousser.
+
+Les conteneurs Docker de test tournent toujours sur le port 8888 : dis-moi si je les arrête.
+
+</details>
+
+## Prompt 75 : 15/12/2026 à 08:01
 
 ````text
 <command-name>/clear</command-name>
@@ -3452,7 +3575,7 @@ Docker tourne. Je monte un environnement de test (PHP 8.3 + MySQL 8) dans le scr
 
 </details>
 
-## Prompt 75 : 15/12/2026 à 08:02
+## Prompt 76 : 15/12/2026 à 08:02
 
 ````text
 check pourquoi je peux pas me co au switch
@@ -3493,7 +3616,7 @@ Je peux aussi faire en sorte que `restaurer_switch.py` trouve le port tout seul 
 
 </details>
 
-## Prompt 76 : 15/12/2026 à 08:04
+## Prompt 77 : 15/12/2026 à 08:04
 
 ````text
 check si la config est toujours bonne
@@ -3515,7 +3638,7 @@ Ensuite, j'envoie dans cette session `show running-directory`, `show configurati
 
 </details>
 
-## Prompt 77 : 15/12/2026 à 08:04
+## Prompt 78 : 15/12/2026 à 08:04
 
 ````text
 c'est bon
@@ -3550,7 +3673,7 @@ Je peux régler la date et l'heure du switch, puis ajouter une entrée au cahier
 
 </details>
 
-## Prompt 78 : 15/12/2026 à 08:08
+## Prompt 79 : 15/12/2026 à 08:08
 
 ````text
 oui tu peux remettre l'horloge + l'entrée
@@ -3577,7 +3700,7 @@ Je n'ai rien commité : les deux fichiers sont modifiés sur `feature/config-swi
 
 </details>
 
-## Prompt 79 : 15/12/2026 à 08:14
+## Prompt 80 : 15/12/2026 à 08:14
 
 ````text
 Tu peux faire le schema le schema reseau en svg pour que ce soit bien propre avec des petites expliquation en dessus et tu mets tout dans un .md
@@ -3601,7 +3724,7 @@ Rien n'est commité : `cahier_de_bord.md` et `journal_ia.md` sont modifiés, et 
 
 </details>
 
-## Prompt 80 : 15/12/2026 à 08:16
+## Prompt 81 : 15/12/2026 à 08:16
 
 ````text
 le svg tu pouvais le mettre dans le .md
@@ -3630,7 +3753,7 @@ Tu gardes la version actuelle, ou tu préfères que je passe à l'option 1 ou 2 
 
 </details>
 
-## Prompt 81 : 15/12/2026 à 08:17
+## Prompt 82 : 15/12/2026 à 08:17
 
 ````text
 ah ouais alors dans le .md mais le en mermaid et update le github et la issues 12 en mettant la config final du switch si tout est bien fais et update cahier de bord + journal IA
@@ -3668,7 +3791,7 @@ Les fichiers `.DS_Store` ne sont pas commités, et je n'ai pas ouvert de pull re
 
 </details>
 
-## Prompt 82 : 15/12/2026 à 08:22
+## Prompt 83 : 15/12/2026 à 08:22
 
 ````text
 Il nous reste plus qu'a tester intra extra du serveur linux et tester access imprimante pour terminer l'us
@@ -3710,7 +3833,7 @@ Pendant que vous testez, je peux relever ces compteurs dans la session `screen`,
 
 </details>
 
-## Prompt 83 : 15/12/2026 à 08:26
+## Prompt 84 : 15/12/2026 à 08:26
 
 ````text
 Y a moyen d'automatiser ca ou la vm windows serveur et linux on les branchent et tu me dis branche toi sur le port ... je te dis ok et tu fais tout les tests vu que sur le mac faut changer a chaque fois les routes pour l'adaptateur ou il faut plus qu'un pc ?
@@ -3755,7 +3878,7 @@ Quand tout est branché, mets le Mac sur le **port 1/5** et dis-moi « ok ».
 
 </details>
 
-## Prompt 84 : 15/12/2026 à 08:31
+## Prompt 85 : 15/12/2026 à 08:31
 
 ````text
 Apres dans tout les cas intranet extranet sur le serveur linux n'est toujours pas config
@@ -3803,7 +3926,7 @@ Dis-moi quand le serveur Linux a ses deux adresses et que l'imprimante est branc
 
 </details>
 
-## Prompt 85 : 15/12/2026 à 08:33
+## Prompt 86 : 15/12/2026 à 08:33
 
 ````text
 faut mettre carte externe pour le serveur linux aussi non
@@ -3833,7 +3956,7 @@ Quand c'est bon, branche le Mac sur le **port 1/5** et dis-moi « ok ».
 
 </details>
 
-## Prompt 86 : 15/12/2026 à 08:35
+## Prompt 87 : 15/12/2026 à 08:35
 
 ````text
 config hyper v carte externe
@@ -3887,7 +4010,7 @@ Quand c'est bon, branche le Mac sur le **port 1/5** et dis-moi « ok ».
 
 </details>
 
-## Prompt 87 : 15/12/2026 à 08:42
+## Prompt 88 : 15/12/2026 à 08:42
 
 ````text
 sur la vm alma linux lors de la commande 2 il a une error invalid or not allowed setting 'ipv4' sur le port 2 tu peux check et je suis sur le port 5
@@ -3902,7 +4025,7 @@ La console du switch est revenue à `login :` : la session a expiré. Je ne peux
 
 </details>
 
-## Prompt 88 : 15/12/2026 à 08:43
+## Prompt 89 : 15/12/2026 à 08:43
 
 ````text
 je me suis connecter au switch
@@ -3915,7 +4038,7 @@ je me suis connecter au switch
 
 </details>
 
-## Prompt 89 : 15/12/2026 à 08:43
+## Prompt 90 : 15/12/2026 à 08:43
 
 ````text
 je me suis connecter au switch
@@ -3958,7 +4081,7 @@ Dis-moi « ok » quand le ping de `10.20.30.1` répond dans la VM. Je relancerai
 
 </details>
 
-## Prompt 90 : 15/12/2026 à 08:48
+## Prompt 91 : 15/12/2026 à 08:48
 
 ````text
 [Image #31] toujours pas
@@ -3997,7 +4120,7 @@ Dis-moi « ok » quand le ping répond, et je relance l'étape 40.
 
 </details>
 
-## Prompt 91 : 15/12/2026 à 08:52
+## Prompt 92 : 15/12/2026 à 08:52
 
 ````text
 ok
@@ -4010,7 +4133,7 @@ ok
 
 </details>
 
-## Prompt 92 : 15/12/2026 à 08:52
+## Prompt 93 : 15/12/2026 à 08:52
 
 ````text
 j'etais deco de la console
@@ -4047,7 +4170,7 @@ La console se déconnecte toute seule après quelques minutes sans activité, et
 
 </details>
 
-## Prompt 93 : 15/12/2026 à 08:56
+## Prompt 94 : 15/12/2026 à 08:56
 
 ````text
 la normalement il a changer le dns
@@ -4070,7 +4193,7 @@ Pense à garder la console du switch connectée pour les compteurs. Il suffit d'
 
 </details>
 
-## Prompt 94 : 15/12/2026 à 08:58
+## Prompt 95 : 15/12/2026 à 08:58
 
 ````text
 j'ai pas d'imprimante et ok 47
@@ -4098,7 +4221,7 @@ En attendant, on continue : **branche le Mac sur le port 1/16 (Assemblage) et di
 
 </details>
 
-## Prompt 95 : 15/12/2026 à 09:03
+## Prompt 96 : 15/12/2026 à 09:03
 
 ````text
 et la je peux pas debrancher le linux et le mettre sur le port imprimante ? et ok
@@ -4143,7 +4266,7 @@ Pour l'instant : **Mac sur le port 1/28 et « ok »**.
 
 </details>
 
-## Prompt 96 : 15/12/2026 à 09:05
+## Prompt 97 : 15/12/2026 à 09:05
 
 ````text
 ok
@@ -4167,7 +4290,7 @@ Prochaine étape : **Mac sur le port 1/5 et « ok »**. Je refais l'Accueil comp
 
 </details>
 
-## Prompt 97 : 15/12/2026 à 09:07
+## Prompt 98 : 15/12/2026 à 09:07
 
 ````text
 ok
@@ -4193,7 +4316,7 @@ L'Accueil est bon aussi, avec le DNS corrigé : **6 tests sur 8 OK**. Les trois 
 
 </details>
 
-## Prompt 98 : 15/12/2026 à 09:09
+## Prompt 99 : 15/12/2026 à 09:09
 
 ````text
 mais juste ce sera le pc windows de la vm donc je peux aller dans le windows i pour l'imprimande donne juste ip gateway dns et masque
@@ -4236,7 +4359,7 @@ Quand c'est prêt, avec le câble sur le **port 1/40**, dis « ok » : je lance 
 
 </details>
 
-## Prompt 99 : 15/12/2026 à 09:21
+## Prompt 100 : 15/12/2026 à 09:21
 
 ````text
 a quoi serve les deux commande la python3 -m http.server 9100 &
@@ -4263,7 +4386,7 @@ Le `&` à la fin lance la commande en arrière-plan : sans lui, elle occuperait 
 
 </details>
 
-## Prompt 100 : 15/12/2026 à 09:24
+## Prompt 101 : 15/12/2026 à 09:24
 
 ````text
 ok les deux sont lancer et je suis sur le port 5
@@ -4280,7 +4403,7 @@ Suivant : **Mac sur le port 1/16 et « ok »**.
 
 </details>
 
-## Prompt 101 : 15/12/2026 à 09:24
+## Prompt 102 : 15/12/2026 à 09:24
 
 ````text
 ok
@@ -4295,7 +4418,7 @@ Dernier département : **Mac sur le port 1/28 et « ok »**.
 
 </details>
 
-## Prompt 102 : 15/12/2026 à 09:26
+## Prompt 103 : 15/12/2026 à 09:26
 
 ````text
 ok
@@ -4324,7 +4447,7 @@ N'oublie pas les commandes à taper sur le serveur Linux pour tester ses flux ve
 
 </details>
 
-## Prompt 103 : 15/12/2026 à 09:28
+## Prompt 104 : 15/12/2026 à 09:28
 
 ````text
 ok bah update le github la derniere issues et US
@@ -4336,5 +4459,111 @@ ok bah update le github la derniere issues et US
 Je lance d'abord l'étape 10 : elle remet aussi le Mac dans sa config normale. Ensuite, je mets GitHub à jour.
 
 Le Mac est revenu à sa config normale. Mais le serveur Linux ne répond pas depuis PC-ADMIN, alors que l'ACL a bien laissé passer (`r_admin` +20). Je regarde le port 1/2.
+
+Le journal ne contient ni mot de passe ni donnée personnelle. Je commite et je pousse.
+
+J'ai mis à jour GitHub, l'issue #11 (ACL) et l'US #14. Tous les tests faits sont conformes, mais deux choses restent à tester sur le serveur Linux.
+
+**Commit `0543c8e`, poussé sur `feature/config-switch`** :
+- `tester_reseau.py` et `resultats_tests.md` : les résultats de chaque VLAN, avec les compteurs ACL.
+- Cahier de bord : entrée 20 au format choix / problème / résolution, avec un tableau récapitulatif, et tableau d'état mis à jour.
+- Journal IA régénéré (103 prompts). Je l'ai relu : pas de mot de passe ni de donnée personnelle.
+
+Ta copie locale du dépôt est passée sur une autre branche pendant les tests : `develop`, puis maintenant `feature/journal`. Pour ne pas y toucher, j'ai commité depuis une copie séparée de `feature/config-switch`, que j'ai supprimée ensuite. J'y ai déplacé les deux fichiers de test, qui étaient restés dans ta copie.
+
+**US #14** : les 6 critères sont cochés, avec un commentaire qui donne la preuve de chacun. Deux précisions y sont écrites noir sur blanc :
+- **Intranet :** c'est l'accès réseau qui est validé. Le serveur répond bien en HTTPS, mais le site lui-même n'est pas fini.
+- **Impression :** elle a été testée avec une imprimante simulée (le PC Windows).
+
+Je l'ai laissée ouverte : c'est à vous de la fermer.
+
+**Issue #11 (ACL)** : « Tester l'accès à une imprimante » est cochée. « Tester l'intranet, l'extranet et les flux du serveur Linux » **reste ouverte**. L'intranet et l'extranet sont validés, mais il manque deux tests :
+1. **Sur le serveur Linux :** ses flux vers SRV-AD (DNS, NTP, LDAPS). Les commandes sont affichées par `python3 tester_reseau.py liste`. Le DNS en UDP passe déjà, d'après les compteurs.
+2. **Depuis le Mac sur le port 1/3 :** l'accès de PC-ADMIN au serveur Linux. Le PC Linux était débranché pendant l'étape 10.
+
+Pour ces deux tests, rebranche le PC Linux sur le **port 1/2** et remets sa carte comme avant le test d'imprimante. Si la carte vEthernet garde encore l'adresse `10.20.70.11`, enlève-la. Ensuite, dis-moi « ok » pour l'étape 10 et colle-moi le résultat des commandes Linux. Je cocherai alors la dernière case de #11.
+
+Le Mac est revenu en PC-ADMIN (`10.20.10.50`, port 1/3).
+
+</details>
+
+## Prompt 105 : 15/12/2026 à 09:55
+
+````text
+je pense que tu peux merge la branche check juste qu'il n'y a pas de conflit et tout
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
+
+</details>
+
+## Prompt 106 : 15/12/2026 à 09:55
+
+````text
+dans develop
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Aucun conflit. Je vérifie aussi que la branche ne modifie rien en dehors de `docs/switch/`.
+
+La branche ne fait qu'ajouter 9 fichiers dans `docs/switch/`, sans toucher au reste du projet. Ta copie locale est sur `develop`, propre et à jour avec GitHub : je fusionne.
+
+`feature/config-switch` est fusionnée dans `develop`, sans conflit, et c'est poussé sur GitHub.
+
+**Ce que j'ai vérifié avant :**
+- `develop` et `feature/config-switch` étaient identiques en local et sur GitHub.
+- Une fusion d'essai ne donnait aucun conflit.
+- La branche ne fait qu'**ajouter** 9 fichiers dans `docs/switch/` : rien d'autre dans le projet n'est modifié.
+
+**Fusion :** commit `ccbb153`, « Merge feature/config-switch : configuration, schéma et tests du switch », sans co-auteur. C'est un commit de fusion, comme pour les autres branches de `develop`. Les 9 fichiers sont maintenant dans `docs/switch/` sur `develop` : cahier, journal IA, config, schéma, export, script de restauration, script de test et résultats.
+
+**Deux points à savoir :**
+- **J'ai gardé `feature/config-switch`.** Elle servira pour les derniers tests du serveur Linux (issue #11). Il faudra la fusionner à nouveau dans `develop` après.
+- **Ta copie locale a beaucoup changé de branche pendant la session** (`develop`, `feature/journal`, puis `develop`). Si un coéquipier ou ton éditeur travaille dans ce même dossier, il est maintenant sur `develop` avec la fusion.
+
+</details>
+
+## Prompt 107 : 15/12/2026 à 10:00
+
+````text
+il est ou le svg ? et pourquoi je peux plus me connecter en ethernet au reseau de l'ecole
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+Je remets la carte Ethernet du Mac en automatique (DHCP), comme le demande le réseau de l'école, et je supprime la route vers le switch.
+
+Les deux points sont réglés.
+
+**Pourquoi l'Ethernet de l'école ne marchait plus :** la carte Ethernet USB du Mac était en adresse fixe, `10.20.10.50`, avec une route vers le switch `10.20.0.0/16 → 10.20.10.1`. Le réseau de l'école attend qu'elle demande une adresse automatiquement (DHCP). Elle était déjà configurée comme ça au début de la session : c'est la config de PC-ADMIN. Mais l'étape 10 du script la remet aussi en place, donc ça vient en partie de moi.
+
+Je l'ai remise en **DHCP** et j'ai supprimé la route. Le Mac a tout de suite reçu `10.10.220.6` du réseau de l'école : ça remarche.
+
+Pour redevenir PC-ADMIN sur le switch : `python3 docs/switch/tester_reseau.py retour`. Pour revenir ensuite au réseau de l'école, il faudra refaire le passage en DHCP. Je peux ajouter une commande `ecole` au script pour le faire en une fois, si tu veux.
+
+**Le SVG :** il n'est plus dans le dépôt. Je l'ai supprimé quand tu as choisi la version Mermaid dans le `.md`, et il n'avait jamais été commité. Il en reste deux copies dans mon dossier temporaire :
+- le schéma : `/private/tmp/claude-501/s/104850985895/scratchpad/out.svg`
+- le script qui le génère : `/private/tmp/claude-501/s/104850985895/scratchpad/gen/schema.py`
+
+Ce dossier peut être vidé à tout moment (redémarrage, nettoyage). Si tu le veux, je peux le remettre dans `docs/switch/schema_reseau.svg`, par exemple comme image pour le dossier ou une présentation, à côté du schéma Mermaid.
+
+</details>
+
+## Prompt 108 : 15/12/2026 à 10:01
+
+````text
+ouais je veux egalement le svg stp
+````
+
+<details>
+<summary>Réponse de l'IA</summary>
+
+*Réponse en cours.*
 
 </details>

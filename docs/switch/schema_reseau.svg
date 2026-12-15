@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
+<rect width="1200" height="760" fill="#ffffff"/>
+<text x="35" y="42" font-size="22" font-weight="700" fill="#0f172a">Réseau du labo : L'Inventaire</text>
+<text x="35" y="66" font-size="13" fill="#64748b">10.20.0.0/16 · un /24 par VLAN · le switch SW-L3 route entre les VLAN et filtre avec ses ACL</text>
+<line x1="165.0" y1="240" x2="165.0" y2="325" stroke="#475569" stroke-width="3"/>
+<rect x="128.1" y="271.5" width="73.8" height="22" rx="11" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
+<text x="165.0" y="287.0" font-size="12" font-weight="600" fill="#475569" text-anchor="middle">1/3 – 1/4</text>
+<rect x="35" y="90" width="260" height="150" rx="10" fill="#f1f5f9" stroke="#475569" stroke-width="1.5"/>
+<path d="M35 100 a10 10 0 0 1 10 -10 h240 a10 10 0 0 1 10 10 v24 h-260 z" fill="#475569"/>
+<text x="49" y="113" font-size="14" font-weight="700" fill="#ffffff">VLAN 10 · MGMT</text>
+<text x="49" y="148" font-size="13" fill="#64748b" font-family="Menlo, Consolas, monospace">10.20.10.0/24 · passerelle .1</text>
+<text x="49" y="172" font-size="13" font-weight="700" fill="#0f172a">PC-ADMIN  10.20.10.50</text>
+<text x="49" y="196" font-size="13" fill="#334155">Administre le switch (SSH)</text>
+<text x="49" y="220" font-size="13" fill="#334155">et les serveurs</text>
+<line x1="455.0" y1="240" x2="455.0" y2="325" stroke="#2563eb" stroke-width="3"/>
+<rect x="439.7" y="271.5" width="30.6" height="22" rx="11" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<text x="455.0" y="287.0" font-size="12" font-weight="600" fill="#2563eb" text-anchor="middle">1/1</text>
+<rect x="325" y="90" width="260" height="150" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+<path d="M325 100 a10 10 0 0 1 10 -10 h240 a10 10 0 0 1 10 10 v24 h-260 z" fill="#2563eb"/>
+<text x="339" y="113" font-size="14" font-weight="700" fill="#ffffff">VLAN 20 · SERVEURS</text>
+<text x="339" y="148" font-size="13" fill="#64748b" font-family="Menlo, Consolas, monospace">10.20.20.0/24 · passerelle .1</text>
+<text x="339" y="172" font-size="13" font-weight="700" fill="#0f172a">SRV-AD  10.20.20.10</text>
+<text x="339" y="196" font-size="13" fill="#334155">Windows Server (VM)</text>
+<text x="339" y="220" font-size="13" fill="#334155">Active Directory · DNS · DHCP</text>
+<line x1="745.0" y1="240" x2="745.0" y2="325" stroke="#d97706" stroke-width="3"/>
+<rect x="729.7" y="271.5" width="30.6" height="22" rx="11" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+<text x="745.0" y="287.0" font-size="12" font-weight="600" fill="#d97706" text-anchor="middle">1/2</text>
+<rect x="615" y="90" width="260" height="150" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+<path d="M615 100 a10 10 0 0 1 10 -10 h240 a10 10 0 0 1 10 10 v24 h-260 z" fill="#d97706"/>
+<text x="629" y="113" font-size="14" font-weight="700" fill="#ffffff">VLAN 30 · DMZ</text>
+<text x="629" y="148" font-size="13" fill="#64748b" font-family="Menlo, Consolas, monospace">10.20.30.0/24 · passerelle .1</text>
+<text x="629" y="172" font-size="13" font-weight="700" fill="#0f172a">SRV-LINUX</text>
+<text x="629" y="196" font-size="13" fill="#334155">.10 extranet · .20 intranet</text>
+<text x="629" y="220" font-size="13" fill="#334155">MySQL en local uniquement</text>
+<line x1="1035.0" y1="240" x2="1035.0" y2="325" stroke="#dc2626" stroke-width="3"/>
+<rect x="990.9" y="271.5" width="88.2" height="22" rx="11" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+<text x="1035.0" y="287.0" font-size="12" font-weight="600" fill="#dc2626" text-anchor="middle">1/47 – 1/48</text>
+<rect x="905" y="90" width="260" height="150" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.5"/>
+<path d="M905 100 a10 10 0 0 1 10 -10 h240 a10 10 0 0 1 10 10 v24 h-260 z" fill="#dc2626"/>
+<text x="919" y="113" font-size="14" font-weight="700" fill="#ffffff">VLAN 80 · EXTERNE</text>
+<text x="919" y="148" font-size="13" fill="#64748b" font-family="Menlo, Consolas, monospace">10.20.80.0/24 · passerelle .1</text>
+<text x="919" y="172" font-size="13" font-weight="700" fill="#0f172a">PC-CLIENT  10.20.80.50</text>
+<text x="919" y="196" font-size="13" fill="#334155">Simule un partenaire</text>
+<text x="919" y="220" font-size="13" fill="#334155">Accès à l'extranet seulement</text>
+<line x1="165.0" y1="435" x2="165.0" y2="520" stroke="#059669" stroke-width="3"/>
+<rect x="124.5" y="466.5" width="81.0" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="165.0" y="482.0" font-size="12" font-weight="600" fill="#059669" text-anchor="middle">1/5 – 1/15</text>
+<rect x="35" y="520" width="260" height="150" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<path d="M35 530 a10 10 0 0 1 10 -10 h240 a10 10 0 0 1 10 10 v24 h-260 z" fill="#059669"/>
+<text x="49" y="543" font-size="14" font-weight="700" fill="#ffffff">VLAN 40 · ACCUEIL</text>
+<text x="49" y="578" font-size="13" fill="#64748b" font-family="Menlo, Consolas, monospace">10.20.40.0/24 · passerelle .1</text>
+<text x="49" y="602" font-size="13" font-weight="700" fill="#0f172a">10 postes · 11 employés</text>
+<text x="49" y="626" font-size="13" fill="#334155">DHCP : .100 à .200</text>
+<text x="49" y="650" font-size="13" fill="#334155">1 port libre</text>
+<line x1="455.0" y1="435" x2="455.0" y2="520" stroke="#059669" stroke-width="3"/>
+<rect x="410.9" y="466.5" width="88.2" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="455.0" y="482.0" font-size="12" font-weight="600" fill="#059669" text-anchor="middle">1/16 – 1/27</text>
+<rect x="325" y="520" width="260" height="150" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<path d="M325 530 a10 10 0 0 1 10 -10 h240 a10 10 0 0 1 10 10 v24 h-260 z" fill="#059669"/>
+<text x="339" y="543" font-size="14" font-weight="700" fill="#ffffff">VLAN 50 · ASSEMBLAGE</text>
+<text x="339" y="578" font-size="13" fill="#64748b" font-family="Menlo, Consolas, monospace">10.20.50.0/24 · passerelle .1</text>
+<text x="339" y="602" font-size="13" font-weight="700" fill="#0f172a">11 postes · 14 employés</text>
+<text x="339" y="626" font-size="13" fill="#334155">DHCP : .100 à .200</text>
+<text x="339" y="650" font-size="13" fill="#334155">1 port libre</text>
+<line x1="745.0" y1="435" x2="745.0" y2="520" stroke="#059669" stroke-width="3"/>
+<rect x="700.9" y="466.5" width="88.2" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+<text x="745.0" y="482.0" font-size="12" font-weight="600" fill="#059669" text-anchor="middle">1/28 – 1/39</text>
+<rect x="615" y="520" width="260" height="150" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="1.5"/>
+<path d="M615 530 a10 10 0 0 1 10 -10 h240 a10 10 0 0 1 10 10 v24 h-260 z" fill="#059669"/>
+<text x="629" y="543" font-size="14" font-weight="700" fill="#ffffff">VLAN 60 · RÉSERVE</text>
+<text x="629" y="578" font-size="13" fill="#64748b" font-family="Menlo, Consolas, monospace">10.20.60.0/24 · passerelle .1</text>
+<text x="629" y="602" font-size="13" font-weight="700" fill="#0f172a">11 postes · 10 employés</text>
+<text x="629" y="626" font-size="13" fill="#334155">DHCP : .100 à .200</text>
+<text x="629" y="650" font-size="13" fill="#334155">1 port libre</text>
+<line x1="1035.0" y1="435" x2="1035.0" y2="520" stroke="#7c3aed" stroke-width="3"/>
+<rect x="990.9" y="466.5" width="88.2" height="22" rx="11" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+<text x="1035.0" y="482.0" font-size="12" font-weight="600" fill="#7c3aed" text-anchor="middle">1/40 – 1/46</text>
+<rect x="905" y="520" width="260" height="150" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+<path d="M905 530 a10 10 0 0 1 10 -10 h240 a10 10 0 0 1 10 10 v24 h-260 z" fill="#7c3aed"/>
+<text x="919" y="543" font-size="14" font-weight="700" fill="#ffffff">VLAN 70 · IMPRIMANTES</text>
+<text x="919" y="578" font-size="13" fill="#64748b" font-family="Menlo, Consolas, monospace">10.20.70.0/24 · passerelle .1</text>
+<text x="919" y="602" font-size="13" font-weight="700" fill="#0f172a">7 imprimantes, adresses fixes</text>
+<text x="919" y="626" font-size="13" fill="#334155">ACC .11–.13 · ATL .21–.23</text>
+<text x="919" y="650" font-size="13" fill="#334155">RES .31</text>
+<rect x="35" y="325" width="1130" height="110" rx="12" fill="#1e293b"/>
+<text x="59" y="359" font-size="18" font-weight="700" fill="#ffffff">SW-L3</text>
+<text x="125" y="359" font-size="13" fill="#94a3b8">Alcatel-Lucent OS6450-P48L · AOS 6.6.5.77.R02 · switch de niveau 3</text>
+<text x="59.0" y="391" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="0.5">ROUTAGE</text>
+<text x="59.0" y="412" font-size="13" fill="#e2e8f0">Passerelle en .1 de chaque VLAN</text>
+<text x="329.5" y="391" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="0.5">RELAIS DHCP</text>
+<text x="329.5" y="412" font-size="13" fill="#e2e8f0">VLAN 40, 50, 60 → 10.20.20.10</text>
+<text x="600.0" y="391" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="0.5">ACL</text>
+<text x="600.0" y="412" font-size="13" fill="#e2e8f0">19 règles, le reste est bloqué</text>
+<text x="870.5" y="391" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="0.5">ADMINISTRATION</text>
+<text x="870.5" y="412" font-size="13" fill="#e2e8f0">SSH depuis PC-ADMIN seulement</text>
+<text x="35" y="722" font-size="12.5" fill="#64748b">Réseau local isolé : pas de routeur, pas d'accès Internet. Tous les ports sont non tagués : une machine = un VLAN.</text>
+<text x="35" y="742" font-size="12.5" fill="#64748b">Ports SFP+ 1/49 et 1/50 : VLAN 999, désactivés. Les 48 ports cuivre sont tous attribués.</text>
+</svg>
