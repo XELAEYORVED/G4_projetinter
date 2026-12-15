@@ -83,7 +83,7 @@ foreach ($line in $employe) {
         Enabled = $true
         ChangePasswordAtLogon = $true
 	}
-    New-ADUser @params -WhatIf
+    New-ADUser @params
 }
 ```
 
