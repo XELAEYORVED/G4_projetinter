@@ -290,7 +290,7 @@ class CommandeModel extends Model
      * Liste SQL des statuts engagés : 'demandee', 'validee', …
      * Ces valeurs sont des constantes de la classe (jamais une saisie) : on peut les écrire dans le SQL.
      */
-    private static function sqlStatutsEngages(): string
+    public static function sqlStatutsEngages(): string
     {
         return "'" . implode("', '", self::STATUTS_ENGAGES) . "'";
     }
