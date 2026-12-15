@@ -18,6 +18,10 @@ $position = array_search($commande['statut'], $ordre, true);   // false si annul
 <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
     <h1 class="h3 mb-0"><?= e($commande['code_commande']) ?></h1>
     <span class="badge fs-6 text-bg-<?= e($couleurStatut) ?>"><?= e($libelleStatut) ?></span>
+    <?php if (in_array($commande['statut'], ['controlee', 'remise'], true)): ?>
+        <!-- feature/fiche-fabrication : bon à présenter à l'accueil -->
+        <a class="btn btn-outline-success btn-sm ms-auto" href="<?= e(url('bon.show', ['id' => $commande['id_commande']])) ?>">Bon de retrait</a>
+    <?php endif; ?>
 </div>
 
 <?php if ($position === false): ?>

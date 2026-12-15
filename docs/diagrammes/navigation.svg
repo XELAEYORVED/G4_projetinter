@@ -17,6 +17,7 @@
 <polyline points="1640.0,245.0 1540.0,245.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)" stroke-dasharray="6,4"/>
 <polyline points="1650.0,178.0 1650.0,207.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
 <polyline points="1530.0,178.0 1530.0,207.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1140.0,310.0 1242.0,310.0 1242.0,520.0 1230.0,520.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
 <polyline points="880.0,543.0 880.0,597.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)" stroke-dasharray="6,4"/>
 <polyline points="880.0,413.0 880.0,467.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
 <polyline points="640.0,543.0 640.0,642.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
@@ -67,11 +68,11 @@
 <text x="785.0" y="374.0" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#555">element.index</text>
 <rect x="785.0" y="387.0" width="40" height="15" rx="7" fill="#9e9e9e"/>
 <text x="805.0" y="398.0" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">TOUS</text>
-<rect x="1035.0" y="337.0" width="210" height="76" rx="6" fill="#eef4fc" stroke="#1f3a5f" stroke-width="1.5"/>
-<text x="1045.0" y="356.0" font-weight="bold" font-size="12.5" fill="#1f3a5f">Journal</text>
-<text x="1045.0" y="374.0" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#555">journal.index</text>
-<rect x="1045.0" y="387.0" width="33" height="15" rx="7" fill="#546e7a"/>
-<text x="1061.5" y="398.0" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">ADM</text>
+<rect x="1050.0" y="337.0" width="180" height="76" rx="6" fill="#eef4fc" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="1060.0" y="356.0" font-weight="bold" font-size="12.5" fill="#1f3a5f">Journal</text>
+<text x="1060.0" y="374.0" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#555">journal.index</text>
+<rect x="1060.0" y="387.0" width="33" height="15" rx="7" fill="#546e7a"/>
+<text x="1076.5" y="398.0" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">ADM</text>
 <text x="660" y="304" font-size="11" font-style="italic" fill="#555">menu (barre du haut, sur toutes les pages)</text>
 <rect x="75.0" y="467.0" width="250" height="76" rx="6" fill="#eef4fc" stroke="#1f3a5f" stroke-width="1.5"/>
 <text x="85.0" y="486.0" font-weight="bold" font-size="12.5" fill="#1f3a5f">Fiche commande</text>
@@ -91,8 +92,10 @@
 <rect x="360" y="680" width="33" height="15" rx="7" fill="#2e7d32"/>
 <text x="376.5" y="691" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">ATL</text>
 <rect x="125" y="710" width="280" height="46" rx="5" fill="#ffffff" stroke="#90a4ae" stroke-width="1.2"/>
-<text x="135" y="727" font-size="11.5" font-weight="bold" fill="#1f3a5f">Fiche de fabrication (imprimable)</text>
-<text x="135" y="744" font-family="Menlo, Consolas, monospace" font-size="10" fill="#555">commande.fiche&amp;id=N</text>
+<text x="135" y="727" font-size="11.5" font-weight="bold" fill="#1f3a5f">Fiche de fabrication (ATL modifie)</text>
+<text x="135" y="744" font-family="Menlo, Consolas, monospace" font-size="10" fill="#555">fiche.show / update</text>
+<rect x="286" y="734" width="33" height="15" rx="7" fill="#c77700"/>
+<text x="302.5" y="745" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">ACC</text>
 <rect x="323" y="734" width="33" height="15" rx="7" fill="#2e7d32"/>
 <text x="339.5" y="745" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">ATL</text>
 <rect x="360" y="734" width="33" height="15" rx="7" fill="#1565c0"/>
@@ -111,9 +114,11 @@
 <text x="373.0" y="853" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">TOUS</text>
 <rect x="125" y="872" width="280" height="46" rx="5" fill="#ffffff" stroke="#90a4ae" stroke-width="1.2"/>
 <text x="135" y="889" font-size="11.5" font-weight="bold" fill="#1f3a5f">Bon de retrait (imprimable)</text>
-<text x="135" y="906" font-family="Menlo, Consolas, monospace" font-size="10" fill="#555">commande.bon&amp;id=N</text>
-<rect x="360" y="896" width="33" height="15" rx="7" fill="#c77700"/>
-<text x="376.5" y="907" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">ACC</text>
+<text x="135" y="906" font-family="Menlo, Consolas, monospace" font-size="10" fill="#555">bon.show&amp;id=N</text>
+<rect x="323" y="896" width="33" height="15" rx="7" fill="#c77700"/>
+<text x="339.5" y="907" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">ACC</text>
+<rect x="360" y="896" width="33" height="15" rx="7" fill="#1565c0"/>
+<text x="376.5" y="907" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">RES</text>
 <rect x="125" y="926" width="280" height="46" rx="5" fill="#ffffff" stroke="#90a4ae" stroke-width="1.2"/>
 <text x="135" y="943" font-size="11.5" font-weight="bold" fill="#1f3a5f">Remettre le lot (si contrôle conforme)</text>
 <text x="135" y="960" font-family="Menlo, Consolas, monospace" font-size="10" fill="#555">commande.remettre (POST)</text>
@@ -153,7 +158,13 @@
 <rect x="822.0" y="647.0" width="33" height="15" rx="7" fill="#546e7a"/>
 <text x="838.5" y="658.0" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">ADM</text>
 <text x="890" y="440" font-size="11" fill="#333">réserve · engagé · disponible</text>
-<text x="1045" y="465" font-size="11" fill="#333">actions critiques (lecture seule)</text>
+<text x="1045" y="440" font-size="11" fill="#333">filtres : action, employé, dates</text>
+<rect x="1050.0" y="482.0" width="180" height="76" rx="6" fill="#eef4fc" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="1060.0" y="501.0" font-weight="bold" font-size="12.5" fill="#1f3a5f">Parc informatique</text>
+<text x="1060.0" y="519.0" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#555">materiel.index</text>
+<rect x="1060.0" y="532.0" width="33" height="15" rx="7" fill="#546e7a"/>
+<text x="1076.5" y="543.0" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">ADM</text>
+<text x="1045" y="580" font-size="11" fill="#333">matériel du CSV (lecture seule)</text>
 <rect x="1000.0" y="942.0" width="200" height="76" rx="6" fill="#f1f1f1" stroke="#1f3a5f" stroke-width="1.5"/>
 <text x="1010.0" y="961.0" font-weight="bold" font-size="12.5" fill="#1f3a5f">Déconnexion</text>
 <text x="1010.0" y="979.0" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#555">auth.logout (POST)</text>
@@ -208,7 +219,7 @@
 <text x="1676.5" y="783.0" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PAR</text>
 <rect x="1650.0" y="862.0" width="220" height="76" rx="6" fill="#f6eefa" stroke="#7b1fa2" stroke-width="1.5"/>
 <text x="1660.0" y="881.0" font-weight="bold" font-size="12.5" fill="#1f3a5f">Bon de retrait</text>
-<text x="1660.0" y="899.0" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#555">commande.bon&amp;id=N</text>
+<text x="1660.0" y="899.0" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#555">bon.show&amp;id=N</text>
 <rect x="1660.0" y="912.0" width="33" height="15" rx="7" fill="#7b1fa2"/>
 <text x="1676.5" y="923.0" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PAR</text>
 <text x="1660" y="822" font-size="11" fill="#333">visibles seulement (pas les fiches</text>

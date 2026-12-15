@@ -34,17 +34,20 @@ Un employé qui change d'équipe change de groupe AD : son rôle est recopié à
 | Demander une série (`commande.create/store`) | | | | | ✔ |
 | Valider (confirmer le nombre de boîtes) (`commande.valider`) | | | ✔ | ✔ | |
 | Passer en préparation (`commande.preparer`) | | ✔ | | ✔ | |
-| Fiche de fabrication (`commande.fiche`) | | ✔ | ✔ | ✔ | ✘ interne |
+| Fiche de fabrication : lire (`fiche.show`) — réponse 15 | ✔ | ✔ | ✔ | ✔ | ✘ interne |
+| Fiche de fabrication : modifier les consignes (`fiche.update`) | | ✔ | | ✔ | |
 | Enregistrer un contrôle (`commande.controler`) — responsable qualité de l'atelier (réponse 4) | | ✔ | | ✔ | |
-| Bon de retrait (`commande.bon`) | ✔ | | ✔ | ✔ | ses commandes |
+| Bon de retrait (`bon.show`) — lot contrôlé ou remis | ✔ | | ✔ | ✔ | ses commandes |
 | Remettre le lot (`commande.remettre`) — si dernier contrôle conforme | ✔ | | | ✔ | |
 | Annuler (`commande.annuler`) — tant que non remise | | | ✔ | ✔ | |
-| Documents : déposer / télécharger (`document.*`) | ✔ | ✔ | ✔ | ✔ | visibles de ses commandes |
+| Documents : déposer / télécharger (`document.store`, `document.download`) | ✔ | ✔ | ✔ | ✔ | visibles de ses commandes |
+| Documents : montrer au partenaire / supprimer (`document.visibilite`, `document.delete`) | auteur | auteur | ✔ | ✔ | |
 | Voir modèles + boîtes réalisables (`modele.index/show`) | ✔ | ✔ | ✔ | ✔ | via la demande |
 | Créer / modifier un modèle (`modele.create/edit`) | | | ✔ | ✔ | |
 | Voir le stock (`element.index`) | ✔ | ✔ | ✔ | ✔ | |
 | Ajuster la réserve / nouvel élément (`element.*`) | | | ✔ | ✔ | |
 | Journal (`journal.index`) | | | | ✔ | |
+| Parc informatique, lecture seule (`materiel.index`) | | | | ✔ | |
 
 ## 4. Cycle de vie d'une commande
 

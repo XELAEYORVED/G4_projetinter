@@ -140,6 +140,24 @@ try {
             };
             break;
 
+        // --- Fiche de fabrication (interne) et bon de retrait -----------------
+        case 'fiche':
+            require CTRL . '/fiche_controller.php';
+            match ($action) {
+                'show'   => fiche_show(),
+                'update' => fiche_update(),    // POST
+                default => afficher_erreur(404),
+            };
+            break;
+
+        case 'bon':
+            require CTRL . '/bon_controller.php';
+            match ($action) {
+                'show'  => bon_show(),
+                default => afficher_erreur(404),
+            };
+            break;
+
         // --- Modules à venir
 
         default:

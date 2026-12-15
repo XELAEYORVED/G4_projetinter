@@ -28,6 +28,7 @@ Lecture des cardinalités :
 | CONCERNER | Un contrôle porte sur **une seule** commande ; une commande peut avoir 0 à n contrôles (un nouveau contrôle après un échec). |
 | RÉALISER | Un contrôle est réalisé par **un seul** employé. |
 | ÊTRE JOINT À | Un document est rattaché à **une seule** commande ; une commande a 0 à n documents. |
+| DÉCRIRE | Une fiche de fabrication décrit **une seule** commande ; une commande a **0 ou 1** fiche (0 = l'atelier n'a pas encore écrit de consignes). |
 | DÉPOSER / TRANSMETTRE | Un document est déposé soit par un employé, soit par un partenaire (exactement un des deux, règle vérifiée en PHP). |
 
 ## 2. MLD
@@ -50,6 +51,7 @@ Notation textuelle (PK en gras, FK précédée de `#`) :
 - **commande** (**id_commande** (PK), code_commande, nb_boites_demandees, nb_boites_validees, statut, date_demande, date_validation, date_remise, #id_partenaire, #id_modele, #id_validateur, #id_remettant)
 - **engagement** (**#id_commande, #id_element** (PK composée), quantite_engagee)
 - **controle** (**id_controle** (PK), date_controle, nb_boites_controlees, nb_boites_conformes, resultat, remarque, #id_commande, #id_employe)
+- **fiche_fabrication** (**id_fiche** (PK), consignes, modifie_le, #id_commande (UNIQUE))
 - **document** (**id_document** (PK), titre, nom_original, contenu, type_mime, taille, visible_partenaire, depose_le, #id_commande, #id_employe, #id_partenaire)
 
 ![MLD](diagrammes/mld.svg)
@@ -85,7 +87,7 @@ Notions POO à savoir expliquer :
 |---|---|
 | **Singleton** | `Database` : constructeur et `__clone()` privés, une seule instance PDO dans `self::$instance` (attribut statique, souligné en UML). |
 | **Classe abstraite** | `Model` ne s'instancie pas (`new Model()` est impossible) : elle sert de base commune. |
-| **Héritage** | Les 14 classes `XxxModel extends Model` récupèrent `findAll`, `findById`, `create`, `update`, `delete`, `count` sans les réécrire. |
+| **Héritage** | Les 15 classes `XxxModel extends Model` récupèrent `findAll`, `findById`, `create`, `update`, `delete`, `count` sans les réécrire. |
 | **Redéfinition** | `JournalModel` redéfinit `update()` et `delete()` pour lever une exception (journal en ajout seul). `CompositionModeleModel` et `EngagementModel` font de même pour `findById/update/delete`, car leur clé primaire est composée. |
 | **Encapsulation** | `#` protected : `$db`, `query()` et `filtrer()` ne sont utilisables que par `Model` et ses filles. Le contrôleur n'écrit jamais de SQL. `-` private : `construireOrderBy()`. |
 | **Dépendance** | `Model` utilise `Database::getConnection()` (flèche en pointillé). |
@@ -106,7 +108,7 @@ Méthodes métier qui répondent au CDC :
 | **Table `engagement`** (quantités réservées par commande) | Problème n°2 du CDC : le pion « déjà prévu pour une autre série » n'apparaissait pas dans le relevé. **Disponible = `unites_en_reserve` − somme des `quantite_engagee` des commandes en cours (demandées, validées, en préparation, contrôlées).** Les pièces sont réservées **dès la demande** (réponse n°1 du client), puis la quantité est recalculée à la validation. Elle est figée dans `engagement` : si la composition du modèle change ensuite, la commande en cours n'est pas faussée. |
 | **Boîtes réalisables et pièce limitante calculées, pas stockées** | Boîtes possibles = min sur les éléments du modèle de ⌊disponible ÷ `unites_par_boite`⌋. L'élément qui donne ce minimum est la pièce limitante. Une valeur calculée ne peut pas devenir fausse. |
 | **Table `controle`** | Problème n°1 : il manquait un dé. Un contrôle enregistre les boîtes contrôlées et conformes. Une commande ne peut être remise qu'après un contrôle « conforme » (règle en PHP). |
-| **Bon de retrait et fiche de fabrication générés à la volée** | Ils sont construits à partir de la base, donc n'importe quel poste peut les réimprimer si le poste de préparation tombe en panne (« continuer à travailler »). La table `document` sert aux fichiers déposés (fichiers apportés par le partenaire, pièces internes). |
+| **Bon de retrait et fiche de fabrication générés à la volée** | Ils sont construits à partir de la base, donc n'importe quel poste peut les réimprimer si le poste de préparation tombe en panne (« continuer à travailler »). Seules les **consignes d'assemblage** écrites par l'atelier sont stockées (table `fiche_fabrication`, une fiche au plus par commande : `UNIQUE (id_commande)`) ; l'auteur de chaque modification est dans le journal (`FICHE_MODIFIER`). La table `document` sert aux fichiers déposés (fichiers apportés par le partenaire, pièces internes). |
 | **Fichiers stockés dans MySQL** (`document.contenu` en LONGBLOB, 10 Mo max) | L'intranet (SRV-INTRA) et l'extranet (SRV-EXTRA, en DMZ) sont deux serveurs : un dossier local ne serait visible que d'un seul. En base, le fichier est accessible des deux, sauvegardé avec le `mysqldump` et toujours hors du dossier web (servi uniquement par le contrôleur, après vérification des droits). Les listes ne chargent jamais `contenu` : seul `findContenu()` le lit, au téléchargement. |
 | **`visible_partenaire`** sur `document` | « Les fiches de fabrication restent internes » ; « le partenaire retrouve les documents de **sa propre** commande ». Le contrôleur filtre sur `id_partenaire` de la commande **et** `visible_partenaire = 1`. |
 | `role.groupe_ad` et `departement.ou_ad` | Font le lien avec l'Active Directory : à la connexion, le groupe AD de l'employé donne son rôle et son OU donne son département. Noms à confirmer avec la partie Windows Server. |
