@@ -24,3 +24,6 @@ points-cles.md
 
 # Instructions pour Claude Code : gardées en local, pas sur le dépôt
 CLAUDE.md
+
+# Front : dépendances Node (le CSS compilé, lui, est commité)
+node_modules/
