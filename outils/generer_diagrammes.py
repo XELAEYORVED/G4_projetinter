@@ -459,7 +459,117 @@ def mvc():
 # Diagramme de classes (couche Modèle)
 # =============================================================================
 def classes():
-    s = Svg(1960, 1400, "Diagramme de classes UML — couche Modèle (POO)")
+    # --- classes filles, par groupes (une ligne par groupe) ---------------
+    groupes = [
+        ("Personnel et accès", [
+            ("RoleModel", "role", [
+                "+findByGroupeAd(array groupes) : ?array",
+                "   → rôle depuis les groupes AD",
+                "+findByCode(string code) : ?array",
+                "-marqueurs(string prefixe, int n) : string"]),
+            ("DepartementModel", "departement", [
+                "+findByCode(string code) : ?array",
+                "+findByOuAd(string ou) : ?array",
+                "   → département depuis l'OU AD"]),
+            ("EmployeModel", "employe", [
+                "+findByIdentifiant(string login) : ?array",
+                "+findAllAvecDepartementEtRole() : array",
+                "+synchroniserDepuisAd(int id, int idRole,",
+                "      int idDepartement) : bool",
+                "+majDerniereConnexion(int id) : bool",
+                "+desactiver(int id) : bool"]),
+            ("CompteLocalModel", "compte_local", [
+                "+findByEmploye(int idEmploye) : ?array",
+                "   (développement uniquement)"]),
+            ("JournalModel", "journal", [
+                "+ajouter(action, cible, ip, ?idEmploye,",
+                "      ?idPartenaire, ?details) : int",
+                "+findRecents(int limite, array filtres) : array",
+                "+findActions() : array",
+                "+compterEchecsRecents(string login,",
+                "      int secondes) : int",
+                "+update(…) : bool  «redéfinie : interdit»",
+                "+delete(…) : bool  «redéfinie : interdit»"]),
+        ]),
+        ("Catalogue, stock et parc", [
+            ("ModeleModel", "modele", [
+                "+findPiecesAvecBoitesPossibles(",
+                "      int idModele) : array",
+                "+findAllAvecBoitesPossibles() : array",
+                "   → boîtes possibles + pièce limitante"]),
+            ("ElementModel", "element", [
+                "+QUANTITE_MAX : int  «const»",
+                "-sqlStock() : string",
+                "   → réservé, libre, boîtes min",
+                "+findAllAvecStock() : array",
+                "+findAvecStock(int id) : ?array",
+                "+findModelesUtilisateurs(int id,",
+                "      int libre) : array",
+                "+compterAlertes() : int",
+                "+ajouterStock(int id, int quantite) : bool",
+                "+corrigerStock(int id, int qte) : bool",
+                "-estEnAlerte(array el) : bool$"]),
+            ("MaterielModel", "materiel", [
+                "+findAllAvecDetails(?string dep,",
+                "      ?string type) : array",
+                "+compterParDepartementEtType() : array"]),
+            ("PartenaireModel", "partenaire", ["+findByEmail(string email) : ?array"]),
+        ]),
+        ("Commandes, contrôles et documents", [
+            ("CommandeModel", "commande", [
+                "+STATUTS, STATUTS_ENGAGES,",
+                "      STATUTS_ANNULABLES  «const»",
+                "+findAllAvecDetails(?string statut,",
+                "      string recherche) : array",
+                "+findDetail(int id) : ?array",
+                "+findAllDuPartenaire(int idPart.) : array",
+                "+findDetailDuPartenaire(int id,",
+                "      int idPart.) : ?array",
+                "+compterParStatut() : array",
+                "+findPieces(int idCommande) : array",
+                "+changerStatut(int id, array depuis,",
+                "      string vers) : bool",
+                "+creer(int idPart., int idModele,",
+                "      int nbBoites) : array  [transaction]",
+                "+valider(int id, int nbBoites,",
+                "      int idValidateur) : array  [transaction]",
+                "+enregistrerControle(int id, int nbConf.,",
+                "      ?string rem., int idCtrl) : ?string",
+                "+remettre(int id, int idRemettant) : ?string",
+                "+findControles(int idCommande) : array",
+                "-verifierStock(int idModele,",
+                "      int nbBoites) : array  [FOR UPDATE]",
+                "-prochainCode() : string",
+                "+sqlStatutsEngages() : string$"]),
+            ("ControleModel", "controle", [
+                "(aucune méthode propre :",
+                " utilise create() hérité de Model)"]),
+            ("DocumentModel", "document", [
+                "+findDeCommande(int idCommande) : array",
+                "+findVisiblesDuPartenaire(int idCommande,",
+                "      int idPartenaire) : array",
+                "+findInfos(int id) : ?array",
+                "+findPourPartenaire(int id,",
+                "      int idPartenaire) : ?array",
+                "+findContenu(int id) : ?string",
+                "+ajouter(…) : int  [contenu LONGBLOB]",
+                "+changerVisibilite(int id, bool v) : void"]),
+            ("FicheFabricationModel", "fiche_fabrication", [
+                "+CONSIGNES_MAX : int  «const»",
+                "+findDeCommande(int idCommande) : ?array",
+                "+enregistrer(int idCommande,",
+                "      string consignes) : void",
+                "   [INSERT … ON DUPLICATE KEY UPDATE]"]),
+        ]),
+    ]
+
+    # Largeur du dessin = la ligne de classes la plus large (+ marges) : rien ne déborde.
+    def largeur_ligne(membres):
+        return sum(max(len(t) for t in [nom, f"#table = '{table}'"] + meth) * CAR_MONO + 24
+                   for nom, table, meth in membres) + 22 * (len(membres) - 1)
+    W = int(max(1960, max(largeur_ligne(m) for _, m in groupes) + 80))
+
+    s = Svg(W, 1400, "Diagramme de classes UML — couche Modèle (POO)")
 
     # --- classes de base ---------------------------------------------------
     wd, hd = classe(s, "Database", 120, 70,
@@ -467,7 +577,8 @@ def classes():
                     ["-__construct()", "-__clone()", "+getConnection() : PDO$"],
                     stereo="«final»")
     wm, hm = classe(s, "Model", 760, 70,
-                    ["#db : PDO", "#table : string", "#primaryKey : string", "#colonnes : string[]"],
+                    ["-IDENTIFIANT : string  «const»", "#db : PDO", "#table : string",
+                     "#primaryKey : string", "#colonnes : string[]"],
                     ["+__construct()",
                      "+findAll(string orderBy = \"\") : array",
                      "+findById(int id) : ?array",
@@ -482,84 +593,6 @@ def classes():
     # Model ..> Database (dépendance)
     s.lien([s.bord_a("Model", "g", 140), s.bord_a("Database", "d", 140)],
            etiquette="getConnection()", fleche="ouverte", pointille=True)
-
-    # --- classes filles, par groupes (une ligne par groupe) ---------------
-    groupes = [
-        ("Personnel et accès", [
-            ("RoleModel", "role", ["+findByCode(string code) : ?array"]),
-            ("DepartementModel", "departement", ["+findByCode(string code) : ?array"]),
-            ("EmployeModel", "employe", [
-                "+findByIdentifiant(string login) : ?array",
-                "+findAllAvecDepartementEtRole() : array",
-                "+synchroniserDepuisAd(int id, int idRole,",
-                "      int idDepartement) : bool",
-                "+desactiver(int id) : bool"]),
-            ("CompteLocalModel", "compte_local", ["+findByEmploye(int idEmploye) : ?array"]),
-            ("JournalModel", "journal", [
-                "+ajouter(action, cible, ip,",
-                "      ?idEmploye, ?idPartenaire) : int",
-                "+findRecents(int limite, array filtres) : array",
-                "+findActions() : string[]",
-                "+compterEchecsRecents(string login,",
-                "      int secondes) : int",
-                "+update(…) : bool  «interdit»",
-                "+delete(…) : bool  «interdit»"]),
-        ]),
-        ("Catalogue, stock et parc", [
-            ("ModeleModel", "modele", [
-                "+findAvecComposition(int id) : ?array",
-                "+boitesRealisables(int idModele) : array",
-                "   → nb_boites + piece_limitante"]),
-            ("ElementModel", "element", [
-                "+findAllAvecDisponible() : array",
-                "+disponible(int idElement) : int",
-                "+retirerDuStock(int idElement,",
-                "      int quantite) : bool"]),
-            ("CompositionModeleModel", "composition_modele", [
-                "+findByModele(int idModele) : array",
-                "+remplacerPourModele(int idModele,",
-                "      array elements) : bool",
-                "+findById / update / delete «interdit»"]),
-            ("MaterielModel", "materiel", [
-                "+findAllAvecDetails(?string dep,",
-                "      ?string type) : array",
-                "+compterParDepartementEtType() : array"]),
-            ("PartenaireModel", "partenaire", ["+findByEmail(string email) : ?array"]),
-        ]),
-        ("Commandes, contrôles et documents", [
-            ("CommandeModel", "commande", [
-                "+findAllAvecDetails(array filtres) : array",
-                "+findByPartenaire(int idPartenaire) : array",
-                "+findByCode(string code) : ?array",
-                "+valider(int id, int idEmploye,",
-                "      int nbBoites) : bool  [transaction]",
-                "+remettre(int id, int idEmploye) : bool",
-                "+changerStatut(int id, string statut) : bool"]),
-            ("EngagementModel", "engagement", [
-                "+findByCommande(int idCommande) : array",
-                "+engagerPourCommande(int idCommande,",
-                "      int idModele, int nbBoites) : void",
-                "+libererPourCommande(int idCommande) : void",
-                "+findById / update / delete «interdit»"]),
-            ("ControleModel", "controle", [
-                "+findByCommande(int idCommande) : array",
-                "+dernierControle(int idCommande) : ?array"]),
-            ("DocumentModel", "document", [
-                "+findDeCommande(int idCommande) : array",
-                "+findVisiblesDuPartenaire(int idCommande,",
-                "      int idPartenaire) : array",
-                "+findPourPartenaire(int idDocument,",
-                "      int idPartenaire) : ?array",
-                "+findContenu(int idDocument) : ?string",
-                "+ajouter(…) : int  [contenu en PARAM_LOB]",
-                "+changerVisibilite(int id, bool v) : void"]),
-            ("FicheFabricationModel", "fiche_fabrication", [
-                "+findDeCommande(int idCommande) : ?array",
-                "+enregistrer(int idCommande,",
-                "      string consignes) : void",
-                "   [INSERT … ON DUPLICATE KEY UPDATE]"]),
-        ]),
-    ]
 
     MARGE, GAP = 30, 22
     y = 70 + max(hd, hm) + 70
@@ -604,9 +637,11 @@ def classes():
         "Souligné = statique · + public  # protected  - private.",
         "Chaque fille déclare aussi #primaryKey et #colonnes (liste blanche des colonnes du MLD). "
         "Les méthodes renvoient des tableaux associatifs (FETCH_ASSOC), pas des objets.",
+        "Les tables d'association composition_modele et engagement n'ont pas de classe : elles sont lues et écrites "
+        "par ModeleModel et CommandeModel.",
     ])
     s.h = int(y + 10)
-    s.parts[0] = s.parts[0].replace('height="1400"', f'height="{s.h}"').replace('0 0 1960 1400', f'0 0 1960 {s.h}')
+    s.parts[0] = s.parts[0].replace('height="1400"', f'height="{s.h}"').replace(f'0 0 {W} 1400', f'0 0 {W} {s.h}')
     s.parts[2] = f'<rect width="{s.w}" height="{s.h}" fill="#ffffff"/>'
     s.ecrire(SORTIE / "classes.svg")
 
