@@ -57,6 +57,20 @@ Enregistrements (A) créés dans la zone `inventaire.lan` :
 
 Une UO par département : `ACC`, `ATL`, `RES`.
 
+inventaire.lan
+├── Accueil (UO)
+├── Assemblage (UO)
+├── Reserve (UO)
+├── Admin (UO)
+└── Groups (UO)
+    ├── Groupes globaux (GG)
+    │   ├── GG_acc
+    │   ├── GG_ass
+    │   └── GG_res
+    └── Groupes locaux (GL)
+        ├── GL_acc_r
+        └── GL_ass_rw
+
 <img width="161" height="115" alt="image" src="https://github.com/user-attachments/assets/db79bed4-b802-462f-87e9-b857730baf18" />
 
 Les 35 utilisateurs sont créés par script à partir du fichier `employe.txt` (séparateur `;`, colonnes `prenom`, `nom`, `code_departement`). Identifiant : `prenom.nom` en minuscules.
