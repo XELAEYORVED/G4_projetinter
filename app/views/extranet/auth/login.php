@@ -1,7 +1,7 @@
 <?php
 /** Connexion partenaire. Variables : $emailSaisi. */
 ?>
-<div class="card anim-entree shadow-xl shadow-brand-900/5" style="--i:1">
+<div class="card anim-entree" style="--i:1">
     <div class="card-body sm:p-8">
         <h1 class="text-xl font-semibold">Connexion partenaire</h1>
         <p class="mt-1 mb-6 text-sm text-muted">Suivez vos commandes et demandez une nouvelle série.</p>

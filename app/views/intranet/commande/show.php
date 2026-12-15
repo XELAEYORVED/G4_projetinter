@@ -64,7 +64,7 @@ $estEngagee = in_array($commande['statut'], CommandeModel::STATUTS_ENGAGES, true
 
 <?php if ($commande['statut'] === 'demandee' && a_le_role(['RES', 'ADM'])): ?>
     <!-- Validation par la réserve (le contrôleur revérifie le rôle et le statut) -->
-    <section class="card card-accent anim-entree mb-6 border-l-blue-500" style="--i:1">
+    <section class="card card-accent anim-entree mb-6 border-l-zinc-900 dark:border-l-zinc-300" style="--i:1">
         <div class="card-body">
             <h2 class="section-title mb-1">Valider la commande</h2>
             <p class="mb-4 text-sm text-muted">

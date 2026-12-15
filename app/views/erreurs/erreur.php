@@ -5,7 +5,7 @@
 ?>
 <div class="card anim-entree text-center" style="--i:1">
     <div class="card-body sm:p-10">
-        <p class="bg-gradient-to-br from-brand-400 to-brand-800 bg-clip-text text-7xl font-bold tracking-tighter text-transparent dark:from-brand-200 dark:to-brand-500"><?= e($code) ?></p>
+        <p class="text-6xl font-semibold tracking-tight tabular-nums"><?= e($code) ?></p>
         <h1 class="mt-2 text-xl font-semibold"><?= e($titre) ?></h1>
         <?php if ($message !== ''): ?>
             <p class="mt-2 text-sm text-muted"><?= e($message) ?></p>

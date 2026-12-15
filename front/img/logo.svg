@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <!-- L'Inventaire : une boîte de jeu en perspective, face du dessus en dé (5). -->
+  <style>.f{fill:#18181b}@media (prefers-color-scheme:dark){.f{fill:#ededed}}</style>
+  <defs>
+    <mask id="de">
+      <rect width="32" height="32" fill="#fff"/>
+      <g fill="#000">
+        <ellipse cx="16" cy="6.6" rx="1.5" ry=".85"/><ellipse cx="9.6" cy="10.2" rx="1.5" ry=".85"/>
+        <ellipse cx="16" cy="10.2" rx="1.5" ry=".85"/><ellipse cx="22.4" cy="10.2" rx="1.5" ry=".85"/>
+        <ellipse cx="16" cy="13.8" rx="1.5" ry=".85"/>
+      </g>
+    </mask>
+  </defs>
+  <path class="f" d="M16 3.4 28 10.2 16 17 4 10.2Z" mask="url(#de)"/>
+  <path class="f" d="M4 12v10.4l11.2 6.4V18.4Z" opacity=".5"/>
+  <path class="f" d="M28 12v10.4l-11.2 6.4V18.4Z" opacity=".78"/>
+</svg>

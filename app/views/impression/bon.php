@@ -8,9 +8,9 @@ $remis = $commande['statut'] === 'remise';
 ?>
 <div class="mb-8 flex items-start justify-between gap-6 border-b border-zinc-200 pb-6">
     <div class="flex items-center gap-3">
-        <span class="logo-mark print:shadow-none"><?= icone('boite') ?></span>
+        <?= logo('size-10 text-zinc-900') ?>
         <div>
-            <div class="text-xl font-semibold tracking-tight text-brand-800"><?= e(APP_NAME) ?></div>
+            <div class="text-xl font-semibold tracking-tight text-zinc-900"><?= e(APP_NAME) ?></div>
             <div class="text-xs text-zinc-500">Atelier de fabrication de jeux de société</div>
         </div>
     </div>

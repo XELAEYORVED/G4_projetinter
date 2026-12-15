@@ -35,7 +35,7 @@ $salut = $heure < 18 ? 'Bonjour' : 'Bonsoir';
 ?>
 <div class="page-header anim-entree justify-between">
     <div>
-        <h1 class="page-title"><?= e($salut) ?> <?= e($employe['prenom']) ?> <span class="inline-block origin-[70%_70%] motion-safe:animate-[wave_1.6s_ease-in-out_1]">👋</span></h1>
+        <h1 class="page-title"><?= e($salut) ?> <?= e($employe['prenom']) ?></h1>
         <p class="page-sub"><?= e($employe['role_libelle']) ?> · <?= e($employe['departement_libelle']) ?></p>
     </div>
     <a class="btn btn-secondary" href="<?= e(url('commande.index')) ?>">Toutes les commandes<?= icone('fleche') ?></a>
@@ -51,7 +51,7 @@ $salut = $heure < 18 ? 'Bonjour' : 'Bonsoir';
                 <div class="stat-label"><span class="dot text-statut-<?= e($couleur) ?>"></span><?= e($libelle) ?>
                     <?= icone('fleche', 'ml-auto size-4 -translate-x-1 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100') ?>
                 </div>
-                <div class="stat-value text-statut-<?= e($couleur) ?>" data-compteur="<?= e($compte[$statut]) ?>"><?= e($compte[$statut]) ?></div>
+                <div class="stat-value" data-compteur="<?= e($compte[$statut]) ?>"><?= e($compte[$statut]) ?></div>
                 <div class="stat-help">commande<?= $compte[$statut] > 1 ? 's' : '' ?></div>
             </div>
         </a>

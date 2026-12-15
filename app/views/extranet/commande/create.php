@@ -57,7 +57,7 @@
                     'Vous venez chercher le lot complet à l\'accueil.',
                 ] as $i => $etape): ?>
                     <li class="flex gap-3 text-sm">
-                        <span class="grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700 dark:bg-brand-950 dark:text-brand-300"><?= $i + 1 ?></span>
+                        <span class="grid size-6 shrink-0 place-items-center rounded-full bg-surface-2 text-xs font-semibold text-fg ring-1 ring-line"><?= $i + 1 ?></span>
                         <span class="pt-0.5 text-muted"><?= e($etape) ?></span>
                     </li>
                 <?php endforeach; ?>

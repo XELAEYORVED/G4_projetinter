@@ -20,7 +20,7 @@ $menu = $partenaire
 <header class="topbar">
     <div class="mx-auto flex w-full max-w-6xl items-center gap-6">
         <a class="flex items-center gap-3 text-fg no-underline hover:no-underline" href="<?= e(url('accueil.index')) ?>">
-            <span class="logo-mark"><?= icone('boite') ?></span>
+            <?= logo('size-9 shrink-0') ?>
             <span class="leading-tight">
                 <span class="block font-semibold tracking-tight"><?= e(APP_NAME) ?></span>
                 <span class="block text-xs text-muted">Espace partenaires</span>
@@ -75,9 +75,8 @@ $menu = $partenaire
     </div>
 </div>
 
-<?php require VIEW_PATH . '/partials/toasts.php'; ?>
-
 <main class="contenu-page mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+    <?php require VIEW_PATH . '/partials/flash.php'; ?>
     <?= $contenu ?>
 </main>
 

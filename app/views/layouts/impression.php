@@ -11,6 +11,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($titre ?? 'Document') ?> · <?= e(APP_NAME) ?></title>
+    <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body class="bg-surface-2 print:bg-white">

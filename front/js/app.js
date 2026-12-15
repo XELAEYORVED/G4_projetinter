@@ -45,20 +45,12 @@
         if (e.key === 'Escape') { fermerMenu(); }
     });
 
-    // ---------- Toasts (messages flash) ----------
-    var fermerToast = function (toast) {
-        if (toast.classList.contains('is-leaving')) { return; }
-        toast.classList.add('is-leaving');
-        toast.addEventListener('animationend', function () { toast.remove(); }, { once: true });
-        if (reduireAnimations) { toast.remove(); }
-    };
-    document.querySelectorAll('[data-toast]').forEach(function (toast, i) {
-        var bouton = toast.querySelector('[data-toast-close]');
-        if (bouton) { bouton.addEventListener('click', function () { fermerToast(toast); }); }
-        // Les erreurs restent plus longtemps à l'écran
-        var duree = toast.classList.contains('toast-danger') ? 9000 : 5000;
-        var minuteur = setTimeout(function () { fermerToast(toast); }, duree + i * 400);
-        toast.addEventListener('mouseenter', function () { clearTimeout(minuteur); });
+    // ---------- Messages flash : fermeture au clic ----------
+    document.querySelectorAll('[data-flash-close]').forEach(function (bouton) {
+        bouton.addEventListener('click', function () {
+            var flash = bouton.closest('[data-flash]');
+            if (flash) { flash.remove(); }
+        });
     });
 
     // ---------- Fenêtres de confirmation (<dialog>) ----------

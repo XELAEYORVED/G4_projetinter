@@ -30,7 +30,7 @@ $initiales = $employe !== null
 <aside class="sidebar" id="menu-principal" aria-label="Menu principal">
     <div class="flex h-16 items-center gap-3 px-5">
         <a class="flex items-center gap-3 text-fg no-underline hover:no-underline" href="<?= e(url('dashboard.index')) ?>">
-            <span class="logo-mark"><?= icone('boite') ?></span>
+            <?= logo('size-9 shrink-0') ?>
             <span class="leading-tight">
                 <span class="block font-semibold tracking-tight"><?= e(APP_NAME) ?></span>
                 <span class="block text-xs text-muted">Intranet de l'atelier</span>
@@ -61,7 +61,7 @@ $initiales = $employe !== null
     <?php if ($employe !== null): ?>
         <div class="border-t border-line p-3">
             <div class="flex items-center gap-3 rounded-xl p-2">
-                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-100 text-sm font-semibold text-brand-800 dark:bg-brand-900 dark:text-brand-200"><?= e($initiales) ?></span>
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-surface-2 text-sm font-semibold text-fg ring-1 ring-line"><?= e($initiales) ?></span>
                 <span class="min-w-0 flex-1 leading-tight">
                     <span class="block truncate text-sm font-medium"><?= e($employe['prenom'] . ' ' . $employe['nom']) ?></span>
                     <span class="block truncate text-xs text-muted"><?= e($employe['role_libelle']) ?></span>
@@ -88,9 +88,8 @@ $initiales = $employe !== null
         </div>
     </header>
 
-    <?php require VIEW_PATH . '/partials/toasts.php'; ?>
-
-    <main class="contenu-page mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <main class="contenu-page mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+        <?php require VIEW_PATH . '/partials/flash.php'; ?>
         <?= $contenu ?>
     </main>
 

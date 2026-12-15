@@ -4,14 +4,12 @@
  */
 ?>
 <!-- Bandeau d'accueil -->
-<section class="anim-entree relative mb-8 overflow-hidden rounded-3xl border border-line bg-surface px-6 py-12 sm:px-12 sm:py-16">
-    <div class="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-brand-300/40 blur-3xl dark:bg-brand-700/30" aria-hidden="true"></div>
-    <div class="pointer-events-none absolute -bottom-32 left-1/3 size-72 rounded-full bg-cyan-200/50 blur-3xl dark:bg-cyan-900/30" aria-hidden="true"></div>
-    <div class="relative max-w-2xl">
-        <span class="badge badge-light badge-plain mb-4">Atelier du campus</span>
-        <h1 class="text-3xl font-semibold tracking-tight sm:text-5xl">
+<section class="anim-entree mb-8 rounded-2xl border border-line bg-surface px-6 py-12 sm:px-12 sm:py-14">
+    <div class="max-w-2xl">
+        <p class="mb-3 text-sm font-medium text-muted">Atelier du campus</p>
+        <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
             Vos jeux de société,
-            <span class="bg-gradient-to-r from-brand-500 to-cyan-500 bg-clip-text text-transparent dark:from-brand-300 dark:to-cyan-300">assemblés sur mesure.</span>
+            <span class="text-muted">assemblés sur mesure.</span>
         </h1>
         <p class="mt-4 text-lg text-muted">
             Nous assemblons de petites séries de jeux pour les associations et les équipes du campus.
@@ -36,7 +34,7 @@
         ] as $i => [$icone, $titreBloc, $texte]): ?>
             <div class="card card-hover anim-entree" style="--i:<?= $i + 1 ?>">
                 <div class="card-body">
-                    <span class="mb-4 grid size-10 place-items-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300"><?= icone($icone, 'size-5') ?></span>
+                    <span class="mb-4 grid size-10 place-items-center rounded-xl bg-surface-2 text-fg ring-1 ring-line"><?= icone($icone, 'size-5') ?></span>
                     <h2 class="font-semibold"><?= e($titreBloc) ?></h2>
                     <p class="mt-1 text-sm text-muted"><?= e($texte) ?></p>
                 </div>
@@ -46,7 +44,7 @@
 <?php else: ?>
     <div class="card anim-entree" style="--i:1">
         <div class="card-body flex flex-wrap items-center gap-4">
-            <span class="grid size-12 place-items-center rounded-2xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300"><?= icone('utilisateur', 'size-6') ?></span>
+            <span class="grid size-12 place-items-center rounded-2xl bg-surface-2 text-fg ring-1 ring-line"><?= icone('utilisateur', 'size-6') ?></span>
             <div>
                 <h2 class="text-lg font-semibold">Bonjour <?= e($partenaire['prenom']) ?></h2>
                 <p class="text-sm text-muted">Espace de <?= e($partenaire['organisation']) ?>.</p>

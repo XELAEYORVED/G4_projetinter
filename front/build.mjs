@@ -31,6 +31,10 @@ const copierJs = () => readdirSync(dossierJs).filter((f) => f.endsWith('.js'))
     .forEach((f) => copierDansEspaces(join(dossierJs, f), 'js'));
 copierJs();
 
+// Images (logo, favicon)
+const dossierImg = join(racine, 'front', 'img');
+readdirSync(dossierImg).forEach((f) => copierDansEspaces(join(dossierImg, f), 'img'));
+
 // CSS : une compilation Tailwind par espace
 for (const espace of espaces) {
     const args = ['-i', join(racine, 'front', 'app.css'), '-o', join(racine, espace, 'assets', 'css', 'app.css')];

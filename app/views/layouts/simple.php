@@ -11,13 +11,11 @@ $titreDefaut = APP_NAME;
     <?php require VIEW_PATH . '/partials/head.php'; ?>
 </head>
 <body class="relative grid min-h-screen place-items-center px-4 py-10">
-<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
-
 <div class="fixed top-4 right-4"><?php require VIEW_PATH . '/partials/theme_toggle.php'; ?></div>
 
 <main class="contenu-page w-full max-w-md">
     <div class="anim-entree mb-8 flex flex-col items-center text-center">
-        <span class="logo-mark size-12 rounded-2xl"><?= icone('boite', 'size-6') ?></span>
+        <?= logo('size-14') ?>
         <span class="mt-4 text-2xl font-semibold tracking-tight"><?= e(APP_NAME) ?></span>
         <span class="text-sm text-muted"><?= ESPACE === 'extranet' ? 'Espace partenaires' : 'Intranet de l\'atelier' ?></span>
     </div>

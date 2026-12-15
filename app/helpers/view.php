@@ -121,7 +121,7 @@ function icone(string $nom, string $classe = ''): string
         'tableau'     => '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
         'commandes'   => '<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
         'boite'       => '<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/><path d="m7.5 4.27 9 5.15"/>',
-        'stock'       => '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+        'stock'       => '<path d="M3 2v20"/><path d="M21 2v20"/><path d="M3 12h18"/><path d="M3 21h18"/><path d="M7 12V7h6v5"/><path d="M10 7v2"/><path d="M12 21v-5h5v5"/><path d="M14.5 16v2"/>',
         'journal'     => '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
         'parc'        => '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
         'accueil'     => '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
@@ -158,6 +158,25 @@ function icone(string $nom, string $classe = ''): string
 
     return '<svg class="' . e($classe) . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"'
         . ' stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $trace . '</svg>';
+}
+
+/**
+ * Logo de L'Inventaire (même dessin que assets/img/logo.svg) : boîte de jeu en perspective,
+ * face du dessus en dé. Prend la couleur du texte (currentColor) : s'adapte au thème.
+ */
+function logo(string $classe = 'size-9'): string
+{
+    static $n = 0;
+    $id = 'logo-de-' . ++$n;   // identifiant unique si le logo apparaît plusieurs fois dans la page
+
+    return '<svg class="' . e($classe) . '" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="' . e(APP_NAME) . '">'
+        . '<defs><mask id="' . $id . '"><rect width="32" height="32" fill="#fff"/><g fill="#000">'
+        . '<ellipse cx="16" cy="6.6" rx="1.5" ry=".85"/><ellipse cx="9.6" cy="10.2" rx="1.5" ry=".85"/>'
+        . '<ellipse cx="16" cy="10.2" rx="1.5" ry=".85"/><ellipse cx="22.4" cy="10.2" rx="1.5" ry=".85"/>'
+        . '<ellipse cx="16" cy="13.8" rx="1.5" ry=".85"/></g></mask></defs>'
+        . '<path d="M16 3.4 28 10.2 16 17 4 10.2Z" fill="currentColor" mask="url(#' . $id . ')"/>'
+        . '<path d="M4 12v10.4l11.2 6.4V18.4Z" fill="currentColor" opacity=".5"/>'
+        . '<path d="M28 12v10.4l-11.2 6.4V18.4Z" fill="currentColor" opacity=".78"/></svg>';
 }
 
 /** Icône associée à un type de message flash (success, danger, warning, info). */
