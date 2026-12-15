@@ -7,7 +7,7 @@ $moduleActif = is_string($_GET['route'] ?? null) ? explode('.', $_GET['route'])[
 
 // Menu : [route, libellé]. Ajouter ici chaque module terminé.
 $menu = $partenaire
-    ? [['accueil.index', 'Accueil'] /* , ['commande.index', 'Mes commandes'] */]
+    ? [['accueil.index', 'Accueil'], ['commande.index', 'Mes commandes']]
     : [['accueil.index', 'Accueil']];
 ?>
 <!DOCTYPE html>

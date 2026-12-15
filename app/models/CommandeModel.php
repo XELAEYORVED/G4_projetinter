@@ -80,6 +80,31 @@ class CommandeModel extends Model
     }
 
     /**
+     * Commandes d'UN partenaire (extranet), les plus récentes d'abord.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function findAllDuPartenaire(int $idPartenaire): array
+    {
+        return $this->query(self::SELECT_DETAIL . ' WHERE c.id_partenaire = :p ORDER BY c.date_demande DESC',
+            ['p' => $idPartenaire])->fetchAll();
+    }
+
+    /**
+     * Une commande SEULEMENT si elle appartient à ce partenaire, sinon null.
+     * Le filtre est dans la requête : un partenaire qui change l'id dans l'URL ne voit pas la commande d'un autre.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function findDetailDuPartenaire(int $id, int $idPartenaire): ?array
+    {
+        $ligne = $this->query(self::SELECT_DETAIL . ' WHERE c.id_commande = :id AND c.id_partenaire = :p',
+            ['id' => $id, 'p' => $idPartenaire])->fetch();
+
+        return $ligne === false ? null : $ligne;
+    }
+
+    /**
      * Nombre de commandes par statut (pour les onglets de filtre et le tableau de bord).
      *
      * @return array<string, int> ex. ['demandee' => 1, 'validee' => 1, …] (0 pour les statuts absents)
@@ -290,7 +315,7 @@ class CommandeModel extends Model
      * Liste SQL des statuts engagés : 'demandee', 'validee', …
      * Ces valeurs sont des constantes de la classe (jamais une saisie) : on peut les écrire dans le SQL.
      */
-    private static function sqlStatutsEngages(): string
+    public static function sqlStatutsEngages(): string
     {
         return "'" . implode("', '", self::STATUTS_ENGAGES) . "'";
     }

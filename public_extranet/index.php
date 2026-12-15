@@ -71,7 +71,19 @@ try {
             };
             break;
 
-        // --- Modules à venir : commande, document, inscription
+        // --- Mes commandes (partenaire connecté) -------------------------------
+        case 'commande':
+            require CTRL . '/commande_controller.php';
+            match ($action) {
+                'index'  => commande_index(),
+                'show'   => commande_show(),
+                'create' => commande_create(),
+                'store'  => commande_store(),    // POST
+                default => afficher_erreur(404),
+            };
+            break;
+
+        // --- Modules à venir : document
 
         default:
             afficher_erreur(404, 'Cette page n\'existe pas.');
