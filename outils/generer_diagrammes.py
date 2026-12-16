@@ -410,9 +410,9 @@ def mvc():
     cadre(s, "NAV", 130, 340, 220, 110, "Navigateur", [
         ("Employé : poste intranet", ""), ("Partenaire : son appareil", ""),
         ("(extranet)", "i")], fond="#ffffff")
-    cadre(s, "ROUTEUR", 500, 340, 260, 130, "Routeur — procédural", [
+    cadre(s, "ROUTEUR", 500, 340, 280, 130, "Routeur — procédural", [
         ("public_intranet/index.php", "m"), ("public_extranet/index.php", "m"),
-        ("switch ($route) { … }", "m"), ("?route=module.action&id=N", "i")], fond="#ffffff")
+        ("switch ($module) + match ($action)", "m"), ("?route=module.action&id=N", "i")], fond="#ffffff")
     cadre(s, "HELPERS", 960, 95, 360, 80, "Helpers — fonctions", [
         ("e()  render()  csrf_verifier()", "m"), ("require_role()  exiger_post()  flash()", "m")],
         fond="#ffffff", titre_fond="#5b6b7f")
@@ -424,7 +424,7 @@ def mvc():
         ("auth  accueil  commande  document  bon", "m"),
         ("", ""),
         ("1 fonction = 1 action, ex. :", "i"),
-        ("commande_valider($id)", "m"),
+        ("commande_valider()  ← id lu dans $_GET", "m"),
         ("vérifie POST, CSRF, rôle, saisie", "i")],
         titre_fond="#2e7d32", bord="#2e7d32", fond="#eef7ef")
     cadre(s, "MODELE", 1450, 250, 330, 180, "MODÈLE — POO (classes)", [
@@ -434,11 +434,11 @@ def mvc():
         titre_fond="#1565c0", bord="#1565c0", fond="#eef4fc")
     cadre(s, "VUE", 1450, 500, 330, 130, "VUE — templates PHP", [
         ("views/intranet/<module>/*.php", "m"), ("views/extranet/<module>/*.php", "m"),
-        ("views/layouts/  (gabarits)", "m"), ("Bootstrap 5 · e() sur tout affichage", "i")],
+        ("views/layouts/  (gabarits)", "m"), ("Tailwind (CSS compilé, servi en local) · e() partout", "i")],
         titre_fond="#b26b00", bord="#b26b00", fond="#fff8ec")
-    cadre(s, "SQL", 1810, 250, 180, 90, "MySQL 8", [("SRV-DB 10.20.20.20", "m"), ("fichiers en LONGBLOB", "i")],
+    cadre(s, "SQL", 1810, 250, 180, 90, "MariaDB 10.11", [("SRV-DB 10.20.20.20", "m"), ("fichiers en LONGBLOB", "i")],
           titre_fond="#455a64", bord="#455a64", fond="#ffffff")
-    cadre(s, "AD", 850, 660, 230, 80, "Active Directory", [("LDAPS — auth_ldap()", "m"), ("groupe → rôle, OU → dépt", "i")],
+    cadre(s, "AD", 850, 660, 250, 95, "Active Directory", [("LDAPS — auth_ldap()", "m"), ("personnel : groupe → rôle, OU → dépt", "i"), ("externes : OU=Externe + GG_externe", "i")],
           titre_fond="#455a64", bord="#455a64", fond="#ffffff")
     cadre(s, "STOCK", 1100, 660, 230, 80, "storage/logs/", [("erreurs PHP (détail)", "i"), ("jamais affichées en prod", "i")],
           titre_fond="#455a64", bord="#455a64", fond="#ffffff")
