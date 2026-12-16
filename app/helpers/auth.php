@@ -133,11 +133,39 @@ function ldap_journaliser_echec($connexion, string $etape, string $login): void
     ));
 }
 
+/** Le compte AD (son DN) est-il rangé dans l'OU des comptes externes (ou une de ses sous-OU) ? */
+function ldap_dans_ou_externes(string $dn): bool
+{
+    return str_ends_with(strtolower($dn), ',' . strtolower(LDAP_OU_EXTERNES));
+}
+
+/**
+ * Le compte AD est-il membre de ce groupe ? memberOf donne des DN (« CN=GG_ext,OU=Externes,… ») :
+ * on compare le CN, sans tenir compte des majuscules (l'AD n'en tient pas compte non plus).
+ *
+ * @param string[] $groupes
+ */
+function ldap_dans_groupe(array $groupes, string $nom): bool
+{
+    foreach ($groupes as $groupe) {
+        if (preg_match('/^CN=([^,]+)/i', $groupe, $m) && strcasecmp($m[1], $nom) === 0) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 // ---------------------------------------------------------------------
-// Extranet (partenaires)
+// Extranet (représentants des organisations partenaires)
 // ---------------------------------------------------------------------
 
-/** @return array{id: int, organisation: string, prenom: string, nom: string}|null */
+/**
+ * Représentant connecté, ou null. id_organisation sert à TOUS les filtres de l'extranet.
+ *
+ * @return array{id: int, id_organisation: int, organisation: string, identifiant: string,
+ *               prenom: string, nom: string}|null
+ */
 function partenaire_connecte(): ?array
 {
     return $_SESSION['partenaire'] ?? null;

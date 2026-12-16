@@ -20,7 +20,8 @@ Lecture des cardinalités :
 | ÊTRE SITUÉ | Un matériel est situé dans **un seul** département ; un département contient 0 à n matériels. |
 | ÊTRE ATTRIBUÉ | Un matériel est attribué à **0 ou 1** employé (0 = poste partagé) ; un employé reçoit 0 à n matériels. |
 | COMPOSER | Un modèle contient **au moins un** élément ; un élément entre dans 0 à n modèles. `unites_par_boite` dépend du couple (modèle, élément). |
-| PASSER | Une commande est passée par **un seul** partenaire ; un partenaire passe 0 à n commandes. |
+| PASSER | Une commande est passée par **un seul** partenaire (le représentant qui l'a demandée) ; un partenaire passe 0 à n commandes. |
+| REPRÉSENTER | Un partenaire (représentant) représente **une seule** organisation ; une organisation a 0 à n représentants. Les droits de l'extranet se donnent **par organisation**. |
 | PORTER SUR | Une commande (= une série) porte sur **un seul** modèle de boîte ; un modèle est commandé 0 à n fois. |
 | ENGAGER | Dès la demande (réponse du client), une commande réserve des quantités de 0 à n éléments ; un élément est engagé dans 0 à n commandes. `quantite_engagee` dépend du couple (commande, élément). |
 | VALIDER | Une commande est validée par **0 ou 1** employé de la coordination (0 = pas encore validée). |
@@ -44,7 +45,8 @@ Notation textuelle (PK en gras, FK précédée de `#`) :
 - **departement** (**id_departement** (PK), code_departement, libelle, ou_ad)
 - **employe** (**id_employe** (PK), code_employe, prenom, nom, fonction, identifiant, actif, derniere_connexion, #id_departement, #id_role)
 - **materiel** (**id_materiel** (PK), code_materiel, type, usage, connecte_reseau, #id_departement, #id_employe)
-- **partenaire** (**id_partenaire** (PK), organisation, prenom, nom, email, mot_de_passe_hash, telephone, actif, cree_le)
+- **organisation** (**id_organisation** (PK), nom (UNIQUE))
+- **partenaire** (**id_partenaire** (PK), identifiant (UNIQUE), prenom, nom, email, mot_de_passe_hash, telephone, actif, cree_le, #id_organisation)
 - **modele** (**id_modele** (PK), code_modele, nom)
 - **element** (**id_element** (PK), code_element, libelle, unites_en_reserve)
 - **composition_modele** (**#id_modele, #id_element** (PK composée), unites_par_boite)
@@ -101,7 +103,7 @@ Méthodes métier qui répondent au CDC :
 - `CommandeModel::valider()` → confirme le nombre de boîtes et recalcule les engagements à la baisse, dans une transaction.
 - `CommandeModel::enregistrerControle()` → enregistre le contrôle (via `ControleModel::create()`) ; conforme → `controlee`, sinon la commande reste en préparation.
 - `CommandeModel::remettre()` → remise refusée si la commande n'est pas `controlee` **ou** si son dernier contrôle n'est pas conforme (double vérification, dans une transaction).
-- `CommandeModel::findDetailDuPartenaire()` / `DocumentModel::findPourPartenaire()` → ne renvoient une donnée que si elle appartient au partenaire connecté.
+- `CommandeModel::findAllDeLOrganisation()` / `findDetailDeLOrganisation()` / `DocumentModel::findPourOrganisation()` → ne renvoient une donnée que si elle appartient à l'**organisation** du représentant connecté (id pris dans la session).
 
 ## 5. Choix de conception
 
@@ -113,10 +115,11 @@ Méthodes métier qui répondent au CDC :
 | **Table `controle`** | Problème n°1 : il manquait un dé. Un contrôle enregistre les boîtes contrôlées et conformes. Une commande ne peut être remise qu'après un contrôle « conforme » (règle en PHP). |
 | **Bon de retrait et fiche de fabrication générés à la volée** | Ils sont construits à partir de la base, donc n'importe quel poste peut les réimprimer si le poste de préparation tombe en panne (« continuer à travailler »). Seules les **consignes d'assemblage** écrites par l'atelier sont stockées (table `fiche_fabrication`, une fiche au plus par commande : `UNIQUE (id_commande)`) ; l'auteur de chaque modification est dans le journal (`FICHE_MODIFIER`). La table `document` sert aux fichiers déposés (fichiers apportés par le partenaire, pièces internes). |
 | **Fichiers stockés dans MySQL** (`document.contenu` en LONGBLOB, 10 Mo max) | L'intranet (SRV-INTRA) et l'extranet (SRV-EXTRA, en DMZ) sont deux serveurs : un dossier local ne serait visible que d'un seul. En base, le fichier est accessible des deux, sauvegardé avec le `mysqldump` et toujours hors du dossier web (servi uniquement par le contrôleur, après vérification des droits). Les listes ne chargent jamais `contenu` : seul `findContenu()` le lit, au téléchargement. |
-| **`visible_partenaire`** sur `document` | « Les fiches de fabrication restent internes » ; « le partenaire retrouve les documents de **sa propre** commande ». Le contrôleur filtre sur `id_partenaire` de la commande **et** `visible_partenaire = 1`. |
+| **`visible_partenaire`** sur `document` | « Les fiches de fabrication restent internes » ; « le partenaire retrouve les documents de **sa propre** commande ». La requête filtre sur l'**organisation** du représentant qui a passé la commande **et** `visible_partenaire = 1`. |
 | `role.groupe_ad` et `departement.ou_ad` | Font le lien avec l'Active Directory : à la connexion, le groupe AD de l'employé donne son rôle et son OU donne son département. Noms à confirmer avec la partie Windows Server. |
 | **ROLE séparé du DÉPARTEMENT** | « Quand une personne change d'équipe, ses accès suivent » : groupe AD → `id_role` et OU → `id_departement` sont recopiés à chaque connexion, rien à modifier à la main dans l'application. |
-| **PARTENAIRE = un compte par personne** (avec le nom de son organisation) | « Chacun doit pouvoir s'identifier avec son propre compte. » Connexion extranet par e-mail + `password_hash`. |
+| **PARTENAIRE = un compte par personne, rattaché à une ORGANISATION** | « Chacun doit pouvoir s'identifier avec son propre compte. » Chaque représentant a son compte AD dans l'OU **`Externes`** (groupe **`GG_ext`**), `partenaire.identifiant` = son login AD. L'organisation est une **table** (et pas un texte répété) : deux représentants de la même organisation voient les mêmes commandes, et un nom mal orthographié ne peut pas créer une « fausse » organisation (3FN). |
+| **Séparation intranet / extranet par l'AD** | L'extranet n'accepte qu'un compte de `OU=Externes` **et** de `GG_ext` ; l'intranet refuse tout compte de cette OU ou de ce groupe. Un employé ne peut donc pas entrer sur l'extranet, ni un représentant sur l'intranet, même avec un mot de passe AD valide. Le nom de l'OU et du groupe sont dans `config.php` (`LDAP_OU_EXTERNES`, `LDAP_GROUPE_EXTERNES`) : c'est une règle de sécurité, pas une donnée modifiable. |
 | Clé technique `INT AUTO_INCREMENT` + code métier `UNIQUE` | Le `Model` générique travaille avec un id entier ; les codes du CSV (`EMP-001`, `MOD-01`…) restent uniques et affichés. |
 | Table `departement`, `emplacement` supprimé | Dans les CSV, le département se répète sur chaque ligne et `emplacement` vaut toujours son nom (39/39 lignes) : normalisation en 3FN. |
 | `usage` conservé sur `materiel` | `individuel` ⇔ `id_employe` renseigné (vérifié sur les données). MySQL 8 refuse un `CHECK` sur une FK en `ON DELETE SET NULL` : règle vérifiée en PHP. |

@@ -72,10 +72,11 @@ class JournalModel extends Model
         return $this->query(
             "SELECT j.*,
                     CONCAT(e.prenom, ' ', e.nom) AS employe_nom,
-                    CONCAT(p.prenom, ' ', p.nom, ' (', p.organisation, ')') AS partenaire_nom
+                    CONCAT(p.prenom, ' ', p.nom, ' (', o.nom, ')') AS partenaire_nom
              FROM journal j
              LEFT JOIN employe e    ON e.id_employe    = j.id_employe
              LEFT JOIN partenaire p ON p.id_partenaire = j.id_partenaire
+             LEFT JOIN organisation o ON o.id_organisation = p.id_organisation
              $where
              ORDER BY j.date_action DESC, j.id_journal DESC
              LIMIT $limite",

@@ -157,7 +157,7 @@ def legende(s, x, y, lignes):
 # MCD
 # =============================================================================
 def mcd():
-    s = Svg(1700, 1080, "MCD — L'Inventaire (Merise)")
+    s = Svg(1960, 1080, "MCD — L'Inventaire (Merise)")
     E = lambda *a: [(a[0], True)] + [(t, False) for t in a[1:]]
 
     # Colonnes : 140 | 470 | 1030 | 1500    Lignes : 140 | 520 | 930
@@ -175,8 +175,9 @@ def mcd():
     s.boite("DOCUMENT", 1030, 930, E("id_document", "titre", "nom_original", "contenu",
                                      "type_mime", "taille", "visible_partenaire", "depose_le"))
     s.boite("FICHE_FABRICATION", 760, 290, E("id_fiche", "consignes", "modifie_le"))
-    s.boite("PARTENAIRE", 1530, 930, E("id_partenaire", "organisation", "prenom", "nom",
+    s.boite("PARTENAIRE", 1530, 930, E("id_partenaire", "identifiant", "prenom", "nom",
                                        "email", "mot_de_passe_hash", "telephone", "actif", "cree_le"))
+    s.boite("ORGANISATION", 1850, 930, E("id_organisation", "nom"))
 
     # Associations
     s.association("AVOIR", 420, 330)
@@ -194,6 +195,7 @@ def mcd():
     s.association("COMPOSER", 1530, 405, ["unites_par_boite"])
     s.association("PASSER", 1290, 735)
     s.association("TRANSMETTRE", 1290, 930)
+    s.association("REPRÉSENTER", 1690, 930)
     s.association("DÉCRIRE", 760, 395)
 
     b = s.bord
@@ -237,6 +239,9 @@ def mcd():
     s.lien([p, (1530, 735), b("PASSER", "d")], "0,n")
     s.lien([b("DOCUMENT", "d"), b("TRANSMETTRE", "g")], "0,1")
     s.lien([b("PARTENAIRE", "g"), b("TRANSMETTRE", "d")], "0,n")
+    # PARTENAIRE — ORGANISATION (un représentant représente une seule organisation)
+    s.lien([b("PARTENAIRE", "d"), b("REPRÉSENTER", "g")], "1,1")
+    s.lien([b("ORGANISATION", "g"), b("REPRÉSENTER", "d")], "0,n")
     # FICHE_FABRICATION — COMMANDE (une fiche au plus par commande)
     s.lien([b("FICHE_FABRICATION", "b"), b("DÉCRIRE", "h")], "1,1")
     s.lien([s.bord_a("COMMANDE", "h", 965), (965, 395), b("DÉCRIRE", "d")], "0,1")
@@ -293,8 +298,10 @@ def mld():
                                       "FK id_commande", "FK id_employe", "FK id_partenaire"), "#e6f4ea")
     s.boite("fiche_fabrication", 760, 300, T("PK id_fiche", "consignes", "modifie_le",
                                              "FK id_commande"), "#e6f4ea")
-    s.boite("partenaire", 1760, 1010, T("PK id_partenaire", "organisation", "prenom", "nom", "email",
-                                        "mot_de_passe_hash", "telephone", "actif", "cree_le"), "#e6f4ea")
+    s.boite("partenaire", 1760, 1010, T("PK id_partenaire", "identifiant", "prenom", "nom", "email",
+                                        "mot_de_passe_hash", "telephone", "actif", "cree_le",
+                                        "FK id_organisation"), "#e6f4ea")
+    s.boite("organisation", 1430, 920, T("PK id_organisation", "nom"), "#e6f4ea")
 
     b, ba = s.bord, s.bord_a
     L = lambda pts, c1, c2, fk: s.lien(pts, c1, c2, fk, fleche=True)
@@ -314,7 +321,8 @@ def mld():
     # document
     L([b("document", "h"), ba("commande", "b", 1080)], "1,1", "0,n", "id_commande")
     L([ba("document", "g", 1040), (530, 1040), ba("employe", "b", 530)], "0,1", "0,n", "id_employe")
-    L([b("document", "d"), b("partenaire", "g")], "0,1", "0,n", "id_partenaire")
+    L([ba("document", "d", 1100), ba("partenaire", "g", 1100)], "0,1", "0,n", "id_partenaire")
+    L([ba("partenaire", "g", 920), b("organisation", "d")], "1,1", "0,n", "id_organisation")
     # fiche_fabrication (UNIQUE sur id_commande : une fiche au plus par commande)
     L([b("fiche_fabrication", "d"), (1020, 300), ba("commande", "h", 1020)], "1,1", "0,1", "id_commande")
     # commande -> partenaire / modele
@@ -513,7 +521,9 @@ def classes():
                 "+findAllAvecDetails(?string dep,",
                 "      ?string type) : array",
                 "+compterParDepartementEtType() : array"]),
-            ("PartenaireModel", "partenaire", ["+findByEmail(string email) : ?array"]),
+            ("PartenaireModel", "partenaire", [
+                "+findByIdentifiant(string login) : ?array",
+                "   → représentant + son organisation"]),
         ]),
         ("Commandes, contrôles et documents", [
             ("CommandeModel", "commande", [
@@ -522,9 +532,9 @@ def classes():
                 "+findAllAvecDetails(?string statut,",
                 "      string recherche) : array",
                 "+findDetail(int id) : ?array",
-                "+findAllDuPartenaire(int idPart.) : array",
-                "+findDetailDuPartenaire(int id,",
-                "      int idPart.) : ?array",
+                "+findAllDeLOrganisation(int idOrga) : array",
+                "+findDetailDeLOrganisation(int id,",
+                "      int idOrga) : ?array",
                 "+compterParStatut() : array",
                 "+findPieces(int idCommande) : array",
                 "+changerStatut(int id, array depuis,",
@@ -546,11 +556,11 @@ def classes():
                 " utilise create() hérité de Model)"]),
             ("DocumentModel", "document", [
                 "+findDeCommande(int idCommande) : array",
-                "+findVisiblesDuPartenaire(int idCommande,",
-                "      int idPartenaire) : array",
+                "+findVisiblesDeLOrganisation(int idCommande,",
+                "      int idOrga) : array",
                 "+findInfos(int id) : ?array",
-                "+findPourPartenaire(int id,",
-                "      int idPartenaire) : ?array",
+                "+findPourOrganisation(int id,",
+                "      int idOrga) : ?array",
                 "+findContenu(int id) : ?string",
                 "+ajouter(…) : int  [contenu LONGBLOB]",
                 "+changerVisibilite(int id, bool v) : void"]),
@@ -776,7 +786,7 @@ def navigation():
     s.lien([ba("e_home", "b", 1650), ba("e_reg", "h", 1650)], fleche=True)
     s.lien([b("e_reg", "g"), b("e_login", "d")], fleche=True, pointille=True)
     page(s, "e_list", 1590, 395, "Mes commandes", "commande.index", ["PAR"], w=230, fond="#f6eefa", bord="#7b1fa2")
-    s.lien([ba("e_login", "b", 1440), (1440, 395), b("e_list", "g")], etiquette="e-mail + mdp", fleche=True)
+    s.lien([ba("e_login", "b", 1440), (1440, 395), b("e_list", "g")], etiquette="compte AD externe", fleche=True)
     page(s, "e_new", 1440, 560, "Demander une série", "commande.create / store", ["PAR"], w=220, fond="#f6eefa", bord="#7b1fa2")
     page(s, "e_show", 1760, 560, "Suivi de la commande", "commande.show&id=N", ["PAR"], w=220, fond="#f6eefa", bord="#7b1fa2")
     s.lien([ba("e_list", "b", 1500), ba("e_new", "h", 1500)], fleche=True)

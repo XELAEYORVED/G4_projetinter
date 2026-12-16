@@ -19,10 +19,10 @@ Ce document dit **ce dont l'application a besoin** ; la façon de configurer les
 | 1 | **HTTPS obligatoire** : en prod, le cookie de session est `Secure` | La connexion « réussit » mais on revient **toujours sur la page de login** | `dnf install mod_ssl` (crée un certificat auto-signé) et accéder en `https://` |
 | 2 | `DocumentRoot` sur la **racine du projet** | `app/`, `env.php`, `database/` lisibles depuis le navigateur | `DocumentRoot` = `…/public_intranet` (ou `public_extranet`) |
 | 3 | Pas de `app/config/env.php` | L'appli essaie MySQL en `root/root` sur 127.0.0.1:8889 (valeurs MAMP) → erreur 500 | Copier `env.exemple.php` en `env.php` et le remplir |
-| 4 | **SELinux** bloque Apache vers MariaDB / l'AD | Erreur 500, `Permission denied` / `SQLSTATE[HY000] [2002]` | `setsebool -P httpd_can_network_connect_db on` (+ `httpd_can_connect_ldap on` sur l'intra) |
+| 4 | **SELinux** bloque Apache vers MariaDB / l'AD | Erreur 500, `Permission denied` / `SQLSTATE[HY000] [2002]` | `setsebool -P httpd_can_network_connect_db on` (+ `httpd_can_connect_ldap on` sur l'intra **et** l'extra) |
 | 5 | `storage/` pas inscriptible | En prod l'erreur est **masquée** et le journal d'erreurs ne s'écrit pas → impossible de déboguer | Propriétaire `apache` + contexte SELinux `httpd_sys_rw_content_t` |
 | 6 | Compte MariaDB extranet **sans `LOCK TABLES`** | Tout marche… sauf **« Demander une série »** → 500 (`SELECT with locking clause command denied`) | Voir les droits exacts en section 1 (testé) |
-| 7 | Mots de passe partenaires | `seed.sql` met `!` comme mot de passe : **aucun partenaire ne peut se connecter** | Définir un mot de passe par partenaire (section 4) |
+| 7 | Représentants partenaires absents de l'AD, ou flux DMZ → AD fermé | « Identifiant ou mot de passe incorrect » sur l'extranet | Comptes dans `OU=Externes` + `GG_ext`, pare-feu SRV-EXTRA → SRV-AD en TCP 636, certificat de l'AC sur SRV-EXTRA (section 4) |
 | 8 | Employés AD mal placés | « Identifiants incorrects » alors que le mot de passe AD est bon | Login AD = colonne `identifiant`, membre direct de `GG_acc` / `GG_ass` / `GG_res` / `GG_adm`, rangé dans la bonne OU (section 3) |
 | 9 | Limite d'envoi de PHP (**2 Mo** par défaut sur AlmaLinux) | Un document de 3 à 10 Mo est refusé (« fichier trop volumineux ») alors que l'appli accepte 10 Mo | `upload_max_filesize = 10M`, `post_max_size = 12M` (section 2) |
 
@@ -57,6 +57,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON inventaire.* TO 'inventaire_intra'@'10.2
 -- Extranet (DMZ) : uniquement ce dont il a besoin
 CREATE USER 'inventaire_extra'@'10.20.30.10' IDENTIFIED BY 'mot_de_passe_long_2';
 GRANT SELECT ON inventaire.partenaire         TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT ON inventaire.organisation       TO 'inventaire_extra'@'10.20.30.10';
 GRANT UPDATE (mot_de_passe_hash) ON inventaire.partenaire TO 'inventaire_extra'@'10.20.30.10';
 GRANT SELECT ON inventaire.modele             TO 'inventaire_extra'@'10.20.30.10';
 GRANT SELECT ON inventaire.composition_modele TO 'inventaire_extra'@'10.20.30.10';
@@ -161,7 +162,7 @@ php -i | grep -E 'upload_max_filesize|post_max_size'     # doit afficher 10M et 
 
 ---
 
-## 3. Active Directory (connexion des employés, intra seulement)
+## 3. Active Directory (connexion des employés)
 
 L'application **ne crée pas** les employés : elle vérifie le mot de passe auprès de l'AD, puis cherche la fiche dans la table `employe`.
 
@@ -192,16 +193,33 @@ Si un employé est refusé, la raison exacte est écrite dans `storage/logs/php_
 
 ---
 
-## 4. Mots de passe des partenaires (extranet)
+## 4. Active Directory : représentants des partenaires (extranet)
 
-`seed.sql` crée les partenaires avec le mot de passe `!` (= **connexion impossible**). Sur un serveur avec PHP :
+Les représentants des organisations partenaires se connectent **aussi avec un compte AD**, rangé dans une **OU séparée du personnel** :
+
+| Condition | Valeur attendue |
+|---|---|
+| OU | `OU=Externes,DC=inventaire,DC=lan` (une sous-OU fonctionne aussi) |
+| Groupe | `GG_ext`, membre **direct**. Aucun groupe du personnel (`GG_acc/ass/res/adm`) ni `GL_*` |
+| Login AD | = colonne `partenaire.identifiant` : `cverhaegen`, `lfontaine` (Ludothèque du campus), `hlambert` (Les Dés Rieurs), `imoreau` (BDE, désactivée dans l'appli) |
+| Mot de passe | « Changer au prochain logon » **décoché** (sinon refus `data 773`) |
+
+L'extranet exige `OU=Externes` **et** `GG_ext` ; l'intranet refuse tout compte de cette OU ou de ce groupe. L'organisation vient de la base (`partenaire.id_organisation`), pas de l'AD.
+
+**Sur SRV-EXTRA (DMZ)**, comme sur SRV-INTRA (section 3) :
+1. pare-feu : **uniquement** SRV-EXTRA (10.20.30.10) → SRV-AD (10.20.20.10) en **TCP 636** ; rien d'autre de la DMZ vers le LAN ;
+2. certificat de l'AC installé (`update-ca-trust`) et `TLS_CACERT` dans `/etc/openldap/ldap.conf` ;
+3. `srv-ad.inventaire.lan` résolu : `getent hosts srv-ad.inventaire.lan` ;
+4. `setsebool -P httpd_can_connect_ldap on` ;
+5. `env.php` : `AUTH_MODE => 'ldap'` et `LDAP_URI` comme sur l'intra.
+
+Test : `openssl s_client -connect srv-ad.inventaire.lan:636 -verify_hostname srv-ad.inventaire.lan -brief </dev/null` → « Verification: OK ».
+
+**Base déjà installée** : appliquer la migration (garde les données) :
 ```bash
-php -r 'echo password_hash("MotDePasseDuPartenaire", PASSWORD_DEFAULT), PHP_EOL;'
+mysql -u root -p inventaire < database/migration_ad_externes.sql
 ```
-Puis sur SRV-DB (guillemets **simples** : le hash contient des `$`) :
-```sql
-UPDATE partenaire SET mot_de_passe_hash = '$2y$12$…colle-ici…' WHERE email = 'camille.verhaegen@ludo-campus.test';
-```
+Elle crée la table `organisation`, ajoute `partenaire.identifiant` et donne `SELECT` sur `organisation` au compte de l'extranet.
 
 ---
 
@@ -212,7 +230,9 @@ UPDATE partenaire SET mot_de_passe_hash = '$2y$12$…colle-ici…' WHERE email =
 | 1 | `https://` intra → login avec un compte AD (ex. `nbailly`) | Tableau de bord avec son rôle |
 | 2 | Rester connecté, cliquer sur **Commandes**, **Stock**, **Modèles** | Pas de retour au login (sinon : piège 1) |
 | 3 | `https://…/app/config/env.php` et `https://…/../database/schema.sql` | **404 / 403** (sinon : piège 2) |
-| 4 | Extranet → login partenaire → **Demander une série** de 1 boîte | Commande créée (sinon : piège 6) |
+| 4 | Extranet → login AD d'un représentant (ex. `cverhaegen`) → **Demander une série** de 1 boîte | Commande créée (sinon : piège 6 ou 7) |
+| 4b | Extranet avec `lfontaine` (même organisation) | Voit aussi la commande de Camille ; `hlambert` ne la voit pas (404) |
+| 4c | Login employé (`nbailly`) sur l'extranet, login `cverhaegen` sur l'intranet | Refusés tous les deux |
 | 5 | Intra en RES → la commande apparaît → **Valider** | Statut « Validée » |
 | 5b | Extranet → sur une commande, **envoyer un PDF de ~5 Mo**, puis le télécharger depuis l'intra | Le fichier s'ouvre (sinon : piège 9 ou `max_allowed_packet`) |
 | 6 | Mauvais mot de passe 5 fois | Blocage 15 min, ligne `LOGIN_ECHEC` dans le journal |
@@ -233,5 +253,8 @@ UPDATE partenaire SET mot_de_passe_hash = '$2y$12$…colle-ici…' WHERE email =
 | `[auth_ldap] … data 773` | `Get-ADUser <login> -Properties pwdLastSet` | Mot de passe **à changer à la première connexion** (`ChangePasswordAtLogon`) |
 | `[auth_ldap] … data 533` / `775` | — | Compte désactivé / verrouillé dans l'AD |
 | `[auth] … fiche, groupe ou OU de l'application manquant` | section 3 | Mot de passe AD bon, mais login absent de `employe`, pas membre direct d'un `GG_`, ou hors des 4 OU |
+| `[auth] … refusé sur l'extranet : compte hors de OU=Externes ou du groupe GG_ext` | section 4 | Compte AD d'un employé utilisé sur l'extranet, ou représentant mal rangé / pas dans `GG_ext` |
+| `[auth] … refusé sur l'intranet : compte externe` | section 4 | Un représentant essaie l'intranet : refus **normal** |
+| `[auth] … aucune fiche partenaire` | section 4 | Compte AD externe correct, mais login absent de `partenaire.identifiant` (migration non appliquée ?) |
 | Retour permanent au login | barre d'adresse | Site ouvert en `http://` au lieu de `https://` |
 | `AVC denied` | `sudo ausearch -m avc -ts recent` | Règle SELinux manquante |

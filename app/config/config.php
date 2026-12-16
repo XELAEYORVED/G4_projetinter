@@ -57,9 +57,9 @@ define('DB_PASS', $env('DB_PASS', 'root'));
 define('DB_CHARSET', 'utf8mb4');
 
 // ---------------------------------------------------------------------
-// Authentification intranet
+// Authentification (intranet ET extranet)
 //   'ldap'  : Active Directory inventaire.lan (production)
-//   'local' : table compte_local, mots de passe hachés (développement)
+//   'local' : mots de passe hachés en base, compte_local et partenaire (développement)
 // ---------------------------------------------------------------------
 define('AUTH_MODE', $env('AUTH_MODE', 'local'));
 
@@ -70,6 +70,12 @@ define('LDAP_URI', $env('LDAP_URI', 'ldaps://srv-ad.inventaire.lan:636'));
 define('LDAP_BASE_DN', 'DC=inventaire,DC=lan');
 define('LDAP_UPN_SUFFIX', '@inventaire.lan');             // bind avec login@inventaire.lan
 define('LDAP_TIMEOUT', 5);                                // secondes
+
+// Comptes externes (représentants des organisations partenaires) : OU et groupe dédiés.
+// C'est la frontière intranet / extranet : un compte de cette OU ou de ce groupe est refusé
+// sur l'intranet, et l'extranet n'accepte QUE les comptes de cette OU ET de ce groupe.
+define('LDAP_OU_EXTERNES', 'OU=Externes,DC=inventaire,DC=lan');
+define('LDAP_GROUPE_EXTERNES', 'GG_ext');
 
 // ---------------------------------------------------------------------
 // Sessions et sécurité

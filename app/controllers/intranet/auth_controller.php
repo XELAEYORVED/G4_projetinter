@@ -113,6 +113,13 @@ function auth_verifier_ldap(string $login, string $motDePasse, EmployeModel $emp
         return null;
     }
 
+    // Séparation intranet / extranet : un compte externe (OU=Externes ou groupe GG_ext) n'entre
+    // JAMAIS sur l'intranet, même si on l'avait ajouté par erreur à un groupe du personnel.
+    if (ldap_dans_ou_externes($infosAd['dn']) || ldap_dans_groupe($infosAd['groupes'], LDAP_GROUPE_EXTERNES)) {
+        error_log("[auth] $login refusé sur l'intranet : compte externe (" . LDAP_OU_EXTERNES . ').');
+        return null;
+    }
+
     $employe = $employes->findByIdentifiant($login);
     $role = (new RoleModel())->findByGroupeAd($infosAd['groupes']);
     $departement = (new DepartementModel())->findByOuAd($infosAd['dn']);

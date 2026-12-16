@@ -38,16 +38,18 @@ class CommandeModel extends Model
     /** Statuts depuis lesquels on peut encore annuler (tout sauf remise et annulee). */
     public const STATUTS_ANNULABLES = ['demandee', 'validee', 'en_preparation', 'controlee'];
 
-    /** Partie commune des requêtes de lecture : la commande avec son partenaire et son modèle. */
+    /** Partie commune des requêtes de lecture : la commande avec son représentant, son organisation et son modèle. */
     private const SELECT_DETAIL = "
         SELECT c.*,
-               p.organisation, p.prenom AS partenaire_prenom, p.nom AS partenaire_nom,
+               o.nom AS organisation, p.id_organisation,
+               p.prenom AS partenaire_prenom, p.nom AS partenaire_nom,
                p.email AS partenaire_email, p.telephone AS partenaire_telephone,
                m.code_modele, m.nom AS modele_nom,
                CONCAT(v.prenom, ' ', v.nom)  AS validateur_nom,
                CONCAT(r.prenom, ' ', r.nom)  AS remettant_nom
         FROM commande c
         JOIN partenaire p   ON p.id_partenaire = c.id_partenaire
+        JOIN organisation o ON o.id_organisation = p.id_organisation
         JOIN modele m       ON m.id_modele = c.id_modele
         LEFT JOIN employe v ON v.id_employe = c.id_validateur
         LEFT JOIN employe r ON r.id_employe = c.id_remettant";
@@ -68,7 +70,7 @@ class CommandeModel extends Model
         if ($recherche !== '') {
             // Recherche dans le code de la commande ou le nom de l'organisation.
             // addcslashes : un « % » ou « _ » tapé par l'utilisateur est cherché tel quel, pas comme joker.
-            $conditions[] = '(c.code_commande LIKE :q1 OR p.organisation LIKE :q2)';
+            $conditions[] = '(c.code_commande LIKE :q1 OR o.nom LIKE :q2)';
             $motif = '%' . addcslashes($recherche, '%_\\') . '%';
             $params['q1'] = $motif;
             $params['q2'] = $motif;
@@ -91,26 +93,26 @@ class CommandeModel extends Model
     }
 
     /**
-     * Commandes d'UN partenaire (extranet), les plus récentes d'abord.
+     * Commandes d'UNE organisation (extranet), quel que soit le représentant qui les a passées.
      *
      * @return array<int, array<string, mixed>>
      */
-    public function findAllDuPartenaire(int $idPartenaire): array
+    public function findAllDeLOrganisation(int $idOrganisation): array
     {
-        return $this->query(self::SELECT_DETAIL . ' WHERE c.id_partenaire = :p ORDER BY c.date_demande DESC',
-            ['p' => $idPartenaire])->fetchAll();
+        return $this->query(self::SELECT_DETAIL . ' WHERE p.id_organisation = :o ORDER BY c.date_demande DESC',
+            ['o' => $idOrganisation])->fetchAll();
     }
 
     /**
-     * Une commande SEULEMENT si elle appartient à ce partenaire, sinon null.
-     * Le filtre est dans la requête : un partenaire qui change l'id dans l'URL ne voit pas la commande d'un autre.
+     * Une commande SEULEMENT si elle appartient à cette organisation, sinon null.
+     * Le filtre est dans la requête : changer l'id dans l'URL ne montre pas la commande d'une autre organisation.
      *
      * @return array<string, mixed>|null
      */
-    public function findDetailDuPartenaire(int $id, int $idPartenaire): ?array
+    public function findDetailDeLOrganisation(int $id, int $idOrganisation): ?array
     {
-        $ligne = $this->query(self::SELECT_DETAIL . ' WHERE c.id_commande = :id AND c.id_partenaire = :p',
-            ['id' => $id, 'p' => $idPartenaire])->fetch();
+        $ligne = $this->query(self::SELECT_DETAIL . ' WHERE c.id_commande = :id AND p.id_organisation = :o',
+            ['id' => $id, 'o' => $idOrganisation])->fetch();
 
         return $ligne === false ? null : $ligne;
     }

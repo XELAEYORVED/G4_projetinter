@@ -1,18 +1,18 @@
 <?php
 /**
- * L'Inventaire — Extranet : documents des commandes du partenaire connecté.
+ * L'Inventaire — Extranet : documents des commandes de l'organisation du représentant connecté.
  *
- * Le partenaire voit et télécharge seulement les documents VISIBLES de SES commandes
- * (filtre dans la requête SQL : un id changé dans l'URL donne une 404).
- * Il peut envoyer un fichier pour une de ses commandes (ex. les fichiers du jeu à imprimer) :
- * ce fichier est visible pour lui et pour l'atelier.
+ * Le représentant voit et télécharge seulement les documents VISIBLES des commandes de SON
+ * ORGANISATION (filtre dans la requête SQL : un id changé dans l'URL donne une 404).
+ * Il peut envoyer un fichier pour une de ces commandes (ex. les fichiers du jeu à imprimer) :
+ * ce fichier est visible pour son organisation et pour l'atelier.
  */
 
 declare(strict_types=1);
 
 require_once APP_PATH . '/helpers/upload.php';
 
-/** POST ?route=document.store&id=N (N = id de MA commande) — envoie un fichier. */
+/** POST ?route=document.store&id=N (N = id d'une commande de mon organisation) — envoie un fichier. */
 function document_store(): void
 {
     exiger_post();
@@ -26,9 +26,10 @@ function document_store(): void
 
     csrf_verifier();
 
-    // L'id du partenaire vient de la SESSION : la commande d'un autre donne une 404.
+    // Organisation et auteur viennent de la SESSION : la commande d'une autre organisation donne une 404.
     $idPartenaire = partenaire_connecte()['id'];
-    $commande = $idCommande === null ? null : (new CommandeModel())->findDetailDuPartenaire($idCommande, $idPartenaire);
+    $idOrganisation = partenaire_connecte()['id_organisation'];
+    $commande = $idCommande === null ? null : (new CommandeModel())->findDetailDeLOrganisation($idCommande, $idOrganisation);
     if ($commande === null) {
         afficher_erreur(404, 'Cette commande n\'existe pas.');
     }
@@ -57,7 +58,7 @@ function document_store(): void
         render('extranet/commande/show', [
             'titre'     => 'Commande ' . $commande['code_commande'],
             'commande'  => $commande,
-            'documents' => (new DocumentModel())->findVisiblesDuPartenaire($idCommande, $idPartenaire),
+            'documents' => (new DocumentModel())->findVisiblesDeLOrganisation($idCommande, $idOrganisation),
             'erreurs'   => $erreurs,
             'saisie'    => $saisie,
         ], 'extranet');
@@ -76,12 +77,12 @@ function document_store(): void
     redirect('commande.show', ['id' => $idCommande]);
 }
 
-/** GET ?route=document.download&id=N (N = id du document) — télécharge un de mes documents. */
+/** GET ?route=document.download&id=N (N = id du document) — télécharge un document de mon organisation. */
 function document_download(): void
 {
     $id = saisie_id($_GET, 'id');
     $documents = new DocumentModel();
-    $document = $id === null ? null : $documents->findPourPartenaire($id, partenaire_connecte()['id']);
+    $document = $id === null ? null : $documents->findPourOrganisation($id, partenaire_connecte()['id_organisation']);
 
     // 404 (et pas 403) : on ne révèle même pas que le document existe.
     $contenu = $document === null ? null : $documents->findContenu($id);

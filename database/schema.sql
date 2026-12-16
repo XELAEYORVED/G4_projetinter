@@ -22,6 +22,7 @@ DROP TABLE IF EXISTS composition_modele;
 DROP TABLE IF EXISTS element;
 DROP TABLE IF EXISTS modele;
 DROP TABLE IF EXISTS partenaire;
+DROP TABLE IF EXISTS organisation;
 DROP TABLE IF EXISTS materiel;
 DROP TABLE IF EXISTS compte_local;
 DROP TABLE IF EXISTS employe;
@@ -107,11 +108,23 @@ CREATE TABLE materiel (
         REFERENCES employe (id_employe) ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- PARTENAIRE (id_partenaire, organisation, prenom, nom, email, mot_de_passe_hash,
---             telephone?, actif, cree_le)
+-- ORGANISATION (id_organisation, nom)
+-- Organisation cliente (association, ludothèque…). Les droits de l'extranet se donnent
+-- par organisation : tous ses représentants voient les mêmes commandes.
+CREATE TABLE organisation (
+    id_organisation     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    nom                 VARCHAR(150) NOT NULL,
+    CONSTRAINT pk_organisation PRIMARY KEY (id_organisation),
+    CONSTRAINT uq_organisation_nom UNIQUE (nom)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- PARTENAIRE (id_partenaire, identifiant, prenom, nom, email, mot_de_passe_hash,
+--             telephone?, actif, cree_le, #id_organisation)
+-- Représentant d'une organisation. Compte AD dans OU=Externes (groupe GG_ext) :
+-- identifiant = sAMAccountName. mot_de_passe_hash ne sert qu'en AUTH_MODE=local (développement).
 CREATE TABLE partenaire (
     id_partenaire       INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    organisation        VARCHAR(150) NOT NULL,  -- association ou équipe du campus
+    identifiant         VARCHAR(64)  NOT NULL,  -- login AD (sAMAccountName)
     prenom              VARCHAR(80)  NOT NULL,
     nom                 VARCHAR(80)  NOT NULL,
     email               VARCHAR(150) NOT NULL,
@@ -119,8 +132,12 @@ CREATE TABLE partenaire (
     telephone           VARCHAR(20)  NULL,
     actif               TINYINT(1)   NOT NULL DEFAULT 1,
     cree_le             DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    id_organisation     INT UNSIGNED NOT NULL,
     CONSTRAINT pk_partenaire PRIMARY KEY (id_partenaire),
-    CONSTRAINT uq_partenaire_email UNIQUE (email)
+    CONSTRAINT uq_partenaire_identifiant UNIQUE (identifiant),
+    CONSTRAINT uq_partenaire_email UNIQUE (email),
+    CONSTRAINT fk_partenaire_organisation FOREIGN KEY (id_organisation)
+        REFERENCES organisation (id_organisation) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---------------------------------------------------------------------

@@ -7,9 +7,10 @@
 <polyline points="1500.0,600.0 1686.8,600.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
 <polyline points="1360.0,600.0 1160.4,600.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
 <polyline points="1160.4,470.0 1300.0,470.0 1300.0,150.0 1690.0,150.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
-<polyline points="1150.0,688.0 1150.0,800.0 1760.0,800.0 1760.0,909.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1150.0,688.0 1150.0,800.0 1760.0,800.0 1760.0,900.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
 <polyline points="841.3,300.0 1020.0,300.0 1020.0,432.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
-<polyline points="1156.8,1010.0 1686.8,1010.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1686.8,920.0 1500.0,920.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1156.8,1100.0 1686.8,1100.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
 <polyline points="1003.2,1040.0 530.0,1040.0 530.0,670.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
 <polyline points="1080.0,891.0 1080.0,688.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
 <polyline points="996.0,150.0 530.0,150.0 530.0,450.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
@@ -129,18 +130,24 @@
 <text x="690.7" y="307.0" fill="#222">consignes</text>
 <text x="690.7" y="325.0" fill="#222">modifie_le</text>
 <text x="690.7" y="343.0" fill="#222">#id_commande</text>
-<rect x="1686.8" y="909.0" width="146.4" height="202.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
-<rect x="1686.8" y="909.0" width="146.4" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
-<text x="1760.0" y="929.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">partenaire</text>
-<text x="1698.8" y="954.0" text-decoration="underline" font-weight="bold" fill="#222">id_partenaire</text>
-<text x="1698.8" y="972.0" fill="#222">organisation</text>
-<text x="1698.8" y="990.0" fill="#222">prenom</text>
-<text x="1698.8" y="1008.0" fill="#222">nom</text>
-<text x="1698.8" y="1026.0" fill="#222">email</text>
-<text x="1698.8" y="1044.0" fill="#222">mot_de_passe_hash</text>
-<text x="1698.8" y="1062.0" fill="#222">telephone</text>
-<text x="1698.8" y="1080.0" fill="#222">actif</text>
-<text x="1698.8" y="1098.0" fill="#222">cree_le</text>
+<rect x="1686.8" y="900.0" width="146.4" height="220.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1686.8" y="900.0" width="146.4" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1760.0" y="920.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">partenaire</text>
+<text x="1698.8" y="945.0" text-decoration="underline" font-weight="bold" fill="#222">id_partenaire</text>
+<text x="1698.8" y="963.0" fill="#222">identifiant</text>
+<text x="1698.8" y="981.0" fill="#222">prenom</text>
+<text x="1698.8" y="999.0" fill="#222">nom</text>
+<text x="1698.8" y="1017.0" fill="#222">email</text>
+<text x="1698.8" y="1035.0" fill="#222">mot_de_passe_hash</text>
+<text x="1698.8" y="1053.0" fill="#222">telephone</text>
+<text x="1698.8" y="1071.0" fill="#222">actif</text>
+<text x="1698.8" y="1089.0" fill="#222">cree_le</text>
+<text x="1698.8" y="1107.0" fill="#222">#id_organisation</text>
+<rect x="1360.0" y="882.0" width="140.0" height="76.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1360.0" y="882.0" width="140.0" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1430.0" y="902.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">organisation</text>
+<text x="1372.0" y="927.0" text-decoration="underline" font-weight="bold" fill="#222">id_organisation</text>
+<text x="1372.0" y="945.0" fill="#222">nom</text>
 <text x="457.0" y="432.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
 <text x="457.0" y="232.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
 <rect x="422.9" y="319.0" width="54.2" height="16" fill="#ffffff" opacity="0.9"/>
@@ -181,16 +188,20 @@
 <text x="537.0" y="696.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
 <rect x="729.6" y="1031.0" width="74.0" height="16" fill="#ffffff" opacity="0.9"/>
 <text x="766.6" y="1043.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_employe</text>
-<text x="1180.8" y="1003.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
-<text x="1662.8" y="1003.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
-<rect x="1374.9" y="1001.0" width="93.8" height="16" fill="#ffffff" opacity="0.9"/>
-<text x="1421.8" y="1013.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_partenaire</text>
+<text x="1180.8" y="1093.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="1662.8" y="1093.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1374.9" y="1091.0" width="93.8" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1421.8" y="1103.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_partenaire</text>
+<text x="1662.8" y="913.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1524.0" y="913.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1539.9" y="911.0" width="107.0" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1593.4" y="923.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_organisation</text>
 <text x="865.3" y="293.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
 <text x="1027.0" y="414.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
 <rect x="890.4" y="291.0" width="80.6" height="16" fill="#ffffff" opacity="0.9"/>
 <text x="930.7" y="303.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_commande</text>
 <text x="1157.0" y="714.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
-<text x="1767.0" y="891.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<text x="1767.0" y="882.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
 <rect x="1408.1" y="791.0" width="93.8" height="16" fill="#ffffff" opacity="0.9"/>
 <text x="1455.0" y="803.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_partenaire</text>
 <text x="1184.4" y="463.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
