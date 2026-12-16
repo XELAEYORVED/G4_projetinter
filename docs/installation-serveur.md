@@ -22,7 +22,7 @@ Ce document dit **ce dont l'application a besoin** ; la façon de configurer les
 | 4 | **SELinux** bloque Apache vers MariaDB / l'AD | Erreur 500, `Permission denied` / `SQLSTATE[HY000] [2002]` | `setsebool -P httpd_can_network_connect_db on` (+ `httpd_can_connect_ldap on` sur l'intra **et** l'extra) |
 | 5 | `storage/` pas inscriptible | En prod l'erreur est **masquée** et le journal d'erreurs ne s'écrit pas → impossible de déboguer | Propriétaire `apache` + contexte SELinux `httpd_sys_rw_content_t` |
 | 6 | Compte MariaDB extranet **sans `LOCK TABLES`** | Tout marche… sauf **« Demander une série »** → 500 (`SELECT with locking clause command denied`) | Voir les droits exacts en section 1 (testé) |
-| 7 | Représentants partenaires absents de l'AD, ou flux DMZ → AD fermé | « Identifiant ou mot de passe incorrect » sur l'extranet | Comptes dans `OU=Externes` + `GG_ext`, pare-feu SRV-EXTRA → SRV-AD en TCP 636, certificat de l'AC sur SRV-EXTRA (section 4) |
+| 7 | Représentants partenaires absents de l'AD, ou flux DMZ → AD fermé | « Identifiant ou mot de passe incorrect » sur l'extranet | Comptes dans `OU=Externe` + `GG_externe`, pare-feu SRV-EXTRA → SRV-AD en TCP 636, certificat de l'AC sur SRV-EXTRA (section 4) |
 | 8 | Employés AD mal placés | « Identifiants incorrects » alors que le mot de passe AD est bon | Login AD = colonne `identifiant`, membre direct de `GG_acc` / `GG_ass` / `GG_res` / `GG_adm`, rangé dans la bonne OU (section 3) |
 | 9 | Limite d'envoi de PHP (**2 Mo** par défaut sur AlmaLinux) | Un document de 3 à 10 Mo est refusé (« fichier trop volumineux ») alors que l'appli accepte 10 Mo | `upload_max_filesize = 10M`, `post_max_size = 12M` (section 2) |
 
@@ -199,12 +199,12 @@ Les représentants des organisations partenaires se connectent **aussi avec un c
 
 | Condition | Valeur attendue |
 |---|---|
-| OU | `OU=Externes,DC=inventaire,DC=lan` (une sous-OU fonctionne aussi) |
-| Groupe | `GG_ext`, membre **direct**. Aucun groupe du personnel (`GG_acc/ass/res/adm`) ni `GL_*` |
+| OU | `OU=Externe,DC=inventaire,DC=lan` (une sous-OU fonctionne aussi) |
+| Groupe | `GG_externe`, membre **direct**. Aucun groupe du personnel (`GG_acc/ass/res/adm`) ni `GL_*` |
 | Login AD | = colonne `partenaire.identifiant` : `cverhaegen`, `lfontaine` (Ludothèque du campus), `hlambert` (Les Dés Rieurs), `imoreau` (BDE, désactivée dans l'appli) |
 | Mot de passe | « Changer au prochain logon » **décoché** (sinon refus `data 773`) |
 
-L'extranet exige `OU=Externes` **et** `GG_ext` ; l'intranet refuse tout compte de cette OU ou de ce groupe. L'organisation vient de la base (`partenaire.id_organisation`), pas de l'AD.
+L'extranet exige `OU=Externe` **et** `GG_externe` ; l'intranet refuse tout compte de cette OU ou de ce groupe. L'organisation vient de la base (`partenaire.id_organisation`), pas de l'AD.
 
 **Sur SRV-EXTRA (DMZ)**, comme sur SRV-INTRA (section 3) :
 1. pare-feu : **uniquement** SRV-EXTRA (10.20.30.10) → SRV-AD (10.20.20.10) en **TCP 636** ; rien d'autre de la DMZ vers le LAN ;
@@ -253,7 +253,7 @@ Elle crée la table `organisation`, ajoute `partenaire.identifiant` et donne `SE
 | `[auth_ldap] … data 773` | `Get-ADUser <login> -Properties pwdLastSet` | Mot de passe **à changer à la première connexion** (`ChangePasswordAtLogon`) |
 | `[auth_ldap] … data 533` / `775` | — | Compte désactivé / verrouillé dans l'AD |
 | `[auth] … fiche, groupe ou OU de l'application manquant` | section 3 | Mot de passe AD bon, mais login absent de `employe`, pas membre direct d'un `GG_`, ou hors des 4 OU |
-| `[auth] … refusé sur l'extranet : compte hors de OU=Externes ou du groupe GG_ext` | section 4 | Compte AD d'un employé utilisé sur l'extranet, ou représentant mal rangé / pas dans `GG_ext` |
+| `[auth] … refusé sur l'extranet : compte hors de OU=Externe ou du groupe GG_externe` | section 4 | Compte AD d'un employé utilisé sur l'extranet, ou représentant mal rangé / pas dans `GG_externe` |
 | `[auth] … refusé sur l'intranet : compte externe` | section 4 | Un représentant essaie l'intranet : refus **normal** |
 | `[auth] … aucune fiche partenaire` | section 4 | Compte AD externe correct, mais login absent de `partenaire.identifiant` (migration non appliquée ?) |
 | Retour permanent au login | barre d'adresse | Site ouvert en `http://` au lieu de `https://` |

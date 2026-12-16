@@ -74,8 +74,8 @@ define('LDAP_TIMEOUT', 5);                                // secondes
 // Comptes externes (représentants des organisations partenaires) : OU et groupe dédiés.
 // C'est la frontière intranet / extranet : un compte de cette OU ou de ce groupe est refusé
 // sur l'intranet, et l'extranet n'accepte QUE les comptes de cette OU ET de ce groupe.
-define('LDAP_OU_EXTERNES', 'OU=Externes,DC=inventaire,DC=lan');
-define('LDAP_GROUPE_EXTERNES', 'GG_ext');
+define('LDAP_OU_EXTERNES', 'OU=Externe,DC=inventaire,DC=lan');
+define('LDAP_GROUPE_EXTERNES', 'GG_externe');
 
 // ---------------------------------------------------------------------
 // Sessions et sécurité

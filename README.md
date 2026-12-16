@@ -70,7 +70,7 @@ Chaque représentant voit les commandes de **son organisation** (passées par lu
 | `ATL` | Atelier d'assemblage | AD, groupe `GG_ass`, OU `Assemblage` |
 | `RES` | Réserve et coordination | AD, groupe `GG_res`, OU `Reserve` |
 | `ADM` | Administrateur de l'application | AD, groupe `GG_adm`, OU `Admin` |
-| `PAR` | Partenaire | extranet : compte AD dans `OU=Externes`, groupe `GG_ext` |
+| `PAR` | Partenaire | extranet : compte AD dans `OU=Externe`, groupe `GG_externe` |
 
 | Action | ACC | ATL | RES | ADM | PAR |
 |---|:-:|:-:|:-:|:-:|:-:|
@@ -216,7 +216,7 @@ En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage,
 | Vol de session | cookie HttpOnly, Secure en prod, nouvel identifiant à la connexion, déconnexion après 30 min d'inactivité |
 | Force brute | blocage après 5 échecs en 15 min ; même message et même temps de réponse que le compte existe ou non |
 | Mots de passe | AD par **LDAPS** (intranet et extranet) ; mot de passe vide refusé (bind anonyme) ; `password_hash` uniquement en développement |
-| Séparation intranet / extranet | l'extranet n'accepte que `OU=Externes` + `GG_ext`, l'intranet refuse ces comptes ; données filtrées par **organisation** dans la requête SQL (404 sinon) |
+| Séparation intranet / extranet | l'extranet n'accepte que `OU=Externe` + `GG_externe`, l'intranet refuse ces comptes ; données filtrées par **organisation** dans la requête SQL (404 sinon) |
 | Fichiers envoyés | taille limitée, extension **et** type réel (`finfo`) vérifiés, téléchargement via un contrôleur uniquement |
 | Traçabilité | journal des connexions et actions critiques, en ajout seul ; raison des refus de l'AD notée sans le mot de passe |
 | Compromission de l'extranet (DMZ) | compte MariaDB à **droits minimaux** : ni modification du stock, ni lecture des comptes, aucune suppression |

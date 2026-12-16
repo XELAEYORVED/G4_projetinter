@@ -2,7 +2,7 @@
 /**
  * L'Inventaire — Table partenaire : représentants des organisations clientes (extranet).
  *
- * Chaque représentant a un compte AD dans OU=Externes (groupe GG_ext) ; identifiant = son login AD.
+ * Chaque représentant a un compte AD dans OU=Externe (groupe GG_externe) ; identifiant = son login AD.
  * Il appartient à UNE organisation : c'est elle qui donne les droits sur les commandes.
  */
 

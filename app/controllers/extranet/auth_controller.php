@@ -3,7 +3,7 @@
  * L'Inventaire — Extranet : connexion des représentants des organisations partenaires.
  *
  * AUTH_MODE = 'ldap'  : mot de passe vérifié par l'Active Directory. Le compte doit être rangé dans
- *                       OU=Externes ET membre de GG_ext : un compte du personnel est refusé ici.
+ *                       OU=Externe ET membre de GG_externe : un compte du personnel est refusé ici.
  * AUTH_MODE = 'local' : mot de passe haché dans la table partenaire (développement).
  * Dans les deux cas, il faut une fiche partenaire active : elle donne l'organisation.
  */
@@ -108,7 +108,7 @@ function auth_verifier_ldap_externe(string $identifiant, string $motDePasse, Par
         return null;
     }
 
-    // Séparation intranet / extranet : seuls les comptes de OU=Externes ET du groupe GG_ext entrent ici.
+    // Séparation intranet / extranet : seuls les comptes de OU=Externe ET du groupe GG_externe entrent ici.
     // Un employé avec un mot de passe AD valide est donc refusé sur l'extranet.
     if (!ldap_dans_ou_externes($infosAd['dn']) || !ldap_dans_groupe($infosAd['groupes'], LDAP_GROUPE_EXTERNES)) {
         error_log("[auth] $identifiant refusé sur l'extranet : compte hors de " . LDAP_OU_EXTERNES

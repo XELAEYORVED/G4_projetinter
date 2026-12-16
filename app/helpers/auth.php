@@ -140,7 +140,7 @@ function ldap_dans_ou_externes(string $dn): bool
 }
 
 /**
- * Le compte AD est-il membre de ce groupe ? memberOf donne des DN (« CN=GG_ext,OU=Externes,… ») :
+ * Le compte AD est-il membre de ce groupe ? memberOf donne des DN (« CN=GG_externe,OU=Externe,… ») :
  * on compare le CN, sans tenir compte des majuscules (l'AD n'en tient pas compte non plus).
  *
  * @param string[] $groupes
