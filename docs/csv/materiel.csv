@@ -1,0 +1,40 @@
+id_materiel;type;code_departement;emplacement;usage;id_employe;connecte_reseau
+ACC-FIX-01;poste fixe;ACC;Accueil et remises;individuel;EMP-001;oui
+ACC-PAR-01;poste fixe partagé;ACC;Accueil et remises;partage;;oui
+ACC-POR-01;portable;ACC;Accueil et remises;individuel;EMP-002;oui
+ACC-IMP-01;imprimante réseau;ACC;Accueil et remises;partage;;oui
+ATL-FIX-01;poste fixe;ATL;Assemblage;individuel;EMP-006;oui
+ATL-FIX-02;poste fixe;ATL;Assemblage;individuel;EMP-007;oui
+ATL-PAR-01;poste fixe partagé;ATL;Assemblage;partage;;oui
+ATL-PAR-02;poste fixe partagé;ATL;Assemblage;partage;;oui
+ATL-POR-01;portable;ATL;Assemblage;individuel;EMP-008;oui
+ATL-IMP-01;imprimante réseau;ATL;Assemblage;partage;;oui
+RES-FIX-01;poste fixe;RES;Réserve et coordination;individuel;EMP-014;oui
+RES-FIX-02;poste fixe;RES;Réserve et coordination;individuel;EMP-015;oui
+RES-PAR-01;poste fixe partagé;RES;Réserve et coordination;partage;;oui
+RES-POR-01;portable;RES;Réserve et coordination;individuel;EMP-016;oui
+ACC-FIX-02;poste fixe;ACC;Accueil et remises;individuel;EMP-003;oui
+ATL-POR-02;portable;ATL;Assemblage;individuel;EMP-009;oui
+RES-PAR-02;poste fixe partagé;RES;Réserve et coordination;partage;;oui
+ACC-FIX-03;poste fixe;ACC;Accueil et remises;individuel;EMP-004;oui
+ATL-IMP-02;imprimante réseau;ATL;Assemblage;partage;;oui
+RES-FIX-03;poste fixe;RES;Réserve et coordination;individuel;EMP-017;oui
+ACC-POR-02;portable;ACC;Accueil et remises;individuel;EMP-005;oui
+ATL-PAR-03;poste fixe partagé;ATL;Assemblage;partage;;oui
+RES-FIX-04;poste fixe;RES;Réserve et coordination;individuel;EMP-018;oui
+ACC-IMP-02;imprimante réseau;ACC;Accueil et remises;partage;;oui
+ATL-FIX-03;poste fixe;ATL;Assemblage;individuel;EMP-010;oui
+RES-POR-02;portable;RES;Réserve et coordination;individuel;EMP-021;oui
+ACC-PAR-02;poste fixe partagé;ACC;Accueil et remises;partage;;oui
+ATL-FIX-04;poste fixe;ATL;Assemblage;individuel;EMP-011;oui
+RES-IMP-01;imprimante réseau;RES;Réserve et coordination;partage;;oui
+ACC-FIX-04;poste fixe;ACC;Accueil et remises;individuel;EMP-019;oui
+ATL-POR-03;portable;ATL;Assemblage;individuel;EMP-012;oui
+RES-PAR-03;poste fixe partagé;RES;Réserve et coordination;partage;;oui
+ACC-FIX-05;poste fixe;ACC;Accueil et remises;individuel;EMP-022;oui
+ATL-IMP-03;imprimante réseau;ATL;Assemblage;partage;;oui
+RES-FIX-05;poste fixe;RES;Réserve et coordination;individuel;EMP-024;oui
+ACC-POR-03;portable;ACC;Accueil et remises;individuel;EMP-025;oui
+ATL-PAR-04;poste fixe partagé;ATL;Assemblage;partage;;oui
+RES-FIX-06;poste fixe;RES;Réserve et coordination;individuel;EMP-027;oui
+ACC-IMP-03;imprimante réseau;ACC;Accueil et remises;partage;;oui

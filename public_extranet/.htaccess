@@ -1,0 +1,4 @@
+# Seul dossier de l'extranet accessible par le navigateur
+Require all granted
+Options -Indexes
+DirectoryIndex index.php

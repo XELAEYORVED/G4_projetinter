@@ -1,0 +1,228 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1180" viewBox="0 0 1920 1180" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<defs><marker id="fleche" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f3a5f"/></marker><marker id="heritage" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="16" markerHeight="16" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.2"/></marker><marker id="ouverte" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f3a5f" stroke-width="1.4"/></marker></defs>
+<rect width="1920" height="1180" fill="#ffffff"/>
+<text x="20" y="32" font-size="20" font-weight="bold" fill="#1f3a5f">MLD — L'Inventaire</text>
+<polyline points="1760.0,397.0 1760.0,544.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1760.0,303.0 1760.0,197.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1500.0,600.0 1686.8,600.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1360.0,600.0 1160.4,600.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1160.4,470.0 1300.0,470.0 1300.0,150.0 1690.0,150.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1150.0,688.0 1150.0,800.0 1760.0,800.0 1760.0,900.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="841.3,300.0 1020.0,300.0 1020.0,432.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1686.8,920.0 1500.0,920.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1156.8,1100.0 1686.8,1100.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1003.2,1040.0 530.0,1040.0 530.0,670.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1080.0,891.0 1080.0,688.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="996.0,150.0 530.0,150.0 530.0,450.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="1080.0,242.0 1080.0,432.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="999.6,600.0 556.8,600.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="999.6,520.0 556.8,520.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="210.0,980.0 440.0,980.0 440.0,670.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="140.0,927.0 140.0,616.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="403.2,560.0 210.0,560.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<polyline points="450.0,450.0 450.0,206.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#fleche)"/>
+<rect x="350.0" y="94.0" width="140.0" height="112.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="350.0" y="94.0" width="140.0" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="420.0" y="114.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">role</text>
+<text x="362.0" y="139.0" text-decoration="underline" font-weight="bold" fill="#222">id_role</text>
+<text x="362.0" y="157.0" fill="#222">code_role</text>
+<text x="362.0" y="175.0" fill="#222">libelle</text>
+<text x="362.0" y="193.0" fill="#222">groupe_ad</text>
+<rect x="996.0" y="58.0" width="168.0" height="184.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="996.0" y="58.0" width="168.0" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1080.0" y="78.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">controle</text>
+<text x="1008.0" y="103.0" text-decoration="underline" font-weight="bold" fill="#222">id_controle</text>
+<text x="1008.0" y="121.0" fill="#222">date_controle</text>
+<text x="1008.0" y="139.0" fill="#222">nb_boites_controlees</text>
+<text x="1008.0" y="157.0" fill="#222">nb_boites_conformes</text>
+<text x="1008.0" y="175.0" fill="#222">resultat</text>
+<text x="1008.0" y="193.0" fill="#222">remarque</text>
+<text x="1008.0" y="211.0" fill="#222">#id_commande</text>
+<text x="1008.0" y="229.0" fill="#222">#id_employe</text>
+<rect x="1690.0" y="103.0" width="140.0" height="94.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1690.0" y="103.0" width="140.0" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1760.0" y="123.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">modele</text>
+<text x="1702.0" y="148.0" text-decoration="underline" font-weight="bold" fill="#222">id_modele</text>
+<text x="1702.0" y="166.0" fill="#222">code_modele</text>
+<text x="1702.0" y="184.0" fill="#222">nom</text>
+<rect x="1674.8" y="303.0" width="170.4" height="94.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1674.8" y="303.0" width="170.4" height="30" rx="4" fill="#fdf0d5" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1760.0" y="323.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">composition_modele</text>
+<text x="1686.8" y="348.0" text-decoration="underline" font-weight="bold" fill="#222">#id_modele</text>
+<text x="1686.8" y="366.0" text-decoration="underline" font-weight="bold" fill="#222">#id_element</text>
+<text x="1686.8" y="384.0" fill="#222">unites_par_boite</text>
+<rect x="70.0" y="504.0" width="140.0" height="112.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="70.0" y="504.0" width="140.0" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="140.0" y="524.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">departement</text>
+<text x="82.0" y="549.0" text-decoration="underline" font-weight="bold" fill="#222">id_departement</text>
+<text x="82.0" y="567.0" fill="#222">code_departement</text>
+<text x="82.0" y="585.0" fill="#222">libelle</text>
+<text x="82.0" y="603.0" fill="#222">ou_ad</text>
+<rect x="403.2" y="450.0" width="153.6" height="220.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="403.2" y="450.0" width="153.6" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="480.0" y="470.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">employe</text>
+<text x="415.2" y="495.0" text-decoration="underline" font-weight="bold" fill="#222">id_employe</text>
+<text x="415.2" y="513.0" fill="#222">code_employe</text>
+<text x="415.2" y="531.0" fill="#222">prenom</text>
+<text x="415.2" y="549.0" fill="#222">nom</text>
+<text x="415.2" y="567.0" fill="#222">fonction</text>
+<text x="415.2" y="585.0" fill="#222">identifiant</text>
+<text x="415.2" y="603.0" fill="#222">actif</text>
+<text x="415.2" y="621.0" fill="#222">derniere_connexion</text>
+<text x="415.2" y="639.0" fill="#222">#id_departement</text>
+<text x="415.2" y="657.0" fill="#222">#id_role</text>
+<rect x="999.6" y="432.0" width="160.8" height="256.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="999.6" y="432.0" width="160.8" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1080.0" y="452.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">commande</text>
+<text x="1011.6" y="477.0" text-decoration="underline" font-weight="bold" fill="#222">id_commande</text>
+<text x="1011.6" y="495.0" fill="#222">code_commande</text>
+<text x="1011.6" y="513.0" fill="#222">nb_boites_demandees</text>
+<text x="1011.6" y="531.0" fill="#222">nb_boites_validees</text>
+<text x="1011.6" y="549.0" fill="#222">statut</text>
+<text x="1011.6" y="567.0" fill="#222">date_demande</text>
+<text x="1011.6" y="585.0" fill="#222">date_validation</text>
+<text x="1011.6" y="603.0" fill="#222">date_remise</text>
+<text x="1011.6" y="621.0" fill="#222">#id_partenaire</text>
+<text x="1011.6" y="639.0" fill="#222">#id_modele</text>
+<text x="1011.6" y="657.0" fill="#222">#id_validateur</text>
+<text x="1011.6" y="675.0" fill="#222">#id_remettant</text>
+<rect x="1360.0" y="553.0" width="140.0" height="94.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1360.0" y="553.0" width="140.0" height="30" rx="4" fill="#fdf0d5" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1430.0" y="573.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">engagement</text>
+<text x="1372.0" y="598.0" text-decoration="underline" font-weight="bold" fill="#222">#id_commande</text>
+<text x="1372.0" y="616.0" text-decoration="underline" font-weight="bold" fill="#222">#id_element</text>
+<text x="1372.0" y="634.0" fill="#222">quantite_engagee</text>
+<rect x="1686.8" y="544.0" width="146.4" height="112.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1686.8" y="544.0" width="146.4" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1760.0" y="564.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">element</text>
+<text x="1698.8" y="589.0" text-decoration="underline" font-weight="bold" fill="#222">id_element</text>
+<text x="1698.8" y="607.0" fill="#222">code_element</text>
+<text x="1698.8" y="625.0" fill="#222">libelle</text>
+<text x="1698.8" y="643.0" fill="#222">unites_en_reserve</text>
+<rect x="70.0" y="927.0" width="140.0" height="166.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="70.0" y="927.0" width="140.0" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="140.0" y="947.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">materiel</text>
+<text x="82.0" y="972.0" text-decoration="underline" font-weight="bold" fill="#222">id_materiel</text>
+<text x="82.0" y="990.0" fill="#222">code_materiel</text>
+<text x="82.0" y="1008.0" fill="#222">type</text>
+<text x="82.0" y="1026.0" fill="#222">usage</text>
+<text x="82.0" y="1044.0" fill="#222">connecte_reseau</text>
+<text x="82.0" y="1062.0" fill="#222">#id_departement</text>
+<text x="82.0" y="1080.0" fill="#222">#id_employe</text>
+<rect x="1003.2" y="891.0" width="153.6" height="238.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1003.2" y="891.0" width="153.6" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1080.0" y="911.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">document</text>
+<text x="1015.2" y="936.0" text-decoration="underline" font-weight="bold" fill="#222">id_document</text>
+<text x="1015.2" y="954.0" fill="#222">titre</text>
+<text x="1015.2" y="972.0" fill="#222">nom_original</text>
+<text x="1015.2" y="990.0" fill="#222">contenu</text>
+<text x="1015.2" y="1008.0" fill="#222">type_mime</text>
+<text x="1015.2" y="1026.0" fill="#222">taille</text>
+<text x="1015.2" y="1044.0" fill="#222">visible_partenaire</text>
+<text x="1015.2" y="1062.0" fill="#222">depose_le</text>
+<text x="1015.2" y="1080.0" fill="#222">#id_commande</text>
+<text x="1015.2" y="1098.0" fill="#222">#id_employe</text>
+<text x="1015.2" y="1116.0" fill="#222">#id_partenaire</text>
+<rect x="678.7" y="244.0" width="162.6" height="112.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="678.7" y="244.0" width="162.6" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="760.0" y="264.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">fiche_fabrication</text>
+<text x="690.7" y="289.0" text-decoration="underline" font-weight="bold" fill="#222">id_fiche</text>
+<text x="690.7" y="307.0" fill="#222">consignes</text>
+<text x="690.7" y="325.0" fill="#222">modifie_le</text>
+<text x="690.7" y="343.0" fill="#222">#id_commande</text>
+<rect x="1686.8" y="900.0" width="146.4" height="220.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1686.8" y="900.0" width="146.4" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1760.0" y="920.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">partenaire</text>
+<text x="1698.8" y="945.0" text-decoration="underline" font-weight="bold" fill="#222">id_partenaire</text>
+<text x="1698.8" y="963.0" fill="#222">identifiant</text>
+<text x="1698.8" y="981.0" fill="#222">prenom</text>
+<text x="1698.8" y="999.0" fill="#222">nom</text>
+<text x="1698.8" y="1017.0" fill="#222">email</text>
+<text x="1698.8" y="1035.0" fill="#222">mot_de_passe_hash</text>
+<text x="1698.8" y="1053.0" fill="#222">telephone</text>
+<text x="1698.8" y="1071.0" fill="#222">actif</text>
+<text x="1698.8" y="1089.0" fill="#222">cree_le</text>
+<text x="1698.8" y="1107.0" fill="#222">#id_organisation</text>
+<rect x="1360.0" y="882.0" width="140.0" height="76.0" rx="4" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.6"/>
+<rect x="1360.0" y="882.0" width="140.0" height="30" rx="4" fill="#e6f4ea" stroke="#1f3a5f" stroke-width="1.6"/>
+<text x="1430.0" y="902.0" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">organisation</text>
+<text x="1372.0" y="927.0" text-decoration="underline" font-weight="bold" fill="#222">id_organisation</text>
+<text x="1372.0" y="945.0" fill="#222">nom</text>
+<text x="457.0" y="432.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="457.0" y="232.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="422.9" y="319.0" width="54.2" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="450.0" y="331.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_role</text>
+<text x="379.2" y="553.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="234.0" y="553.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="256.4" y="551.0" width="100.4" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="306.6" y="563.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_departement</text>
+<text x="147.0" y="909.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="147.0" y="642.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="89.8" y="762.5" width="100.4" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="140.0" y="774.5" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_departement</text>
+<text x="234.0" y="973.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="447.0" y="696.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="403.0" y="816.0" width="74.0" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="440.0" y="828.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_employe</text>
+<text x="975.6" y="513.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="580.8" y="513.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="731.3" y="511.0" width="93.8" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="778.2" y="523.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_validateur</text>
+<text x="975.6" y="593.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="580.8" y="593.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="734.6" y="591.0" width="87.2" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="778.2" y="603.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_remettant</text>
+<text x="1087.0" y="268.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1087.0" y="414.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1039.7" y="328.0" width="80.6" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1080.0" y="340.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_commande</text>
+<text x="972.0" y="143.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="537.0" y="432.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="726.0" y="141.0" width="74.0" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="763.0" y="153.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_employe</text>
+<text x="1087.0" y="873.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1087.0" y="714.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1039.7" y="780.5" width="80.6" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1080.0" y="792.5" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_commande</text>
+<text x="979.2" y="1033.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="537.0" y="696.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="729.6" y="1031.0" width="74.0" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="766.6" y="1043.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_employe</text>
+<text x="1180.8" y="1093.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<text x="1662.8" y="1093.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1374.9" y="1091.0" width="93.8" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1421.8" y="1103.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_partenaire</text>
+<text x="1662.8" y="913.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1524.0" y="913.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1539.9" y="911.0" width="107.0" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1593.4" y="923.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_organisation</text>
+<text x="865.3" y="293.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1027.0" y="414.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,1</text>
+<rect x="890.4" y="291.0" width="80.6" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="930.7" y="303.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_commande</text>
+<text x="1157.0" y="714.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1767.0" y="882.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1408.1" y="791.0" width="93.8" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1455.0" y="803.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_partenaire</text>
+<text x="1184.4" y="463.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1666.0" y="143.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1461.3" y="141.0" width="67.4" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1495.0" y="153.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_modele</text>
+<text x="1336.0" y="593.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1184.4" y="593.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1219.9" y="591.0" width="80.6" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1260.2" y="603.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_commande</text>
+<text x="1524.0" y="593.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1662.8" y="593.0" text-anchor="middle" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1556.4" y="591.0" width="74.0" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1593.4" y="603.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_element</text>
+<text x="1767.0" y="285.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1767.0" y="223.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,n</text>
+<rect x="1726.3" y="241.0" width="67.4" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1760.0" y="253.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_modele</text>
+<text x="1767.0" y="423.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">1,1</text>
+<text x="1767.0" y="526.0" text-anchor="start" font-weight="bold" font-size="12" fill="#c0392b">0,n</text>
+<rect x="1723.0" y="461.5" width="74.0" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1760.0" y="473.5" text-anchor="middle" font-size="11" font-style="italic" fill="#555">id_element</text>
+<text x="20" y="1150" font-size="11.5" fill="#555">Vert = table d'entité · Orange = table d'association (PK composée) · Souligné = clé primaire · # = clé étrangère · Flèche : de la FK vers la PK référencée.</text>
+</svg>

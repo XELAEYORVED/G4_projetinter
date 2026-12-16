@@ -1,0 +1,211 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1960" height="1489" viewBox="0 0 1960 1489" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<defs><marker id="fleche" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f3a5f"/></marker><marker id="heritage" viewBox="0 0 12 12" refX="12" refY="6" markerWidth="16" markerHeight="16" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0,0 L12,6 L0,12 z" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.2"/></marker><marker id="ouverte" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#1f3a5f" stroke-width="1.4"/></marker></defs>
+<rect width="1960" height="1489" fill="#ffffff"/>
+<text x="20" y="32" font-size="20" font-weight="bold" fill="#1f3a5f">Diagramme de classes UML — couche Modèle (POO)</text>
+<polyline points="14.0,646.0 14.0,948.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1464.4,948.0 1464.4,982.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1137.0,948.0 1137.0,982.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="829.7,948.0 829.7,982.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="515.7,948.0 515.7,982.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="14.0,948.0 1464.4,948.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="14.0,389.0 14.0,646.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1447.7,646.0 1447.7,680.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1137.0,646.0 1137.0,680.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="823.0,646.0 823.0,680.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="505.6,646.0 505.6,680.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="14.0,646.0 1447.7,646.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="14.0,389.0 946.2,389.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="946.2,389.0 946.2,353.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#heritage)"/>
+<polyline points="1587.9,389.0 1587.9,423.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="1257.1,389.0 1257.1,423.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="946.5,389.0 946.5,423.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="652.6,389.0 652.6,423.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="355.3,389.0 355.3,423.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="14.0,389.0 1587.9,389.0" fill="none" stroke="#1f3a5f" stroke-width="1.4"/>
+<polyline points="760.0,140.0 298.1,140.0" fill="none" stroke="#1f3a5f" stroke-width="1.4" marker-end="url(#ouverte)" stroke-dasharray="6,4"/>
+<rect x="120" y="70" width="178.1" height="118" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="120" y="70" width="178.1" height="42" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="209.1" y="85" text-anchor="middle" font-size="11" fill="#555">«final»</text>
+<text x="209.1" y="104" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">Database</text>
+<line x1="120" y1="135" x2="298.1" y2="135" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="130" y="129" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve" text-decoration="underline">-instance : ?PDO</text>
+<text x="130" y="152" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">-__construct()</text>
+<text x="130" y="167" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">-__clone()</text>
+<text x="130" y="182" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve" text-decoration="underline">+getConnection() : PDO</text>
+<rect x="760" y="70" width="372.4" height="283" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="760" y="70" width="372.4" height="42" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="946.2" y="85" text-anchor="middle" font-size="11" fill="#555">«abstract»</text>
+<text x="946.2" y="104" text-anchor="middle" font-weight="bold" font-size="13" font-style="italic" fill="#1f3a5f">Model</text>
+<line x1="760" y1="195" x2="1132.4" y2="195" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="770" y="129" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">-IDENTIFIANT : string  «const»</text>
+<text x="770" y="144" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#db : PDO</text>
+<text x="770" y="159" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table : string</text>
+<text x="770" y="174" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#primaryKey : string</text>
+<text x="770" y="189" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#colonnes : string[]</text>
+<text x="770" y="212" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+__construct()</text>
+<text x="770" y="227" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findAll(string orderBy = "") : array</text>
+<text x="770" y="242" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findById(int id) : ?array</text>
+<text x="770" y="257" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+create(array data) : int</text>
+<text x="770" y="272" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+update(int id, array data) : bool</text>
+<text x="770" y="287" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+delete(int id) : bool</text>
+<text x="770" y="302" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+count() : int</text>
+<text x="770" y="317" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#filtrer(array data) : array</text>
+<text x="770" y="332" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#query(string sql, array params = []) : PDOStatement</text>
+<text x="770" y="347" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">-construireOrderBy(string orderBy) : string</text>
+<rect x="475.5" y="131.0" width="107.0" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="529.0" y="143.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">getConnection()</text>
+<text x="30" y="381" font-size="12" font-weight="bold" fill="#5b6b7f">Personnel et accès</text>
+<rect x="202.64999999999986" y="423" width="305.4" height="117" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="202.64999999999986" y="423" width="305.4" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="355.3" y="441" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">RoleModel</text>
+<line x1="202.64999999999986" y1="472" x2="508.0" y2="472" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="212.64999999999986" y="466" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'role'</text>
+<text x="212.64999999999986" y="489" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findByGroupeAd(array groupes) : ?array</text>
+<text x="212.64999999999986" y="504" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">   → rôle depuis les groupes AD</text>
+<text x="212.64999999999986" y="519" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findByCode(string code) : ?array</text>
+<text x="212.64999999999986" y="534" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">-marqueurs(string prefixe, int n) : string</text>
+<rect x="530.05" y="423" width="245.1" height="102" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="530.05" y="423" width="245.1" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="652.6" y="441" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">DepartementModel</text>
+<line x1="530.05" y1="472" x2="775.1" y2="472" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="540.05" y="466" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'departement'</text>
+<text x="540.05" y="489" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findByCode(string code) : ?array</text>
+<text x="540.05" y="504" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findByOuAd(string ou) : ?array</text>
+<text x="540.05" y="519" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">   → département depuis l'OU AD</text>
+<rect x="797.15" y="423" width="298.7" height="147" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="797.15" y="423" width="298.7" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="946.5" y="441" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">EmployeModel</text>
+<line x1="797.15" y1="472" x2="1095.8" y2="472" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="807.15" y="466" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'employe'</text>
+<text x="807.15" y="489" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findByIdentifiant(string login) : ?array</text>
+<text x="807.15" y="504" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findAllAvecDepartementEtRole() : array</text>
+<text x="807.15" y="519" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+synchroniserDepuisAd(int id, int idRole,</text>
+<text x="807.15" y="534" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      int idDepartement) : bool</text>
+<text x="807.15" y="549" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+majDerniereConnexion(int id) : bool</text>
+<text x="807.15" y="564" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+desactiver(int id) : bool</text>
+<rect x="1117.85" y="423" width="278.6" height="87" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="1117.85" y="423" width="278.6" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="1257.1" y="441" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">CompteLocalModel</text>
+<line x1="1117.85" y1="472" x2="1396.4" y2="472" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="1127.85" y="466" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'compte_local'</text>
+<text x="1127.85" y="489" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findByEmploye(int idEmploye) : ?array</text>
+<text x="1127.85" y="504" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">   (développement uniquement)</text>
+<rect x="1418.4499999999998" y="423" width="338.9" height="177" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="1418.4499999999998" y="423" width="338.9" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="1587.9" y="441" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">JournalModel</text>
+<line x1="1418.4499999999998" y1="472" x2="1757.3" y2="472" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="1428.4499999999998" y="466" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'journal'</text>
+<text x="1428.4499999999998" y="489" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+ajouter(action, cible, ip, ?idEmploye,</text>
+<text x="1428.4499999999998" y="504" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      ?idPartenaire, ?details) : int</text>
+<text x="1428.4499999999998" y="519" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findRecents(int limite, array filtres) : array</text>
+<text x="1428.4499999999998" y="534" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findActions() : array</text>
+<text x="1428.4499999999998" y="549" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+compterEchecsRecents(string login,</text>
+<text x="1428.4499999999998" y="564" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      int secondes) : int</text>
+<text x="1428.4499999999998" y="579" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+update(…) : bool  «redéfinie : interdit»</text>
+<text x="1428.4499999999998" y="594" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+delete(…) : bool  «redéfinie : interdit»</text>
+<text x="30" y="638" font-size="12" font-weight="bold" fill="#5b6b7f">Catalogue, stock et parc</text>
+<rect x="363.0" y="680" width="285.3" height="117" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="363.0" y="680" width="285.3" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="505.6" y="698" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">ModeleModel</text>
+<line x1="363.0" y1="729" x2="648.3" y2="729" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="373.0" y="723" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'modele'</text>
+<text x="373.0" y="746" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findPiecesAvecBoitesPossibles(</text>
+<text x="373.0" y="761" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      int idModele) : array</text>
+<text x="373.0" y="776" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findAllAvecBoitesPossibles() : array</text>
+<text x="373.0" y="791" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">   → boîtes possibles + pièce limitante</text>
+<rect x="670.3" y="680" width="305.4" height="222" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="670.3" y="680" width="305.4" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="823.0" y="698" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">ElementModel</text>
+<line x1="670.3" y1="729" x2="975.7" y2="729" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="680.3" y="723" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'element'</text>
+<text x="680.3" y="746" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+QUANTITE_MAX : int  «const»</text>
+<text x="680.3" y="761" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">-sqlStock() : string</text>
+<text x="680.3" y="776" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">   → réservé, libre, boîtes min</text>
+<text x="680.3" y="791" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findAllAvecStock() : array</text>
+<text x="680.3" y="806" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findAvecStock(int id) : ?array</text>
+<text x="680.3" y="821" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findModelesUtilisateurs(int id,</text>
+<text x="680.3" y="836" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      int libre) : array</text>
+<text x="680.3" y="851" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+compterAlertes() : int</text>
+<text x="680.3" y="866" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+ajouterStock(int id, int quantite) : bool</text>
+<text x="680.3" y="881" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+corrigerStock(int id, int qte) : bool</text>
+<text x="680.3" y="896" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve" text-decoration="underline">-estEnAlerte(array el) : bool</text>
+<rect x="997.7" y="680" width="278.6" height="102" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="997.7" y="680" width="278.6" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="1137.0" y="698" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">MaterielModel</text>
+<line x1="997.7" y1="729" x2="1276.3" y2="729" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="1007.7" y="723" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'materiel'</text>
+<text x="1007.7" y="746" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findAllAvecDetails(?string dep,</text>
+<text x="1007.7" y="761" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      ?string type) : array</text>
+<text x="1007.7" y="776" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+compterParDepartementEtType() : array</text>
+<rect x="1298.3000000000002" y="680" width="298.7" height="87" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="1298.3000000000002" y="680" width="298.7" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="1447.7" y="698" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">PartenaireModel</text>
+<line x1="1298.3000000000002" y1="729" x2="1597.0" y2="729" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="1308.3000000000002" y="723" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'partenaire'</text>
+<text x="1308.3000000000002" y="746" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findByIdentifiant(string login) : ?array</text>
+<text x="1308.3000000000002" y="761" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">   → représentant + son organisation</text>
+<text x="30" y="940" font-size="12" font-weight="bold" fill="#5b6b7f">Commandes, contrôles et documents</text>
+<rect x="349.6" y="982" width="332.2" height="417" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="349.6" y="982" width="332.2" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="515.7" y="1000" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">CommandeModel</text>
+<line x1="349.6" y1="1031" x2="681.8" y2="1031" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="359.6" y="1025" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'commande'</text>
+<text x="359.6" y="1048" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+STATUTS, STATUTS_ENGAGES,</text>
+<text x="359.6" y="1063" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      STATUTS_ANNULABLES  «const»</text>
+<text x="359.6" y="1078" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findAllAvecDetails(?string statut,</text>
+<text x="359.6" y="1093" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      string recherche) : array</text>
+<text x="359.6" y="1108" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findDetail(int id) : ?array</text>
+<text x="359.6" y="1123" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findAllDeLOrganisation(int idOrga) : array</text>
+<text x="359.6" y="1138" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findDetailDeLOrganisation(int id,</text>
+<text x="359.6" y="1153" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      int idOrga) : ?array</text>
+<text x="359.6" y="1168" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+compterParStatut() : array</text>
+<text x="359.6" y="1183" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findPieces(int idCommande) : array</text>
+<text x="359.6" y="1198" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+changerStatut(int id, array depuis,</text>
+<text x="359.6" y="1213" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      string vers) : bool</text>
+<text x="359.6" y="1228" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+creer(int idPart., int idModele,</text>
+<text x="359.6" y="1243" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      int nbBoites) : array  [transaction]</text>
+<text x="359.6" y="1258" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+valider(int id, int nbBoites,</text>
+<text x="359.6" y="1273" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      int idValidateur) : array  [transaction]</text>
+<text x="359.6" y="1288" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+enregistrerControle(int id, int nbConf.,</text>
+<text x="359.6" y="1303" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      ?string rem., int idCtrl) : ?string</text>
+<text x="359.6" y="1318" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+remettre(int id, int idRemettant) : ?string</text>
+<text x="359.6" y="1333" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findControles(int idCommande) : array</text>
+<text x="359.6" y="1348" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">-verifierStock(int idModele,</text>
+<text x="359.6" y="1363" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      int nbBoites) : array  [FOR UPDATE]</text>
+<text x="359.6" y="1378" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">-prochainCode() : string</text>
+<text x="359.6" y="1393" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve" text-decoration="underline">+sqlStatutsEngages() : string</text>
+<rect x="703.8" y="982" width="251.8" height="87" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="703.8" y="982" width="251.8" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="829.7" y="1000" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">ControleModel</text>
+<line x1="703.8" y1="1031" x2="955.6" y2="1031" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="713.8" y="1025" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'controle'</text>
+<text x="713.8" y="1048" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">(aucune méthode propre :</text>
+<text x="713.8" y="1063" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve"> utilise create() hérité de Model)</text>
+<rect x="977.5999999999999" y="982" width="318.8" height="192" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="977.5999999999999" y="982" width="318.8" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="1137.0" y="1000" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">DocumentModel</text>
+<line x1="977.5999999999999" y1="1031" x2="1296.4" y2="1031" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="987.5999999999999" y="1025" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'document'</text>
+<text x="987.5999999999999" y="1048" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findDeCommande(int idCommande) : array</text>
+<text x="987.5999999999999" y="1063" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findVisiblesDeLOrganisation(int idCommande,</text>
+<text x="987.5999999999999" y="1078" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      int idOrga) : array</text>
+<text x="987.5999999999999" y="1093" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findInfos(int id) : ?array</text>
+<text x="987.5999999999999" y="1108" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findPourOrganisation(int id,</text>
+<text x="987.5999999999999" y="1123" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      int idOrga) : ?array</text>
+<text x="987.5999999999999" y="1138" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findContenu(int id) : ?string</text>
+<text x="987.5999999999999" y="1153" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+ajouter(…) : int  [contenu LONGBLOB]</text>
+<text x="987.5999999999999" y="1168" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+changerVisibilite(int id, bool v) : void</text>
+<rect x="1318.3999999999999" y="982" width="292.0" height="132" fill="#ffffff" stroke="#1f3a5f" stroke-width="1.5"/>
+<rect x="1318.3999999999999" y="982" width="292.0" height="26" fill="#e8f0fb" stroke="#1f3a5f" stroke-width="1.5"/>
+<text x="1464.4" y="1000" text-anchor="middle" font-weight="bold" font-size="13" fill="#1f3a5f">FicheFabricationModel</text>
+<line x1="1318.3999999999999" y1="1031" x2="1610.4" y2="1031" stroke="#1f3a5f" stroke-width="1.2"/>
+<text x="1328.3999999999999" y="1025" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">#table = 'fiche_fabrication'</text>
+<text x="1328.3999999999999" y="1048" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+CONSIGNES_MAX : int  «const»</text>
+<text x="1328.3999999999999" y="1063" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+findDeCommande(int idCommande) : ?array</text>
+<text x="1328.3999999999999" y="1078" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">+enregistrer(int idCommande,</text>
+<text x="1328.3999999999999" y="1093" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">      string consignes) : void</text>
+<text x="1328.3999999999999" y="1108" font-family="Menlo, Consolas, monospace" font-size="11" xml:space="preserve">   [INSERT … ON DUPLICATE KEY UPDATE]</text>
+<text x="30" y="1449" font-size="11.5" fill="#555">Triangle creux = héritage (toutes les classes filles extends Model) · Pointillé = dépendance · Souligné = statique · + public  # protected  - private.</text>
+<text x="30" y="1466" font-size="11.5" fill="#555">Chaque fille déclare aussi #primaryKey et #colonnes (liste blanche des colonnes du MLD). Les méthodes renvoient des tableaux associatifs (FETCH_ASSOC), pas des objets.</text>
+<text x="30" y="1483" font-size="11.5" fill="#555">Les tables d'association composition_modele et engagement n'ont pas de classe : elles sont lues et écrites par ModeleModel et CommandeModel.</text>
+</svg>

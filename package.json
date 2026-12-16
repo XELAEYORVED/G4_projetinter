@@ -1,0 +1,15 @@
+{
+  "name": "inventaire-front",
+  "private": true,
+  "description": "L'Inventaire — sources du front (Tailwind). Le CSS compilé est commité dans public_*/assets/.",
+  "type": "module",
+  "scripts": {
+    "build": "node front/build.mjs",
+    "dev": "node front/build.mjs --watch"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}
