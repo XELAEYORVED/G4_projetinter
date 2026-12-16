@@ -75,11 +75,11 @@ Chaque représentant voit les commandes de **son organisation** (passées par lu
 
 | Rôle | Qui | Connexion |
 |---|---|---|
-| `ACC` | Accueil et remises | AD, groupe `GG_acc`, OU `Accueil` |
-| `ATL` | Atelier d'assemblage | AD, groupe `GG_ass`, OU `Assemblage` |
-| `RES` | Réserve et coordination | AD, groupe `GG_res`, OU `Reserve` |
-| `ADM` | Administrateur de l'application | AD, groupe `GG_adm`, OU `Admin` |
-| `PAR` | Partenaire | extranet : compte AD dans `OU=Externe`, groupe `GG_externe` |
+| `ACC` | Accueil et remises | AD, groupe `GG_acc`, OU `_Accueil` |
+| `ATL` | Atelier d'assemblage | AD, groupe `GG_ass`, OU `_Assemblage` |
+| `RES` | Réserve et coordination | AD, groupe `GG_res`, OU `_Reserve` |
+| `ADM` | Administrateur de l'application | AD, groupe `GG_adm`, OU `_Admin` |
+| `PAR` | Partenaire | extranet : compte AD dans `OU=_Externe`, groupe `GG_externe` |
 
 | Action | ACC | ATL | RES | ADM | PAR |
 |---|:-:|:-:|:-:|:-:|:-:|
@@ -208,7 +208,7 @@ En résumé :
 1. **Paquet** : `git archive --format=zip --prefix=inventaire/ -o inventaire.zip develop`. `.gitattributes` exclut automatiquement `docs/`, `front/`, `seed_dev_comptes_locaux.sql` et les fichiers de développement.
 2. **Base (sur SRV-LINUX)** : MariaDB limité à `127.0.0.1`, importer `schema.sql` puis `seed.sql` (**jamais** `seed_dev`), créer deux comptes `@'localhost'` à droits minimaux (`inventaire_intra`, `inventaire_extra`).
 3. **Sites web (sur SRV-LINUX)** : **deux copies du code**, `/var/www/intranet` et `/var/www/extranet`, chacune avec son `env.php` (son compte MariaDB). Un VirtualHost par adresse IP : `10.20.30.20` → `public_intranet/`, `10.20.30.10` → `public_extranet/`. **HTTPS obligatoire**, `APP_ENV=prod`, `AUTH_MODE=ldap`, `DB_HOST=localhost`, SELinux (`httpd_can_network_connect_db`, `httpd_can_connect_ldap`), `storage/` accessible en écriture.
-4. **AD** : comptes membres **directs** des groupes `GG_*`, logins identiques à `employe.identifiant`, certificat de l'AC installé sur SRV-LINUX pour le LDAPS.
+4. **AD** : OU `OU=_Accueil`, `OU=_Assemblage`, `OU=_Reserve`, `OU=_Admin` (départements) et `OU=_Externe` (partenaires, réglable par `LDAP_OU_EXTERNES` dans `env.php`), comptes membres **directs** des groupes `GG_*`, logins identiques à `employe.identifiant`, certificat de l'AC installé sur SRV-LINUX pour le LDAPS.
 5. **Tests après migration** : section 5 du guide.
 
 En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage, les erreurs ne sont jamais affichées (elles vont dans `storage/logs/php_errors.log`).
@@ -227,7 +227,7 @@ En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage,
 | Vol de session | cookie HttpOnly, Secure en prod, nouvel identifiant à la connexion, déconnexion après 30 min d'inactivité |
 | Force brute | blocage après 5 échecs en 15 min ; même message et même temps de réponse que le compte existe ou non |
 | Mots de passe | AD par **LDAPS** (intranet et extranet) ; mot de passe vide refusé (bind anonyme) ; `password_hash` uniquement en développement |
-| Séparation intranet / extranet | l'extranet n'accepte que `OU=Externe` + `GG_externe`, l'intranet refuse ces comptes ; données filtrées par **organisation** dans la requête SQL (404 sinon) |
+| Séparation intranet / extranet | l'extranet n'accepte que `OU=_Externe` + `GG_externe`, l'intranet refuse ces comptes ; données filtrées par **organisation** dans la requête SQL (404 sinon) |
 | Fichiers envoyés | taille limitée, extension **et** type réel (`finfo`) vérifiés, téléchargement via un contrôleur uniquement |
 | Traçabilité | journal des connexions et actions critiques, en ajout seul ; raison des refus de l'AD notée sans le mot de passe |
 | Compromission de l'extranet (DMZ) | compte MariaDB à **droits minimaux** : ni modification du stock, ni lecture des comptes, aucune suppression |
