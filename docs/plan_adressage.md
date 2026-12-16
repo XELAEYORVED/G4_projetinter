@@ -81,7 +81,7 @@ Le routeur a besoin de la route retour : `10.20.0.0/16` vers `10.20.99.1`.
 
 | Nom DNS | Adresse |
 |---|---|
-| intranet.inventaire.lan | 10.20.20.30 |
+| intranet.inventaire.lan | 10.20.30.20 |
 | extranet.inventaire.lan | 10.20.30.10 |
 
 ## Flux autorisés
