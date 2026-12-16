@@ -209,7 +209,7 @@ JOIN modele m   ON m.code_modele = c.modele
 JOIN element el ON el.code_element = c.element;
 -- ---------------------------------------------------------------------
 -- Organisations clientes et leurs représentants (fictifs).
--- Chaque représentant a un compte AD dans OU=Externes (groupe GG_ext), login = identifiant.
+-- Chaque représentant a un compte AD dans OU=Externe (groupe GG_externe), login = identifiant.
 -- La Ludothèque a DEUX représentants : ils voient les mêmes commandes (droits par organisation).
 -- Le mot de passe '!' ne correspond à aucun hash : sans AD, le compte ne peut pas se connecter
 -- tant que seed_dev_comptes_locaux.sql ne l'a pas remplacé.
