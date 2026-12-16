@@ -1,5 +1,5 @@
 <?php
-/** Connexion partenaire. Variables : $emailSaisi. */
+/** Connexion d'un représentant partenaire (compte AD externe). Variables : $identifiantSaisi. */
 ?>
 <div class="card anim-entree" style="--i:1">
     <div class="card-body sm:p-8">
@@ -8,8 +8,9 @@
         <form method="post" action="<?= e(url('auth.connexion')) ?>" class="space-y-5" novalidate>
             <?= csrf_champ() ?>
             <div>
-                <label for="email" class="label">Adresse e-mail</label>
-                <input type="email" class="input" id="email" name="email" value="<?= e($emailSaisi) ?>" autocomplete="username" required autofocus>
+                <label for="identifiant" class="label">Identifiant</label>
+                <input type="text" class="input" id="identifiant" name="identifiant" value="<?= e($identifiantSaisi) ?>" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="64" required autofocus>
+                <p class="mt-2 text-xs text-muted">L'identifiant de votre compte partenaire, par exemple <span class="font-mono">cverhaegen</span>.</p>
             </div>
             <div>
                 <label for="mot_de_passe" class="label">Mot de passe</label>

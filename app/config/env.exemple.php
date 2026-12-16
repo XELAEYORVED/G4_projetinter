@@ -24,6 +24,7 @@ return [
     'DB_USER' => 'inventaire_intra',      // ou inventaire_extra sur SRV-EXTRA
     'DB_PASS' => 'A_REMPLACER_mot_de_passe_long_et_aleatoire',
 
-    // Contrôleur de domaine (SRV-INTRA seulement). LDAPS : le certificat de l'AC doit être installé.
+    // Contrôleur de domaine (SRV-INTRA et SRV-EXTRA). LDAPS : le certificat de l'AC doit être installé.
+    // SRV-EXTRA est en DMZ : le pare-feu n'ouvre que SRV-EXTRA → SRV-AD en TCP 636.
     'LDAP_URI' => 'ldaps://srv-ad.inventaire.lan:636',
 ];
