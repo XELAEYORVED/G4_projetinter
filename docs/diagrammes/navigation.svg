@@ -193,8 +193,8 @@
 <text x="1485.0" y="394.0" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#555">commande.index</text>
 <rect x="1485.0" y="407.0" width="33" height="15" rx="7" fill="#7b1fa2"/>
 <text x="1501.5" y="418.0" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#ffffff">PAR</text>
-<rect x="1396.4" y="330.0" width="87.2" height="16" fill="#ffffff" opacity="0.9"/>
-<text x="1440.0" y="342.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">e-mail + mdp</text>
+<rect x="1379.9" y="330.0" width="120.2" height="16" fill="#ffffff" opacity="0.9"/>
+<text x="1440.0" y="342.0" text-anchor="middle" font-size="11" font-style="italic" fill="#555">compte AD externe</text>
 <rect x="1330.0" y="522.0" width="220" height="76" rx="6" fill="#f6eefa" stroke="#7b1fa2" stroke-width="1.5"/>
 <text x="1340.0" y="541.0" font-weight="bold" font-size="12.5" fill="#1f3a5f">Demander une série</text>
 <text x="1340.0" y="559.0" font-family="Menlo, Consolas, monospace" font-size="10.5" fill="#555">commande.create / store</text>
