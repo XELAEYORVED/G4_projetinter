@@ -45,18 +45,19 @@ class DocumentModel extends Model
     }
 
     /**
-     * Les documents visibles d'une commande, SEULEMENT si elle appartient à ce partenaire (extranet).
+     * Les documents visibles d'une commande, SEULEMENT si elle appartient à cette organisation (extranet).
      *
      * @return array<int, array<string, mixed>>
      */
-    public function findVisiblesDuPartenaire(int $idCommande, int $idPartenaire): array
+    public function findVisiblesDeLOrganisation(int $idCommande, int $idOrganisation): array
     {
         return $this->query(
             self::SELECT_INFOS . '
-             JOIN commande c ON c.id_commande = d.id_commande
-             WHERE d.id_commande = :c AND c.id_partenaire = :p AND d.visible_partenaire = 1
+             JOIN commande c    ON c.id_commande = d.id_commande
+             JOIN partenaire cp ON cp.id_partenaire = c.id_partenaire
+             WHERE d.id_commande = :c AND cp.id_organisation = :o AND d.visible_partenaire = 1
              ORDER BY d.depose_le DESC, d.id_document DESC',
-            ['c' => $idCommande, 'p' => $idPartenaire]
+            ['c' => $idCommande, 'o' => $idOrganisation]
         )->fetchAll();
     }
 
@@ -73,18 +74,19 @@ class DocumentModel extends Model
     }
 
     /**
-     * Un document SEULEMENT s'il est joint à une commande de ce partenaire ET visible pour lui.
-     * Le filtre est dans la requête : changer l'id dans l'URL ne donne pas accès au document d'un autre.
+     * Un document SEULEMENT s'il est joint à une commande de cette organisation ET visible par elle.
+     * Le filtre est dans la requête : changer l'id dans l'URL ne donne pas accès au document d'une autre.
      *
      * @return array<string, mixed>|null
      */
-    public function findPourPartenaire(int $id, int $idPartenaire): ?array
+    public function findPourOrganisation(int $id, int $idOrganisation): ?array
     {
         $ligne = $this->query(
             self::SELECT_INFOS . '
-             JOIN commande c ON c.id_commande = d.id_commande
-             WHERE d.id_document = :id AND c.id_partenaire = :p AND d.visible_partenaire = 1',
-            ['id' => $id, 'p' => $idPartenaire]
+             JOIN commande c    ON c.id_commande = d.id_commande
+             JOIN partenaire cp ON cp.id_partenaire = c.id_partenaire
+             WHERE d.id_document = :id AND cp.id_organisation = :o AND d.visible_partenaire = 1',
+            ['id' => $id, 'o' => $idOrganisation]
         )->fetch();
 
         return $ligne === false ? null : $ligne;

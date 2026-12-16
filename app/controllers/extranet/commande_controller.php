@@ -1,31 +1,32 @@
 <?php
 /**
- * L'Inventaire — Extranet : les commandes du partenaire connecté.
+ * L'Inventaire — Extranet : les commandes de l'organisation du représentant connecté.
  *
- * Un partenaire ne voit et ne crée QUE ses propres commandes : l'id du partenaire vient
- * toujours de la session (partenaire_connecte()), jamais du formulaire ni de l'URL.
+ * Un représentant voit les commandes de SON ORGANISATION (passées par lui ou par un collègue),
+ * jamais celles d'une autre. L'organisation et l'id du représentant viennent toujours de la session
+ * (partenaire_connecte()), jamais du formulaire ni de l'URL.
  * Il voit la quantité confirmée et l'avancement, pas la fiche de fabrication (réponse 13 du client).
  */
 
 declare(strict_types=1);
 
-/** GET ?route=commande.index — mes commandes. */
+/** GET ?route=commande.index — les commandes de mon organisation. */
 function commande_index(): void
 {
     render('extranet/commande/index', [
         'titre'     => 'Mes commandes',
-        'commandes' => (new CommandeModel())->findAllDuPartenaire(partenaire_connecte()['id']),
+        'commandes' => (new CommandeModel())->findAllDeLOrganisation(partenaire_connecte()['id_organisation']),
     ], 'extranet');
 }
 
-/** GET ?route=commande.show&id=N — suivi d'une de mes commandes. */
+/** GET ?route=commande.show&id=N — suivi d'une commande de mon organisation. */
 function commande_show(): void
 {
     $id = saisie_id($_GET, 'id');
     $commande = $id === null ? null
-        : (new CommandeModel())->findDetailDuPartenaire($id, partenaire_connecte()['id']);
+        : (new CommandeModel())->findDetailDeLOrganisation($id, partenaire_connecte()['id_organisation']);
 
-    // 404 (et pas 403) pour la commande d'un autre : on ne révèle même pas qu'elle existe.
+    // 404 (et pas 403) pour la commande d'une autre organisation : on ne révèle même pas qu'elle existe.
     if ($commande === null) {
         afficher_erreur(404, 'Cette commande n\'existe pas.');
     }
@@ -34,7 +35,7 @@ function commande_show(): void
         'titre'     => 'Commande ' . $commande['code_commande'],
         'commande'  => $commande,
         // feature/documents (Nicolas) : documents visibles de cette commande
-        'documents' => (new DocumentModel())->findVisiblesDuPartenaire($id, partenaire_connecte()['id']),
+        'documents' => (new DocumentModel())->findVisiblesDeLOrganisation($id, partenaire_connecte()['id_organisation']),
     ], 'extranet');
 }
 

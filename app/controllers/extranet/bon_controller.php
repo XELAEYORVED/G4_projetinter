@@ -11,13 +11,13 @@ declare(strict_types=1);
 /** Statuts pour lesquels un bon de retrait existe. */
 const BON_STATUTS = ['controlee', 'remise'];
 
-/** GET ?route=bon.show&id=N (N = id de MA commande) */
+/** GET ?route=bon.show&id=N (N = id d'une commande de mon organisation) */
 function bon_show(): void
 {
     $id = saisie_id($_GET, 'id');
     $commandes = new CommandeModel();
-    // Filtre sur le partenaire de la SESSION : la commande d'un autre donne une 404.
-    $commande = $id === null ? null : $commandes->findDetailDuPartenaire($id, partenaire_connecte()['id']);
+    // Filtre sur l'organisation de la SESSION : la commande d'une autre donne une 404.
+    $commande = $id === null ? null : $commandes->findDetailDeLOrganisation($id, partenaire_connecte()['id_organisation']);
     if ($commande === null) {
         afficher_erreur(404, 'Cette commande n\'existe pas.');
     }
