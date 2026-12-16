@@ -42,7 +42,9 @@ Projet interdisciplinaire BAC2 HEH, groupe 4, décembre 2026.
 | **Journal** | historique des connexions et des actions critiques (admin) |
 | **Parc informatique** | inventaire du matériel en lecture seule (admin) |
 
-### Extranet (partenaires, connexion par e-mail)
+### Extranet (représentants des partenaires, compte AD externe)
+
+Chaque représentant voit les commandes de **son organisation** (passées par lui ou par un collègue).
 
 | Module | Ce qu'il permet |
 |---|---|
@@ -68,7 +70,7 @@ Projet interdisciplinaire BAC2 HEH, groupe 4, décembre 2026.
 | `ATL` | Atelier d'assemblage | AD, groupe `GG_ass`, OU `Assemblage` |
 | `RES` | Réserve et coordination | AD, groupe `GG_res`, OU `Reserve` |
 | `ADM` | Administrateur de l'application | AD, groupe `GG_adm`, OU `Admin` |
-| `PAR` | Partenaire | extranet : e-mail + mot de passe haché |
+| `PAR` | Partenaire | extranet : compte AD dans `OU=Externes`, groupe `GG_ext` |
 
 | Action | ACC | ATL | RES | ADM | PAR |
 |---|:-:|:-:|:-:|:-:|:-:|
@@ -180,7 +182,8 @@ Seuls `public_intranet/` et `public_extranet/` sont accessibles par le navigateu
 | `jrolin` | Atelier |
 | `nbailly` | Réserve |
 | `admin.app` | Administrateur |
-| `camille.verhaegen@ludo-campus.test` | Partenaire (extranet) |
+| `cverhaegen`, `lfontaine` | Partenaires de la Ludothèque du campus (extranet) |
+| `hlambert` | Partenaire des Dés Rieurs (extranet) |
 
 Pour remettre les données à zéro : relancer `seed.sql` puis `seed_dev_comptes_locaux.sql`.
 
@@ -212,7 +215,8 @@ En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage,
 | Saisie invalide | validation serveur, formulaire réaffiché avec les erreurs (422) |
 | Vol de session | cookie HttpOnly, Secure en prod, nouvel identifiant à la connexion, déconnexion après 30 min d'inactivité |
 | Force brute | blocage après 5 échecs en 15 min ; même message et même temps de réponse que le compte existe ou non |
-| Mots de passe | AD par **LDAPS** (intranet) ; `password_hash` / `password_verify` (extranet) ; mot de passe vide refusé (bind anonyme) |
+| Mots de passe | AD par **LDAPS** (intranet et extranet) ; mot de passe vide refusé (bind anonyme) ; `password_hash` uniquement en développement |
+| Séparation intranet / extranet | l'extranet n'accepte que `OU=Externes` + `GG_ext`, l'intranet refuse ces comptes ; données filtrées par **organisation** dans la requête SQL (404 sinon) |
 | Fichiers envoyés | taille limitée, extension **et** type réel (`finfo`) vérifiés, téléchargement via un contrôleur uniquement |
 | Traçabilité | journal des connexions et actions critiques, en ajout seul ; raison des refus de l'AD notée sans le mot de passe |
 | Compromission de l'extranet (DMZ) | compte MariaDB à **droits minimaux** : ni modification du stock, ni lecture des comptes, aucune suppression |
