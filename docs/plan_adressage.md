@@ -1,5 +1,7 @@
 # Plan d'adressage : L'Inventaire
 
+> **Première version (14 décembre), remplacée par [`switch/plan_adressage.md`](switch/plan_adressage.md).** Les serveurs SRV-DB, SRV-INTRA, SRV-EXTRA et SRV-BACKUP n'existent pas : une seule VM Linux (SRV-LINUX, 10.20.30.10 et 10.20.30.20) porte l'intranet, l'extranet et la base.
+
 Version du 14 décembre 2026, mise à jour avec `materiel.csv` et `employes.csv`.
 
 ## Principes

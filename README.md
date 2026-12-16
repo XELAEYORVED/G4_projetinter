@@ -120,13 +120,15 @@ Vue                          render('intranet/commande/show', $donnees)   app/vi
 
 | Serveur | IP | Rôle |
 |---|---|---|
-| SRV-AD | 10.20.20.10 | Windows Server : AD `inventaire.lan`, DNS, LDAPS (AD CS) |
-| SRV-DB | 10.20.20.20 | MariaDB 10.11 |
-| SRV-INTRA | 10.20.20.30 | Apache + PHP 8.3 — intranet |
-| SRV-BACKUP | 10.20.20.40 | sauvegardes |
-| SRV-EXTRA | 10.20.30.10 | Apache + PHP 8.3 — extranet, **en DMZ** |
+| SRV-AD (VLAN 20) | 10.20.20.10 | Windows Server : AD `inventaire.lan`, DNS, DHCP, LDAPS (AD CS) |
+| SRV-LINUX (VLAN 30, DMZ) | 10.20.30.10 | Apache + PHP 8.3 — **extranet** |
+| | 10.20.30.20 | Apache + PHP 8.3 — **intranet** |
+| | locale | MariaDB 10.11, joignable seulement depuis la VM (`127.0.0.1`) |
+| PC-ADMIN (VLAN 10) | 10.20.10.50 | Administration et copie des sauvegardes |
 
-Plan d'adressage complet : `docs/plan_adressage.md`.
+Une seule VM AlmaLinux porte les deux sites et la base. Chaque site a **sa propre adresse IP** : le switch filtre par adresse, il ouvre l'intranet aux postes des employés (VLAN 40, 50, 60) et l'extranet aux partenaires (VLAN 80).
+
+Plan d'adressage complet : `docs/switch/plan_adressage.md`.
 
 ---
 
@@ -192,9 +194,9 @@ Guide complet, testé sous AlmaLinux 10 / MariaDB 10.11 : **`docs/installation-s
 
 En résumé :
 1. **Paquet** : `git archive --format=zip --prefix=inventaire/ -o inventaire.zip develop`. `.gitattributes` exclut automatiquement `docs/`, `front/`, `seed_dev_comptes_locaux.sql` et les fichiers de développement.
-2. **SRV-DB** : importer `schema.sql` puis `seed.sql` (**jamais** `seed_dev`), créer deux comptes MariaDB à droits minimaux (`inventaire_intra`, `inventaire_extra`).
-3. **Serveurs web** : DocumentRoot sur `public_intranet/` ou `public_extranet/`, **HTTPS obligatoire**, `env.php` créé à partir de `env.exemple.php` (`APP_ENV=prod`, `AUTH_MODE=ldap`), SELinux (`httpd_can_network_connect_db`, `httpd_can_connect_ldap`), `storage/` accessible en écriture.
-4. **AD** : comptes membres **directs** des groupes `GG_*`, logins identiques à `employe.identifiant`, certificat de l'AC installé sur SRV-INTRA pour le LDAPS.
+2. **Base (sur SRV-LINUX)** : MariaDB limité à `127.0.0.1`, importer `schema.sql` puis `seed.sql` (**jamais** `seed_dev`), créer deux comptes `@'localhost'` à droits minimaux (`inventaire_intra`, `inventaire_extra`).
+3. **Sites web (sur SRV-LINUX)** : **deux copies du code**, `/var/www/intranet` et `/var/www/extranet`, chacune avec son `env.php` (son compte MariaDB). Un VirtualHost par adresse IP : `10.20.30.20` → `public_intranet/`, `10.20.30.10` → `public_extranet/`. **HTTPS obligatoire**, `APP_ENV=prod`, `AUTH_MODE=ldap`, `DB_HOST=localhost`, SELinux (`httpd_can_network_connect_db`, `httpd_can_connect_ldap`), `storage/` accessible en écriture.
+4. **AD** : comptes membres **directs** des groupes `GG_*`, logins identiques à `employe.identifiant`, certificat de l'AC installé sur SRV-LINUX pour le LDAPS.
 5. **Tests après migration** : section 5 du guide.
 
 En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage, les erreurs ne sont jamais affichées (elles vont dans `storage/logs/php_errors.log`).
@@ -265,5 +267,5 @@ En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage,
 | Développement + Scrum Master | intranet, extranet, base de données, intégration |
 | Développement | journal, parc, documents, fiche de fabrication, bon de retrait |
 | Windows Server | Active Directory, DNS, AD CS (LDAPS) |
-| Linux | serveurs AlmaLinux (web, base de données, sauvegarde) |
+| Linux | serveur AlmaLinux (intranet, extranet, base de données) |
 | Réseau | switch, VLAN, plan d'adressage |
