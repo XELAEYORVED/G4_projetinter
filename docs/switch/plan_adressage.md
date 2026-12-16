@@ -1,6 +1,6 @@
 # Plan d'adressage : L'Inventaire
 
-Version du 14 décembre 2026, mise à jour avec `materiel.csv` et `employes.csv`.
+Version du 16 décembre 2026, mise à jour avec `materiel.csv` et `employes.csv`, le DHCP du réseau visiteurs (VLAN 80) et le serveur de sauvegarde.
 
 ## Principes
 
@@ -22,6 +22,7 @@ Tout est branché en câble sur le switch, en réseau local, sans Wi-Fi ni route
 |---|---|---|
 | PC avec machine virtuelle Windows Server | 20 | Active Directory, DNS, DHCP |
 | PC avec serveur Linux | 30 | Base de données, intranet et extranet |
+| PC de sauvegarde (AlmaLinux) | 20 | Sauvegarde de la base, des documents et des configurations du serveur Linux |
 | PC client | 80 | Simule un partenaire qui se connecte depuis l'extérieur |
 | PC d'administration | 10 | Gestion du switch et des serveurs, copie des sauvegardes |
 
@@ -30,13 +31,13 @@ Tout est branché en câble sur le switch, en réseau local, sans Wi-Fi ni route
 | VLAN | Nom | Réseau | Passerelle | DHCP | Usage |
 |---|---|---|---|---|---|
 | 10 | MGMT | 10.20.10.0/24 | 10.20.10.1 | Non | Administration du switch et des serveurs |
-| 20 | SERVEURS | 10.20.20.0/24 | 10.20.20.1 | Non | Windows Server |
+| 20 | SERVEURS | 10.20.20.0/24 | 10.20.20.1 | Non | Windows Server, serveur de sauvegarde |
 | 30 | DMZ | 10.20.30.0/24 | 10.20.30.1 | Non | Serveur Linux |
 | 40 | ACCUEIL | 10.20.40.0/24 | 10.20.40.1 | .100 à .200 | Poste partagé, remise des lots |
 | 50 | ASSEMBLAGE | 10.20.50.0/24 | 10.20.50.1 | .100 à .200 | Postes de préparation, responsable qualité |
 | 60 | RESERVE | 10.20.60.0/24 | 10.20.60.1 | .100 à .200 | Poste de comptage, coordination |
 | 70 | IMPRIMANTES | 10.20.70.0/24 | 10.20.70.1 | Non | Imprimantes |
-| 80 | EXTERNE | 10.20.80.0/24 | 10.20.80.1 | Non | Partenaires, accès depuis l'extérieur |
+| 80 | EXTERNE | 10.20.80.0/24 | 10.20.80.1 | .100 à .200 | Partenaires, accès depuis l'extérieur |
 | 999 | INUTILISE | aucun | aucune | Non | Ports non utilisés, désactivés |
 
 ## Matériel par département
@@ -57,6 +58,7 @@ Les 32 postes reçoivent leur adresse par DHCP. Les 7 imprimantes ont une adress
 | SW-L3 | 10 | 10.20.10.1 | Alcatel | Switch, routage entre VLAN |
 | PC-ADMIN | 10 | 10.20.10.50 | au choix | Poste d'administration |
 | SRV-AD | 20 | 10.20.20.10 | Windows Server (VM) | Active Directory, DNS, DHCP |
+| SRV-BACKUP | 20 | 10.20.20.40 | AlmaLinux | Sauvegardes (PC séparé des serveurs sauvegardés) |
 | SRV-LINUX | 30 | 10.20.30.10 | Linux | Extranet PHP |
 | SRV-LINUX | 30 | 10.20.30.20 | Linux | Intranet PHP (deuxième adresse de la même carte) |
 | PC-CLIENT | 80 | 10.20.80.50 | au choix | Partenaire externe |
@@ -74,7 +76,7 @@ Il n'y a pas de route par défaut : le réseau n'a pas de sortie Internet.
 
 ## DHCP et DNS
 
-- SRV-AD distribue les adresses des VLAN 40, 50 et 60.
+- SRV-AD distribue les adresses des VLAN 40, 50, 60 et 80 (réseau visiteurs simulé).
 - Le switch relaie les demandes DHCP de ces VLAN vers `10.20.20.10`.
 
 | Option | Valeur |
@@ -104,6 +106,9 @@ Tout ce qui n'est pas dans ce tableau est bloqué entre les VLAN.
 | VLAN 40, 50, 60 | Intranet (10.20.30.20) | TCP 443 | Intranet |
 | VLAN 40, 50, 60 | VLAN 70 | TCP 631, 9100 | Impression |
 | VLAN 80 | Extranet (10.20.30.10) | TCP 443 | Suivi des dossiers par les partenaires |
+| VLAN 80 | SRV-AD | TCP/UDP 53 | DNS : trouver l'extranet par son nom (le DHCP passe par le relais du switch) |
+| SRV-BACKUP | SRV-LINUX (10.20.30.10) | TCP 22 | Récupérer la base, les documents et les configurations (SSH, rsync) |
+| SRV-BACKUP | SRV-AD | TCP/UDP 53 ; UDP 123 | DNS et heure |
 | SRV-LINUX | SRV-AD | TCP/UDP 53 ; UDP 123 ; TCP 636 | DNS, heure, connexion avec le compte Active Directory |
 | PC-ADMIN | Tous les VLAN | Tous | Administration et copie des sauvegardes |
 
@@ -123,7 +128,8 @@ Tout ce qui n'est pas dans ce tableau est bloqué entre les VLAN.
 |---|---|---|---|
 | 1/1 | 20 | Non tagué | PC avec la VM Windows Server |
 | 1/2 | 30 | Non tagué | PC avec le serveur Linux |
-| 1/3 à 1/4 | 10 | Non tagué | Administration |
+| 1/3 | 10 | Non tagué | Administration (PC-ADMIN) |
+| 1/4 | 20 | Non tagué | PC de sauvegarde (SRV-BACKUP) |
 | 1/5 à 1/15 | 40 | Non tagué | Accueil : 10 postes, 1 port libre |
 | 1/16 à 1/27 | 50 | Non tagué | Assemblage : 11 postes, 1 port libre |
 | 1/28 à 1/39 | 60 | Non tagué | Réserve : 11 postes, 1 port libre |

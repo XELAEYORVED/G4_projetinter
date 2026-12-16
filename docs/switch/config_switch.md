@@ -1,6 +1,6 @@
 # Configuration du switch : OS6450-P48L
 
-Version du 15 décembre 2026, appliquée sur le switch, avec la sécurisation (étape 8). Les tests restants sont indiqués à l'étape 7.
+Version du 16 décembre 2026, appliquée sur le switch : sécurisation (étape 8), réseau visiteurs et serveur de sauvegarde (étape 9). Les tests restants sont indiqués aux étapes 7 et 9.
 La copie exacte du fichier de configuration du switch est dans [boot.cfg](boot.cfg).
 Syntaxe vérifiée dans le guide CLI officiel AOS 6.7.1 (OmniSwitch 6250/6350/6450). Le switch est en AOS 6.6.5.77.R02, une version un peu plus ancienne : en cas d'erreur, vérifier la commande concernée.
 
@@ -355,6 +355,63 @@ write memory
 copy working certified
 ```
 
+## Étape 9 : réseau visiteurs et serveur de sauvegarde
+
+Ajouté le 16 décembre, après une relecture du référentiel technique.
+
+### Réseau visiteurs (VLAN 80) : DHCP et DNS
+
+Le référentiel demande que les appareils du réseau visiteurs simulé reçoivent leur adresse, leur passerelle et leur DNS par DHCP. SRV-AD a une étendue `10.20.80.100` à `.200` (passerelle `10.20.80.1`, DNS `10.20.20.10`). Le switch relaie les demandes du VLAN 80, et deux règles laissent les partenaires interroger le DNS pour trouver `extranet.inventaire.lan`. Tout le reste vers SRV-AD reste bloqué.
+
+```
+ip helper address 10.20.20.10 vlan 80
+policy condition c_ext_dnst source ip 10.20.80.0 mask 255.255.255.0 destination ip 10.20.20.10 destination tcp port 53
+policy condition c_ext_dnsu source ip 10.20.80.0 mask 255.255.255.0 destination ip 10.20.20.10 destination udp port 53
+policy rule r_ext_dnst precedence 795 condition c_ext_dnst action autorise
+policy rule r_ext_dnsu precedence 790 condition c_ext_dnsu action autorise
+```
+
+Les réponses passent par les règles existantes : `r_retour_ad` (DNS en UDP et offre DHCP de SRV-AD), `r_retour_tcp` (DNS en TCP) et `r_sw_dhcp` (adresse transmise au poste).
+
+### Serveur de sauvegarde (SRV-BACKUP, 10.20.20.40)
+
+Un PC AlmaLinux séparé, dans le VLAN 20, sur le port 1/4 (ancien port libre du VLAN 10). Il va chercher les sauvegardes sur le serveur Linux en SSH : c'est lui qui se connecte, jamais l'inverse, pour qu'un extranet piraté ne puisse pas atteindre les copies. Deux appareils sont acceptés sur le port, au cas où AlmaLinux tourne dans une VM Hyper-V.
+
+```
+vlan 20 port default 1/4
+interfaces 1/4 admin up
+port-security 1/4 maximum 2
+policy condition c_bak_ssh source ip 10.20.20.40 destination ip 10.20.30.10 destination tcp port 22
+policy condition c_bak_dnst source ip 10.20.20.40 destination ip 10.20.20.10 destination tcp port 53
+policy condition c_bak_dnsu source ip 10.20.20.40 destination ip 10.20.20.10 destination udp port 53
+policy condition c_bak_ntp source ip 10.20.20.40 destination ip 10.20.20.10 destination udp port 123
+policy rule r_bak_ssh precedence 680 condition c_bak_ssh action autorise
+policy rule r_bak_dnst precedence 675 condition c_bak_dnst action autorise
+policy rule r_bak_dnsu precedence 670 condition c_bak_dnsu action autorise
+policy rule r_bak_ntp precedence 665 condition c_bak_ntp action autorise
+```
+
+### Port 1/5 : deux appareils
+
+Le port 1/5 (Accueil) accepte deux appareils, pour tester un poste Windows en VM derrière le Mac (mode pont) : le Mac et la VM ont chacun leur adresse MAC.
+
+```
+port-security 1/5 maximum 2
+qos apply
+```
+
+### Tests
+
+| Test | Résultat |
+|---|---|
+| VLAN 80 (port 1/47) : adresse par DHCP | `10.20.80.100` reçue de SRV-AD. Conforme |
+| VLAN 80 : `extranet.inventaire.lan` par le DNS de SRV-AD | `10.20.30.10`. Conforme |
+| VLAN 80 : intranet, LDAP et SMB de SRV-AD, imprimante, SSH du switch | Bloqués. Conforme |
+| VLAN 80 : extranet en HTTPS | Pas de réponse : la règle `r_ext_extra` laisse passer, mais le serveur Linux ne répond pas (route par défaut de la VM). À refaire |
+| SRV-BACKUP | Pas encore testé (PC pas encore branché) |
+
+26 règles ACL en tout. Puis `write memory` et `copy working certified`.
+
 ## Restaurer la configuration
 
 En cas de perte de la configuration, `restaurer_switch.py` renvoie toutes les commandes de ce document par la console.
@@ -375,4 +432,5 @@ python3 restaurer_switch.py --envoyer
 - Les ACL filtrent aussi les paquets envoyés par le switch lui-même. Les règles `r_sw_ping`, `r_sw_dhcp` et `r_sw_ntp` autorisent ses réponses au ping, son relais DHCP et sa mise à l'heure.
 - La sécurité de port est liée aux appareils : en restaurant sur un switch vide, les ports réapprennent les premiers appareils branchés. Seul PC-ADMIN est écrit en dur (port 1/3).
 - AOS 6.6.5 n'accepte qu'une clé SSH DSA de 512 bits, trop faible. Mesure recommandée : mise à jour d'AOS par l'administrateur du matériel. En attendant, le SSH est réservé à PC-ADMIN par les ACL.
+- Les partenaires (VLAN 80) peuvent interroger le DNS de SRV-AD et donc découvrir les noms internes (`srv-ad`, `intranet`…). Ils ne peuvent joindre aucune de ces machines. Mesure possible : une stratégie DNS sur SRV-AD qui ne répond au VLAN 80 que pour `extranet.inventaire.lan`.
 - Le switch ne suit pas les connexions. Le retour TCP est reconnu par `established` (drapeaux ACK ou RST), et le retour UDP par le port source du serveur AD.

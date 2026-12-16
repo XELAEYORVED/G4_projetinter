@@ -4,7 +4,7 @@ Chaque entrée suit le même modèle : **choix**, **problème**, **résolution**
 
 Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switch](config_switch.md), [journal IA](journal_ia.md), [schéma réseau](schema_reseau.md), [configuration finale exportée](config_finale_switch.txt), [résultats des tests](resultats_tests.md), [copie exacte de la configuration](boot.cfg).
 
-## État au 15 décembre 2026
+## État au 16 décembre 2026
 
 | Étape | État |
 |---|---|
@@ -12,12 +12,13 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Plan d'adressage | Fait |
 | VLAN et ports | Fait, vérifié, enregistré et certifié |
 | Adresses IP et routage | Fait, testé depuis les VLAN 10, 40, 50, 60 et 80 |
-| Relais DHCP | Fait, testé dans les VLAN 40, 50 et 60 |
+| Relais DHCP | Fait, testé dans les VLAN 40, 50, 60 et 80 (VLAN 80 depuis le 16/12) |
 | Accès administrateur sécurisé | Fait : mot de passe d'usine changé, SSH testé |
 | Redémarrage | Testé, la configuration revient seule. Horloge réglée par NTP depuis le 15/12 |
 | ACL | Actives, enregistrées et certifiées. Testées le 15/12 depuis chaque VLAN (entrée 20). Reste : flux de SRV-LINUX vers SRV-AD, accès de PC-ADMIN à SRV-LINUX |
-| Schéma réseau et export de la configuration | Fait : `schema_reseau.md`, `config_finale_switch.txt` et copie exacte `boot.cfg` |
+| Schéma réseau et export de la configuration | Fait : `schema_reseau.md`, `config_finale_switch.txt` et copie exacte `boot.cfg` (état du 15/12, à refaire avec l'étape 9) |
 | Sécurisation | Faite, testée, enregistrée et certifiée (entrée 21). Hors champ : mise à jour d'AOS |
+| Réseau visiteurs et SRV-BACKUP | Appliqués et enregistrés (entrée 22). VLAN 80 testé sauf l'extranet ; SRV-BACKUP pas encore branché |
 
 ## Lundi 14 décembre 2026
 
@@ -202,6 +203,23 @@ Tous les résultats sont conformes à l'attendu. Les compteurs confirment les r�
   - Sécurité de port activée avec la nouvelle syntaxe (`admin-status enable`) : un appareil par port (deux pour les serveurs Hyper-V). Avec `no-aging` et `learn-as-static`, les appareils retenus sont gardés et enregistrés dans la configuration. PC-ADMIN est attaché au port 1/3. Test : le Mac, retenu sur le port 1/5, est refusé sur le port 1/6 du même VLAN (pas d'adresse, pas d'accès). Ses entrées de test ont ensuite été retirées des ports 1/5 et 1/6.
   - Configuration enregistrée et certifiée (`CERTIFIED`, `SYNCHRONIZED`). Le fichier `/flash/working/boot.cfg` a été copié en SFTP avec `pscp -sftp` (le switch refuse le mode `scp`). Copie de 12 195 octets, la taille indiquée par `ls` sur le switch, et identique à `show configuration snapshot all`. Elle est dans `boot.cfg`, et l'export texte `config_finale_switch.txt` a été mis à jour.
   - Restent dans l'audit : la clé SSH DSA de 512 bits, qui demande une mise à jour d'AOS, et le fait que le changement d'un poste demande maintenant de retirer l'ancien appareil du port (`port-security 1/x no mac`).
+
+## Mercredi 16 décembre 2026
+
+### 22. Réseau visiteurs en DHCP et serveur de sauvegarde
+
+- **Choix :** relire le projet avec le référentiel technique commun. Il demande le DHCP (adresse, masque, passerelle, DNS) pour le réseau visiteurs simulé : le VLAN 80 passe donc en DHCP, avec le DNS de SRV-AD pour trouver l'extranet par son nom. Un PC de sauvegarde AlmaLinux séparé est ajouté dans le VLAN 20 (10.20.20.40, port 1/4) : c'est lui qui va chercher les copies sur le serveur Linux en SSH, pour qu'un extranet piraté ne puisse pas les atteindre. Les ACL restent une règle par flux : sur ce switch, elles sont appliquées par le matériel et leur nombre ne ralentit pas le trafic.
+- **Problème :**
+  - Le VLAN 80 était en adresse fixe, sans relais DHCP ni accès au DNS.
+  - Le port 1/4 était un port libre du VLAN 10, désactivé.
+  - Pour tester un poste Windows en VM derrière le Mac (mode pont), la sécurité de port du port 1/5 n'acceptait qu'un appareil.
+  - Au test du VLAN 80, l'extranet ne répondait pas, alors que la règle `r_ext_extra` laissait passer les paquets.
+- **Résolution :**
+  - Relais DHCP du VLAN 80 vers SRV-AD et deux règles DNS (`r_ext_dnst`, `r_ext_dnsu`). L'étendue `10.20.80.0` a été créée sur SRV-AD. Test sur le port 1/47 : adresse `10.20.80.100` reçue, `extranet.inventaire.lan` résolu en `10.20.30.10`, intranet, LDAP, SMB, imprimante et SSH du switch toujours bloqués.
+  - Port 1/4 passé dans le VLAN 20 et rallumé, deux appareils maximum, quatre règles pour SRV-BACKUP (SSH vers le serveur Linux, DNS et heure vers SRV-AD). Pas encore testé : le PC n'est pas branché.
+  - Port 1/5 passé à deux appareils, sur demande, et enregistré.
+  - L'extranet ne répondait pas : le switch joignait la VM Linux (même réseau), mais ni PC-ADMIN ni le VLAN 80 n'y arrivaient, ping et SSH compris. Même symptôme que la veille, quand la VM avait une mauvaise route par défaut. À vérifier sur la VM, puis refaire le test.
+  - 26 règles ACL. Configuration enregistrée et certifiée (`CERTIFIED`, `SYNCHRONIZED`). Détail à l'étape 9 de `config_switch.md`.
 
 ## Modèle d'entrée
 
