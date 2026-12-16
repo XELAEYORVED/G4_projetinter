@@ -4,7 +4,16 @@ Application web de **gestion du stock de pièces de jeux de société et des com
 un **intranet** pour les employés (accueil, atelier d'assemblage, réserve, administration)
 et un **extranet** pour les partenaires (associations, équipes du campus) qui demandent des boîtes.
 
-Projet interdisciplinaire BAC2 HEH, groupe 4, décembre 2026.
+Projet interdisciplinaire BAC2 HEH, groupe 4, décembre 2026 :
+Devroye Alexandre, Nauts Nicolas, Keyaert Aurélien, Degand Edouard, Huvenne Tom.
+
+| | |
+|---|---|
+| **Langage** | PHP 8.3, sans framework, architecture MVC |
+| **Base de données** | MariaDB 10.11 (MySQL 8 en local) |
+| **Authentification** | Active Directory `inventaire.lan` par LDAPS |
+| **Serveur** | AlmaLinux 10, Apache, HTTPS |
+| **Front** | Tailwind CSS compilé, servi en local |
 
 ---
 
@@ -266,10 +275,10 @@ En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage,
 
 ## 11. Équipe
 
-| Domaine | Responsabilité |
-|---|---|
-| Développement + Scrum Master | intranet, extranet, base de données, intégration |
-| Développement | journal, parc, documents, fiche de fabrication, bon de retrait |
-| Windows Server | Active Directory, DNS, AD CS (LDAPS) |
-| Linux | serveur AlmaLinux (intranet, extranet, base de données) |
-| Réseau | switch, VLAN, plan d'adressage |
+| Membre | Domaine | Responsabilité |
+|---|---|---|
+| **Devroye Alexandre** | Développement, Scrum Master | intranet, extranet, base de données, intégration |
+| **Nauts Nicolas** | Développement, réseau | journal, parc, documents, fiche de fabrication, bon de retrait ; switch, VLAN, plan d'adressage |
+| **Keyaert Aurélien** | Windows Server | Active Directory, DNS, AD CS (LDAPS) |
+| **Degand Edouard** | Linux | serveur AlmaLinux (intranet, extranet, base de données) |
+| **Huvenne Tom** | Linux | serveur AlmaLinux (intranet, extranet, base de données) |
