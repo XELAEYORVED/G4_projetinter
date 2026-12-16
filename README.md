@@ -154,7 +154,8 @@ app/
   views/           layouts/, partials/, intranet/, extranet/, impression/, erreurs/
 public_intranet/   DocumentRoot de l'intranet : index.php + assets/
 public_extranet/   DocumentRoot de l'extranet : index.php + assets/
-database/          schema.sql, seed.sql, seed_dev_comptes_locaux.sql (dev uniquement)
+database/          schema.sql, seed.sql, seed_dev_comptes_locaux.sql (dev uniquement),
+                   migration_*.sql (bases déjà installées sur le serveur)
 storage/logs/      journal d'erreurs PHP (non versionné)
 front/             sources Tailwind (compilées dans public_*/assets/)
 docs/              conception, diagrammes, guides

@@ -120,7 +120,7 @@ CREATE TABLE organisation (
 
 -- PARTENAIRE (id_partenaire, identifiant, prenom, nom, email, mot_de_passe_hash,
 --             telephone?, actif, cree_le, #id_organisation)
--- Représentant d'une organisation. Compte AD dans OU=Externe (groupe GG_externe) :
+-- Représentant d'une organisation. Compte AD dans OU=_Externe (groupe GG_externe) :
 -- identifiant = sAMAccountName. mot_de_passe_hash ne sert qu'en AUTH_MODE=local (développement).
 CREATE TABLE partenaire (
     id_partenaire       INT UNSIGNED NOT NULL AUTO_INCREMENT,
