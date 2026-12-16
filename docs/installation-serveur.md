@@ -66,7 +66,7 @@ Sur la VM elle-même, la console Hyper-V suffit pour tout le reste.
 | 4 | **SELinux** bloque Apache vers MariaDB / l'AD | Erreur 500, `Permission denied` / `SQLSTATE[HY000] [2002]` | `setsebool -P httpd_can_network_connect_db on` (+ `httpd_can_connect_ldap on` : l'AD sert aux deux sites) |
 | 5 | `storage/` pas inscriptible | En prod l'erreur est **masquée** et le journal d'erreurs ne s'écrit pas → impossible de déboguer | Propriétaire `apache` + contexte SELinux `httpd_sys_rw_content_t` |
 | 6 | Compte MariaDB extranet **sans `LOCK TABLES`** | Tout marche… sauf **« Demander une série »** → 500 (`SELECT with locking clause command denied`) | Voir les droits exacts en section 1 (testé) |
-| 7 | Représentants partenaires absents de l'AD, ou flux DMZ → AD fermé | « Identifiant ou mot de passe incorrect » sur l'extranet | Comptes dans `OU=Externe` + `GG_externe`, `AUTH_MODE = ldap` dans l'`env.php` de l'extranet, migration appliquée (section 4) |
+| 7 | Représentants partenaires absents de l'AD, ou flux DMZ → AD fermé | « Identifiant ou mot de passe incorrect » sur l'extranet | Comptes dans `OU=_Externe` + `GG_externe`, `AUTH_MODE = ldap` dans l'`env.php` de l'extranet, migration appliquée (section 4) |
 | 8 | Employés AD mal placés | « Identifiants incorrects » alors que le mot de passe AD est bon | Login AD = colonne `identifiant`, membre direct de `GG_acc` / `GG_ass` / `GG_res` / `GG_adm`, rangé dans la bonne OU (section 3) |
 | 9 | Limite d'envoi de PHP (**2 Mo** par défaut sur AlmaLinux) | Un document de 3 à 10 Mo est refusé (« fichier trop volumineux ») alors que l'appli accepte 10 Mo | `upload_max_filesize = 10M`, `post_max_size = 12M` (section 2) |
 
@@ -243,10 +243,15 @@ L'application **ne crée pas** les employés : elle vérifie le mot de passe aup
 |---|---|
 | Login AD (sAMAccountName) | = colonne `employe.identifiant` (ex. `nbailly`, `admin.app`) → liste dans `comptes_ad.csv` |
 | Groupe global → rôle | `GG_acc` (ACC), `GG_ass` (ATL), `GG_res` (RES), **`GG_adm` (ADM, à créer)** — l'utilisateur doit en être **membre direct** |
-| OU → département | `OU=Accueil`, `OU=Assemblage`, `OU=Reserve`, `OU=Admin` (directement sous `DC=inventaire,DC=lan` ; une sous-OU fonctionne aussi) |
+| OU → département | `OU=_Accueil`, `OU=_Assemblage`, `OU=_Reserve`, `OU=_Admin` (directement sous `DC=inventaire,DC=lan` ; une sous-OU fonctionne aussi) |
 | Groupes locaux `GL_*` | **ignorés par l'appli** (AGDLP : ils servent aux droits sur les partages de fichiers) |
-| `admin.app` | rangé dans `OU=Admin`, membre de `GG_adm` |
+| `admin.app` | rangé dans `OU=_Admin`, membre de `GG_adm` |
 | LDAPS | `ldaps://srv-ad.inventaire.lan:636` → le **certificat de l'AC de l'AD** doit être approuvé par la VM, et le nom `srv-ad.inventaire.lan` doit se résoudre (DNS = 10.20.20.10) |
+
+**Base installée avant le renommage des OU** (préfixe `_`, 16/12) : mettre à jour `departement.ou_ad`, sinon les employés sont refusés (« fiche, groupe ou OU de l'application manquant ») :
+```bash
+mariadb -u root -p inventaire < /var/www/intranet/database/migration_ou_ad_prefixe.sql
+```
 
 Installer le certificat de l'AC sur la VM :
 ```bash
@@ -272,12 +277,12 @@ Les représentants des organisations partenaires se connectent **aussi avec un c
 
 | Condition | Valeur attendue |
 |---|---|
-| OU | `OU=Externe,DC=inventaire,DC=lan` (une sous-OU fonctionne aussi) |
+| OU | `OU=_Externe,DC=inventaire,DC=lan` (une sous-OU fonctionne aussi) |
 | Groupe | `GG_externe`, membre **direct**. Aucun groupe du personnel (`GG_acc/ass/res/adm`) ni `GL_*` |
 | Login AD | = colonne `partenaire.identifiant` : `cverhaegen`, `lfontaine` (Ludothèque du campus), `hlambert` (Les Dés Rieurs), `imoreau` (BDE, désactivée dans l'appli) |
 | Mot de passe | « Changer au prochain logon » **décoché** (sinon refus `data 773`) |
 
-L'extranet exige `OU=Externe` **et** `GG_externe` ; l'intranet refuse tout compte de cette OU ou de ce groupe. L'organisation vient de la base (`partenaire.id_organisation`), pas de l'AD.
+L'extranet exige `OU=_Externe` **et** `GG_externe` ; l'intranet refuse tout compte de cette OU ou de ce groupe. L'organisation vient de la base (`partenaire.id_organisation`), pas de l'AD.
 
 **Sur la VM** : l'intranet et l'extranet sont sur la **même VM**, donc le certificat de l'AC, `TLS_CACERT`, la résolution de `srv-ad.inventaire.lan`, `httpd_can_connect_ldap` et l'accès du switch vers SRV-AD en **TCP 636** (section 3) servent **aux deux sites**. Il reste seulement :
 1. dans **`/var/www/extranet/app/config/env.php`** : `'AUTH_MODE' => 'ldap'` et la même `LDAP_URI` que l'intranet ;
@@ -321,7 +326,7 @@ Test : se connecter sur l'extranet avec `cverhaegen`, puis `lfontaine` → les d
 | `[auth_ldap] … data 773` | `Get-ADUser <login> -Properties pwdLastSet` | Mot de passe **à changer à la première connexion** (`ChangePasswordAtLogon`) |
 | `[auth_ldap] … data 533` / `775` | — | Compte désactivé / verrouillé dans l'AD |
 | `[auth] … fiche, groupe ou OU de l'application manquant` | section 3 | Mot de passe AD bon, mais login absent de `employe`, pas membre direct d'un `GG_`, ou hors des 4 OU |
-| `[auth] … refusé sur l'extranet : compte hors de OU=Externe ou du groupe GG_externe` | section 4 | Compte AD d'un employé utilisé sur l'extranet, ou représentant mal rangé / pas dans `GG_externe` |
+| `[auth] … refusé sur l'extranet : compte hors de OU=_Externe ou du groupe GG_externe` | section 4 | Compte AD d'un employé utilisé sur l'extranet, ou représentant mal rangé / pas dans `GG_externe` |
 | `[auth] … refusé sur l'intranet : compte externe` | section 4 | Un représentant essaie l'intranet : refus **normal** |
 | `[auth] … aucune fiche partenaire` | section 4 | Compte AD externe correct, mais login absent de `partenaire.identifiant` (migration non appliquée ?) |
 | Retour permanent au login | barre d'adresse | Site ouvert en `http://` au lieu de `https://` |

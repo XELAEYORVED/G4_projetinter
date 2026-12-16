@@ -436,9 +436,9 @@ def mvc():
         ("views/intranet/<module>/*.php", "m"), ("views/extranet/<module>/*.php", "m"),
         ("views/layouts/  (gabarits)", "m"), ("Tailwind (CSS compilé, servi en local) · e() partout", "i")],
         titre_fond="#b26b00", bord="#b26b00", fond="#fff8ec")
-    cadre(s, "SQL", 1810, 250, 180, 90, "MariaDB 10.11", [("SRV-DB 10.20.20.20", "m"), ("fichiers en LONGBLOB", "i")],
+    cadre(s, "SQL", 1810, 250, 180, 90, "MariaDB 10.11", [("localhost (SRV-LINUX)", "m"), ("fichiers en LONGBLOB", "i")],
           titre_fond="#455a64", bord="#455a64", fond="#ffffff")
-    cadre(s, "AD", 850, 660, 250, 95, "Active Directory", [("LDAPS — auth_ldap()", "m"), ("personnel : groupe → rôle, OU → dépt", "i"), ("externes : OU=Externe + GG_externe", "i")],
+    cadre(s, "AD", 850, 660, 250, 95, "Active Directory", [("LDAPS — auth_ldap()", "m"), ("personnel : groupe → rôle, OU → dépt", "i"), ("externes : OU=_Externe + GG_externe", "i")],
           titre_fond="#455a64", bord="#455a64", fond="#ffffff")
     cadre(s, "STOCK", 1100, 660, 230, 80, "storage/logs/", [("erreurs PHP (détail)", "i"), ("jamais affichées en prod", "i")],
           titre_fond="#455a64", bord="#455a64", fond="#ffffff")

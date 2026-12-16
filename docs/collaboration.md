@@ -15,10 +15,10 @@ Projet HEH BAC2, équipe de 4, semaine du 14 au 18/12/2026 (démo **vendredi 18*
 |---|---|---|
 | Pour qui | employés : accueil (`ACC`), atelier (`ATL`), réserve (`RES`), admin (`ADM`) | partenaires (associations) |
 | Dossier web | `public_intranet/` | `public_extranet/` |
-| Connexion | Active Directory `inventaire.lan` (LDAPS) ; en dev : table `compte_local` | e-mail + mot de passe (`password_hash`) |
-| Serveur prod | SRV-INTRA 10.20.20.30 | SRV-EXTRA 10.20.30.10 (DMZ) |
+| Connexion | Active Directory `inventaire.lan` (LDAPS) ; en dev : table `compte_local` | Active Directory (LDAPS), compte dans `OU=_Externe` + `GG_externe` ; en dev : `partenaire.mot_de_passe_hash` |
+| Serveur prod | SRV-LINUX, IP 10.20.30.20 | SRV-LINUX, IP 10.20.30.10 (DMZ) |
 
-Base MySQL commune : SRV-DB 10.20.20.20. Serveurs **AlmaLinux 10** (Apache + PHP 8.3).
+Une seule VM **AlmaLinux 10** (Apache + PHP 8.3) : SRV-LINUX, avec la base MariaDB locale commune (deux comptes à droits différents).
 
 **Documents de référence** (dans `docs/`) : `cdcinventaire.md` (cahier des charges), `reponses_client.md` (réponses du client — **elles priment**), `conception.md` (MCD, MLD, MVC, classes), `navigation.md` (pages + **matrice des droits**), `plan_adressage.md`.
 
