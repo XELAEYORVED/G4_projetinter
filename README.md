@@ -279,7 +279,7 @@ En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage,
 
 | Membre | Domaine | Responsabilité |
 |---|---|---|
-| **Devroye Alexandre** | Développement, Scrum Master | intranet, extranet, base de données, intégration |
+| **Devroye Alexandre** | Développement | intranet, extranet, base de données, intégration |
 | **Nauts Nicolas** | Développement, réseau | journal, parc, documents, fiche de fabrication, bon de retrait ; switch, VLAN, plan d'adressage |
 | **Keyaert Aurélien** | Windows Server | Active Directory, DNS, AD CS (LDAPS) |
 | **Degand Edouard** | Linux | serveur AlmaLinux (intranet, extranet, base de données) |
