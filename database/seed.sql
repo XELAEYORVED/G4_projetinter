@@ -23,6 +23,7 @@ TRUNCATE TABLE composition_modele;
 TRUNCATE TABLE element;
 TRUNCATE TABLE modele;
 TRUNCATE TABLE partenaire;
+TRUNCATE TABLE organisation;
 TRUNCATE TABLE materiel;
 TRUNCATE TABLE compte_local;
 TRUNCATE TABLE employe;
@@ -207,14 +208,28 @@ FROM (
 JOIN modele m   ON m.code_modele = c.modele
 JOIN element el ON el.code_element = c.element;
 -- ---------------------------------------------------------------------
--- Partenaires (fictifs). Le mot de passe '!' ne correspond à aucun hash :
--- le compte ne peut pas se connecter tant que seed_dev_comptes_locaux.sql ne l'a pas remplacé.
+-- Organisations clientes et leurs représentants (fictifs).
+-- Chaque représentant a un compte AD dans OU=Externes (groupe GG_ext), login = identifiant.
+-- La Ludothèque a DEUX représentants : ils voient les mêmes commandes (droits par organisation).
+-- Le mot de passe '!' ne correspond à aucun hash : sans AD, le compte ne peut pas se connecter
+-- tant que seed_dev_comptes_locaux.sql ne l'a pas remplacé.
 -- ---------------------------------------------------------------------
-INSERT INTO partenaire (organisation, prenom, nom, email, mot_de_passe_hash, telephone, actif, cree_le) VALUES
-    ('Ludothèque du campus',       'Camille', 'Verhaegen', 'camille.verhaegen@ludo-campus.test', '!', '065 00 00 01', 1, CURDATE() - INTERVAL 60 DAY),
-    ('Association Les Dés Rieurs', 'Hugo',    'Lambert',   'hugo.lambert@desrieurs.test',        '!', NULL,           1, CURDATE() - INTERVAL 45 DAY),
-    ('BDE Informatique',           'Inès',    'Moreau',    'ines.moreau@bde-info.test',          '!', '065 00 00 03', 0, CURDATE() - INTERVAL 30 DAY);
--- Le BDE est désactivé (actif = 0) : sert à tester le refus de connexion d'un compte inactif.
+INSERT INTO organisation (nom) VALUES
+    ('Ludothèque du campus'),
+    ('Association Les Dés Rieurs'),
+    ('BDE Informatique');
+
+INSERT INTO partenaire (identifiant, prenom, nom, email, mot_de_passe_hash, telephone, actif, cree_le, id_organisation)
+SELECT p.identifiant, p.prenom, p.nom, p.email, '!', p.telephone, p.actif, CURDATE() - INTERVAL p.jours DAY, o.id_organisation
+FROM (
+    SELECT 'cverhaegen' AS identifiant, 'Camille' AS prenom, 'Verhaegen' AS nom, 'camille.verhaegen@ludo-campus.test' AS email,
+           '065 00 00 01' AS telephone, 1 AS actif, 60 AS jours, 'Ludothèque du campus' AS orga
+    UNION ALL SELECT 'lfontaine', 'Lucie', 'Fontaine', 'lucie.fontaine@ludo-campus.test', NULL,           1, 20, 'Ludothèque du campus'
+    UNION ALL SELECT 'hlambert',  'Hugo',  'Lambert',  'hugo.lambert@desrieurs.test',     NULL,           1, 45, 'Association Les Dés Rieurs'
+    UNION ALL SELECT 'imoreau',   'Inès',  'Moreau',   'ines.moreau@bde-info.test',       '065 00 00 03', 0, 30, 'BDE Informatique'
+) AS p
+JOIN organisation o ON o.nom = p.orga;
+-- Inès (BDE) est désactivée (actif = 0) : sert à tester le refus de connexion d'un compte inactif.
 
 -- ---------------------------------------------------------------------
 -- Commandes : une par statut, pour tester tout le cycle de vie
@@ -234,7 +249,7 @@ FROM (
            20 AS j_demande, 18 AS j_validation, 5 AS j_remise,
            'camille.verhaegen@ludo-campus.test' AS email, 'MOD-01' AS modele, 'EMP-014' AS valid, 'EMP-001' AS remet
     UNION ALL SELECT 'CMD-2026-0002', 5,  5,    'controlee',      10, 8,    NULL, 'hugo.lambert@desrieurs.test',        'MOD-02', 'EMP-014', NULL
-    UNION ALL SELECT 'CMD-2026-0003', 8,  6,    'en_preparation',  6, 4,    NULL, 'camille.verhaegen@ludo-campus.test', 'MOD-04', 'EMP-021', NULL
+    UNION ALL SELECT 'CMD-2026-0003', 8,  6,    'en_preparation',  6, 4,    NULL, 'lucie.fontaine@ludo-campus.test',    'MOD-04', 'EMP-021', NULL
     UNION ALL SELECT 'CMD-2026-0004', 12, 12,   'validee',         3, 1,    NULL, 'hugo.lambert@desrieurs.test',        'MOD-03', 'EMP-014', NULL
     UNION ALL SELECT 'CMD-2026-0005', 15, NULL, 'demandee',        1, NULL, NULL, 'camille.verhaegen@ludo-campus.test', 'MOD-01', NULL,      NULL
     UNION ALL SELECT 'CMD-2026-0006', 4,  NULL, 'annulee',        15, NULL, NULL, 'ines.moreau@bde-info.test',          'MOD-02', NULL,      NULL
