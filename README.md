@@ -174,12 +174,12 @@ Seuls `public_intranet/` et `public_extranet/` sont accessibles par le navigateu
    ```
 2. Créer la base et les données de test :
    ```bash
-   MYSQL="/Applications/MAMP/Library/bin/mysql80/bin/mysql -uroot -proot -S /Applications/MAMP/tmp/mysql/mysql.sock"
-   $MYSQL < database/schema.sql
-   $MYSQL < database/seed.sql
-   $MYSQL < database/seed_dev_comptes_locaux.sql
+   my() { /Applications/MAMP/Library/bin/mysql80/bin/mysql -uroot -proot -S /Applications/MAMP/tmp/mysql/mysql.sock "$@"; }
+   my < database/schema.sql
+   my < database/seed.sql
+   my < database/seed_dev_comptes_locaux.sql
    ```
-   (sous zsh, lancer les commandes séparément si `$MYSQL` n'est pas découpé)
+   (une fonction plutôt qu'une variable : zsh ne découpe pas `$MYSQL` en plusieurs mots)
 3. Pas besoin d'`env.php` en local : les valeurs par défaut de `config.php` correspondent à MAMP (`dev`, connexion `local`, base `inventaire`, root/root).
 4. Ouvrir :
    - intranet : <http://localhost:8888/G4_projetinter/public_intranet/>
@@ -268,8 +268,10 @@ En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage,
 | `docs/navigation.md` | rôles, pages, matrice complète des droits |
 | `docs/collaboration.md` | répartition des fonctionnalités et avancement |
 | `docs/installation-serveur.md` | mise en production, pièges, tests, dépannage |
-| `docs/plan_adressage.md` | plan IP |
-| `docs/window_server.md`, `docs/switch/` | Windows Server / AD, configuration réseau |
+| `docs/window_server.md`, `docs/user_create.ps1` | Windows Server / AD, script de création des comptes |
+| `docs/switch/` | configuration du switch, plan d'adressage, schéma réseau, tests, cahier de bord |
+| `docs/csv/` | données de départ fournies par le client (pièces, modèles, employés, matériel) |
+| `docs/journal_ia_nicolas.md`, `docs/switch/journal_ia.md` | journaux d'utilisation de l'IA |
 
 ---
 
