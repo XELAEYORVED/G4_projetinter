@@ -1,10 +1,10 @@
 <?php
-/** Mes commandes (extranet). Variables : $commandes. */
+/** Les commandes de mon organisation (extranet). Variables : $commandes. */
 ?>
 <div class="page-header anim-entree justify-between">
     <div>
         <h1 class="page-title">Mes commandes</h1>
-        <p class="page-sub">Suivez l'avancement de vos séries.</p>
+        <p class="page-sub">Les séries de <?= e(partenaire_connecte()['organisation']) ?>, passées par vous ou un collègue.</p>
     </div>
     <a class="btn btn-primary" href="<?= e(url('commande.create')) ?>"><?= icone('plus') ?>Demander une série</a>
 </div>
@@ -27,6 +27,7 @@
                 <th scope="col" class="text-right">Boîtes demandées</th>
                 <th scope="col" class="text-right">Boîtes confirmées</th>
                 <th scope="col">Demandée le</th>
+                <th scope="col">Demandée par</th>
                 <th scope="col">Statut</th>
             </tr>
             </thead>
@@ -39,6 +40,7 @@
                     <td class="text-right tabular-nums"><?= e($c['nb_boites_demandees']) ?></td>
                     <td class="text-right tabular-nums"><?= $c['nb_boites_validees'] === null ? '<span class="text-muted">—</span>' : e($c['nb_boites_validees']) ?></td>
                     <td class="text-muted"><?= e(date_fr($c['date_demande'])) ?></td>
+                    <td class="text-muted"><?= e($c['partenaire_prenom'] . ' ' . $c['partenaire_nom']) ?></td>
                     <td><span class="badge badge-<?= e($couleur) ?>"><?= e($libelle) ?></span></td>
                 </tr>
             <?php endforeach; ?>

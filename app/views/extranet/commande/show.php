@@ -63,6 +63,9 @@ $position = array_search($commande['statut'], $ordre, true);   // false si annul
             <dt>Demandée le</dt>
             <dd><?= e(date_heure_fr($commande['date_demande'])) ?></dd>
 
+            <dt>Demandée par</dt>
+            <dd><?= e($commande['partenaire_prenom'] . ' ' . $commande['partenaire_nom']) ?></dd>
+
             <?php if ($commande['date_validation'] !== null): ?>
                 <dt>Confirmée le</dt>
                 <dd><?= e(date_heure_fr($commande['date_validation'])) ?></dd>
