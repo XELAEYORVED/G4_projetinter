@@ -27,4 +27,5 @@ return [
     // Contrôleur de domaine (intranet ET extranet : employés et représentants partenaires).
     // LDAPS : le certificat de l'AC doit être installé sur la VM.
     'LDAP_URI' => 'ldaps://srv-ad.inventaire.lan:636',
+    'LDAP_OU_EXTERNES' => 'OU=_Externe,DC=inventaire,DC=lan',
 ];

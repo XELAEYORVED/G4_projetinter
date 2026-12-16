@@ -44,10 +44,10 @@ INSERT INTO role (code_role, libelle, groupe_ad) VALUES
 -- Départements : l'OU AD où est rangé l'utilisateur donne le département
 -- ---------------------------------------------------------------------
 INSERT INTO departement (code_departement, libelle, ou_ad) VALUES
-    ('ACC', 'Accueil et remises',      'OU=Accueil,DC=inventaire,DC=lan'),
-    ('ATL', 'Assemblage',              'OU=Assemblage,DC=inventaire,DC=lan'),
-    ('RES', 'Réserve et coordination', 'OU=Reserve,DC=inventaire,DC=lan'),
-    ('ADM', 'Administration',          'OU=Admin,DC=inventaire,DC=lan');
+    ('ACC', 'Accueil et remises',      'OU=_Accueil,DC=inventaire,DC=lan'),
+    ('ATL', 'Assemblage',              'OU=_Assemblage,DC=inventaire,DC=lan'),
+    ('RES', 'Réserve et coordination', 'OU=_Reserve,DC=inventaire,DC=lan'),
+    ('ADM', 'Administration',          'OU=_Admin,DC=inventaire,DC=lan');
 
 -- ---------------------------------------------------------------------
 -- Employés (employes.csv) : le rôle suit le département ; identifiant = identifiant_suggere
