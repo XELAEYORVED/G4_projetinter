@@ -47,6 +47,6 @@ INSERT INTO partenaire (identifiant, prenom, nom, email, mot_de_passe_hash, tele
 SELECT 'lfontaine', 'Lucie', 'Fontaine', 'lucie.fontaine@ludo-campus.test', '!', NULL, 1, NOW(), id_organisation
 FROM organisation WHERE nom = 'Ludothèque du campus';
 
--- 5. Droits du compte de l'extranet : lecture de la nouvelle table (serveur de base uniquement ;
+-- 5. Droits du compte de l'extranet : lecture de la nouvelle table (sur la VM uniquement ;
 --    en local, ce compte n'existe pas : l'erreur sur cette dernière ligne est sans effet)
-GRANT SELECT ON inventaire.organisation TO 'inventaire_extra'@'10.20.30.10';
+GRANT SELECT ON inventaire.organisation TO 'inventaire_extra'@'localhost';
