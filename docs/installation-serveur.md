@@ -248,6 +248,11 @@ L'application **ne crée pas** les employés : elle vérifie le mot de passe aup
 | `admin.app` | rangé dans `OU=_Admin`, membre de `GG_adm` |
 | LDAPS | `ldaps://srv-ad.inventaire.lan:636` → le **certificat de l'AC de l'AD** doit être approuvé par la VM, et le nom `srv-ad.inventaire.lan` doit se résoudre (DNS = 10.20.20.10) |
 
+**Base installée avant le renommage des OU** (préfixe `_`, 16/12) : mettre à jour `departement.ou_ad`, sinon les employés sont refusés (« fiche, groupe ou OU de l'application manquant ») :
+```bash
+mariadb -u root -p inventaire < /var/www/intranet/database/migration_ou_ad_prefixe.sql
+```
+
 Installer le certificat de l'AC sur la VM :
 ```bash
 sudo cp ca-inventaire.crt /etc/pki/ca-trust/source/anchors/ && sudo update-ca-trust

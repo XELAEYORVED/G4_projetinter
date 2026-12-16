@@ -9,7 +9,7 @@
 -- Ce qui change :
 --   1. nouvelle table organisation (les droits de l'extranet se donnent par organisation) ;
 --   2. partenaire.organisation (texte) devient une clé étrangère id_organisation ;
---   3. partenaire.identifiant = login AD (sAMAccountName) du représentant, dans OU=Externe.
+--   3. partenaire.identifiant = login AD (sAMAccountName) du représentant, dans OU=_Externe.
 -- =====================================================================
 
 USE inventaire;
@@ -33,7 +33,7 @@ ALTER TABLE partenaire
         REFERENCES organisation (id_organisation) ON UPDATE CASCADE ON DELETE RESTRICT,
     DROP COLUMN organisation;
 
--- 3. Login AD des représentants (doit correspondre aux comptes créés dans OU=Externe)
+-- 3. Login AD des représentants (doit correspondre aux comptes créés dans OU=_Externe)
 ALTER TABLE partenaire ADD COLUMN identifiant VARCHAR(64) NULL AFTER id_partenaire;
 UPDATE partenaire SET identifiant = 'cverhaegen' WHERE email = 'camille.verhaegen@ludo-campus.test';
 UPDATE partenaire SET identifiant = 'hlambert'   WHERE email = 'hugo.lambert@desrieurs.test';
