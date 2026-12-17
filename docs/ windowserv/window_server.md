@@ -65,6 +65,9 @@ Enregistrements (A) créés dans la zone `inventaire.lan` :
 | intranet.inventaire.lan | 10.20.30.20 |
 | extranet.inventaire.lan | 10.20.30.10 |
 
+Zones Inverse Créée
+DNSSEC Activé sur la zone primaire
+
 <img width="423" height="77" alt="image" src="https://github.com/user-attachments/assets/881f2453-7ab4-47e0-ab35-cacf6f41762c" />
 
 ## 6. Unités d'organisation et utilisateurs
