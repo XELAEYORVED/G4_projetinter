@@ -1,5 +1,7 @@
 # Journal de bord : projet L'Inventaire (partie Windows Server)
 
+**Réalisé par** Keyaert Aurélien - Groupe 4
+
 **Ma partie** : Active Directory, DNS, DHCP, groupes, GPO, sauvegarde, certificat LDAPS.
 
 **Environnement** : SRV-AD (Windows Server, VM Hyper-V, `10.20.20.10`), domaine `inventaire.lan`, un client Windows sur le même commutateur virtuel, un serveur Linux.
