@@ -27,3 +27,7 @@ CLAUDE.md
 
 # Front : dépendances Node (le CSS compilé, lui, est commité)
 node_modules/
+
+# Python
+__pycache__/
+*.pyc
