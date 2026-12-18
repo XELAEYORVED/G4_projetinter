@@ -8,9 +8,9 @@ system daylight savings time disable
 vlan 1 enable name "VLAN 1"
 vlan 10 enable name "MGMT"
 vlan 10 port default 1/3
-vlan 10 port default 1/4
 vlan 20 enable name "SERVEURS"
 vlan 20 port default 1/1
+vlan 20 port default 1/4
 vlan 30 enable name "DMZ"
 vlan 30 port default 1/2
 vlan 40 enable name "ACCUEIL"
@@ -138,7 +138,13 @@ policy network group PASSERELLES  10.20.60.1 10.20.70.1 10.20.80.1
 policy network group POSTES  10.20.40.0 mask 255.255.255.0 10.20.50.0 mask 255.255.255.0 10.20.60.0 mask 255.255.255.0  
 policy port group UserPorts   1/3-48  
 policy condition c_admin source ip 10.20.10.50 destination network group INTERNE 
+policy condition c_bak_dnst source ip 10.20.20.40 destination ip 10.20.20.10 destination tcp port 53 
+policy condition c_bak_dnsu source ip 10.20.20.40 destination ip 10.20.20.10 destination udp port 53 
+policy condition c_bak_ntp source ip 10.20.20.40 destination ip 10.20.20.10 destination udp port 123 
+policy condition c_bak_ssh source ip 10.20.20.40 destination ip 10.20.30.10 destination tcp port 22 
 policy condition c_bloque source network group INTERNE destination network group INTERNE 
+policy condition c_ext_dnst source ip 10.20.80.0 mask 255.255.255.0 destination ip 10.20.20.10 destination tcp port 53 
+policy condition c_ext_dnsu source ip 10.20.80.0 mask 255.255.255.0 destination ip 10.20.20.10 destination udp port 53 
 policy condition c_ext_extra source ip 10.20.80.0 mask 255.255.255.0 destination ip 10.20.30.10 destination tcp port 443 
 policy condition c_gestion destination network group PASSERELLES service group GESTION 
 policy condition c_lin_dnst source ip 10.20.30.0 mask 255.255.255.0 destination ip 10.20.20.10 destination tcp port 53 
@@ -174,24 +180,33 @@ policy rule r_postes_adu precedence 895 condition c_postes_adu action autorise
 policy rule r_postes_intra precedence 890 condition c_postes_intra action autorise 
 policy rule r_postes_impr precedence 885 condition c_postes_impr action autorise 
 policy rule r_ext_extra precedence 800 condition c_ext_extra action autorise 
+policy rule r_ext_dnst precedence 795 condition c_ext_dnst action autorise 
+policy rule r_ext_dnsu precedence 790 condition c_ext_dnsu action autorise 
 policy rule r_lin_ldaps precedence 700 condition c_lin_ldaps action autorise 
 policy rule r_lin_dnst precedence 695 condition c_lin_dnst action autorise 
 policy rule r_lin_dnsu precedence 690 condition c_lin_dnsu action autorise 
 policy rule r_lin_ntp precedence 685 condition c_lin_ntp action autorise 
+policy rule r_bak_ssh precedence 680 condition c_bak_ssh action autorise 
+policy rule r_bak_dnst precedence 675 condition c_bak_dnst action autorise 
+policy rule r_bak_dnsu precedence 670 condition c_bak_dnsu action autorise 
+policy rule r_bak_ntp precedence 665 condition c_bak_ntp action autorise 
 policy rule r_bloque precedence 100 condition c_bloque action bloque 
 qos apply
 ! Policy manager :
 ! Session manager :
 ! SNMP :
 ! RIP :
+! OSPF :
+! ISIS :
 ! IPv6 :
 ! IP multicast :
 ! IPRM :
 ! RIPng :
+! OSPF3 :
+! BGP :
 ! Health monitor :
 health threshold temperature 78
 ! Interface :
-interfaces 1/4 admin down
 interfaces 1/15 admin down
 interfaces 1/27 admin down
 interfaces 1/39 admin down
@@ -210,12 +225,12 @@ bridge mode 1x1
 port-security shutdown 0 no-aging enable convert-to-static disable learn-as-static enable mac-move disable
 port-security 1/1 admin-status enable
 port-security 1/1 maximum 2
-port-security 1/1 mac 00:15:5d:b2:a1:02 vlan 20
 port-security 1/2 admin-status enable
 port-security 1/2 maximum 2
 port-security 1/3 admin-status enable
 port-security 1/3 mac 6c:1f:f7:6c:25:9a vlan 10
 port-security 1/4 admin-status enable
+port-security 1/4 maximum 2
 port-security 1/5 admin-status enable
 port-security 1/6 admin-status enable
 port-security 1/7 admin-status enable
@@ -266,6 +281,7 @@ ip helper per-vlan only
 ip helper address 10.20.20.10 vlan 40 
 ip helper address 10.20.20.10 vlan 50 
 ip helper address 10.20.20.10 vlan 60 
+ip helper address 10.20.20.10 vlan 80 
 ! System service :
 no swlog output console
 ! SSH :
@@ -284,6 +300,7 @@ ntp client enable
 ! Loopback-detection :
 ! ERP :
 ! TEST-OAM :
+! PPPOE-IA :
 ! DHL :
 ! LLDP :
 ! DHCP Server :

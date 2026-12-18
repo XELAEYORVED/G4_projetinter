@@ -4,7 +4,7 @@ Chaque entrée suit le même modèle : **choix**, **problème**, **résolution**
 
 Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switch](config_switch.md), [journal IA](journal_ia.md), [schéma réseau](schema_reseau.md), [configuration finale exportée](config_finale_switch.txt), [résultats des tests](resultats_tests.md), [copie exacte de la configuration](boot.cfg).
 
-## État au 16 décembre 2026
+## État au 18 décembre 2026
 
 | Étape | État |
 |---|---|
@@ -16,7 +16,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Accès administrateur sécurisé | Fait : mot de passe d'usine changé, SSH testé |
 | Redémarrage | Testé, la configuration revient seule. Horloge réglée par NTP depuis le 15/12 |
 | ACL | Actives, enregistrées et certifiées. Testées le 15/12 depuis chaque VLAN (entrée 20). Reste : flux de SRV-LINUX vers SRV-AD, accès de PC-ADMIN à SRV-LINUX |
-| Schéma réseau et export de la configuration | Fait : `schema_reseau.md`, `config_finale_switch.txt` et copie exacte `boot.cfg` (état du 15/12, à refaire avec l'étape 9) |
+| Schéma réseau et export de la configuration | Fait : `schema_reseau.md`, `config_finale_switch.txt` et configuration de référence `boot.cfg` (relevée le 18/12, entrée 23) |
 | Sécurisation | Faite, testée, enregistrée et certifiée (entrée 21). Hors champ : mise à jour d'AOS |
 | Réseau visiteurs et SRV-BACKUP | Appliqués et enregistrés (entrée 22). VLAN 80 testé sauf l'extranet ; SRV-BACKUP pas encore branché |
 
@@ -220,6 +220,19 @@ Tous les résultats sont conformes à l'attendu. Les compteurs confirment les r�
   - Port 1/5 passé à deux appareils, sur demande, et enregistré.
   - L'extranet ne répondait pas : le switch joignait la VM Linux (même réseau), mais ni PC-ADMIN ni le VLAN 80 n'y arrivaient, ping et SSH compris. Même symptôme que la veille, quand la VM avait une mauvaise route par défaut. À vérifier sur la VM, puis refaire le test.
   - 26 règles ACL. Configuration enregistrée et certifiée (`CERTIFIED`, `SYNCHRONIZED`). Détail à l'étape 9 de `config_switch.md`.
+
+## Vendredi 18 décembre 2026
+
+### 23. Configuration de référence avant la remise à zéro
+
+- **Choix :** le professeur demande de remettre le switch à zéro, avec le mot de passe d'usine. Avant cela, garder dans le dépôt une configuration de référence complète, étape 9 comprise.
+- **Problème :**
+  - `boot.cfg` datait du 15 décembre : il n'avait ni le DHCP et le DNS du VLAN 80, ni SRV-BACKUP sur le port 1/4.
+  - Sur le switch, tous les ports étaient passés à trois appareils pendant les tests, et une quinzaine d'adresses MAC de test étaient enregistrées. La configuration du switch n'était donc plus celle que l'on veut garder.
+- **Résolution :**
+  - Configuration relevée par la console avec `show configuration snapshot all`.
+  - Limites ramenées à deux appareils sur les ports 1/1, 1/2 et 1/4, et à un seul sur les ports 1/3 et 1/5 à 1/48. Seule l'adresse de PC-ADMIN (port 1/3) est gardée. Le reste est repris tel quel : 26 règles ACL, relais DHCP des VLAN 40, 50, 60 et 80, NTP.
+  - `boot.cfg` et `config_finale_switch.txt` remplacés par cette version. Ce n'est plus une copie exacte du fichier du switch : c'est la configuration à recharger après la remise à zéro.
 
 ## Modèle d'entrée
 

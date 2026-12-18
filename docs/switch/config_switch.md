@@ -1,7 +1,7 @@
 # Configuration du switch : OS6450-P48L
 
-Version du 16 décembre 2026, appliquée sur le switch : sécurisation (étape 8), réseau visiteurs et serveur de sauvegarde (étape 9). Les tests restants sont indiqués aux étapes 7 et 9.
-La copie exacte du fichier de configuration du switch est dans [boot.cfg](boot.cfg).
+Version du 18 décembre 2026 : sécurisation (étape 8), réseau visiteurs et serveur de sauvegarde (étape 9). Les tests restants sont indiqués aux étapes 7 et 9.
+La configuration de référence du switch est dans [boot.cfg](boot.cfg) : elle a été relevée sur le switch le 18 décembre, puis les limites d'appareils par port ont été ramenées à celles de ce document (voir l'étape 9).
 Syntaxe vérifiée dans le guide CLI officiel AOS 6.7.1 (OmniSwitch 6250/6350/6450). Le switch est en AOS 6.6.5.77.R02, une version un peu plus ancienne : en cas d'erreur, vérifier la commande concernée.
 
 Se connecter par le **port console**, pas par le réseau. Appliquer une étape, la tester, puis passer à la suivante.
@@ -391,14 +391,13 @@ policy rule r_bak_dnsu precedence 670 condition c_bak_dnsu action autorise
 policy rule r_bak_ntp precedence 665 condition c_bak_ntp action autorise
 ```
 
-### Port 1/5 : deux appareils
-
-Le port 1/5 (Accueil) accepte deux appareils, pour tester un poste Windows en VM derrière le Mac (mode pont) : le Mac et la VM ont chacun leur adresse MAC.
-
 ```
-port-security 1/5 maximum 2
 qos apply
 ```
+
+### Limites d'appareils par port
+
+Pendant les tests, tous les ports étaient passés à trois appareils, dont le port 1/5 pour un poste Windows en VM derrière le Mac. La configuration de référence revient à la règle de l'étape 8 : deux appareils sur les ports 1/1, 1/2 et 1/4 (PC avec une VM), un seul sur les autres. Seul PC-ADMIN est attaché en dur (port 1/3). Les appareils appris pendant les tests ne font pas partie de la référence.
 
 ### Tests
 
