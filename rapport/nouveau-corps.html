@@ -1,0 +1,529 @@
+<header class="cover">
+    <div class="cover-top">
+        <span class="eyebrow">Projet interdisciplinaire — BAC2 HEH — Groupe 4</span>
+        <img class="cover-logo" src="__LOGO_DATA_URI__" alt="Logo L'Inventaire">
+        <h1>L'Inventaire</h1>
+        <p class="subtitle">Sécurité, partitionnement et sauvegarde</p>
+        <p class="tagline">Guide de conception et d'exploitation d'un serveur web durci et de ses données.</p>
+    </div>
+    <div>
+        <div class="cover-meta">
+            <div>Serveur web<strong>SRV-LINUX — 10.20.30.10 / 10.20.30.20</strong></div>
+            <div>Serveur de sauvegarde<strong>10.20.20.40/24</strong></div>
+            <div>Date<strong>Décembre 2026</strong></div>
+            <div>Document<strong>Version 1.2</strong></div>
+        </div>
+        <div class="doc-id">Documentation technique — les mots de passe et secrets d'exploitation ne figurent pas dans ce document.</div>
+    </div>
+</header>
+
+<div class="front-page">
+    <h2><span class="num">Document</span>Sommaire</h2>
+    <p class="lead">Ce document présente la conception et les mesures de sécurité du serveur web de L'Inventaire, le plan de partitionnement retenu et la politique de sauvegarde. Il décrit les choix, les contrôles et les points de vigilance sans entrer dans les outils internes de mise en œuvre.</p>
+
+    <ol class="toc-list">
+        <li><a href="#s1">Contexte et objectifs</a><span class="muted">Menaces, principes, périmètre</span></li>
+        <li><a href="#s2">Architecture et principes de sécurité</a><span class="muted">Services, flux, frontières</span></li>
+        <li><a href="#s3">Partitionnement et isolation des données</a><span class="muted">Plans 30 Go web et sauvegarde</span></li>
+        <li><a href="#s4">Durcissement du serveur web</a><span class="muted">SELinux, pare-feu, SSH, Fail2ban</span></li>
+        <li><a href="#s5">Mises à jour, versions et intégrité</a><span class="muted">dnf-automatic, AIDE, contrôle quotidien</span></li>
+        <li><a href="#s6">Journalisation et détection</a><span class="muted">journald, auditd, logs, alertes</span></li>
+        <li><a href="#s7">Sauvegarde et restauration</a><span class="muted">Politique, test, récupération</span></li>
+        <li><a href="#s8">Validation, limites et perspectives</a><span class="muted">Ce qui est prévu, ce qui reste à vérifier</span></li>
+        <li class="annexe-a"><a href="#a1">Checklist de sécurité</a><span class="muted">Synthèse alignée sur le cours</span></li>
+        <li class="annexe-b"><a href="#a2">Glossaire</a><span class="muted">Définitions utiles</span></li>
+    </ol>
+
+    <div class="callout">
+        <h4>À retenir</h4>
+        <div class="grid-2 compact">
+            <div>
+                <p><strong>Serveur web :</strong> deux sites HTTPS sur une AlmaLinux (<code>10.20.30.10</code> extranet, <code>10.20.30.20</code> intranet), Apache, PHP-FPM 8.3 et MariaDB locale.</p>
+                <p><strong>Données :</strong> base <code>inventaire</code>, documents stockés en base, application et configurations.</p>
+            </div>
+            <div>
+                <p><strong>Plan disque :</strong> 30 Go au total, avec volumes séparés pour MariaDB, l'application et <code>/tmp</code>.</p>
+                <p><strong>Contrôles :</strong> version quotidienne, intégrité AIDE hebdomadaire, Fail2ban, SELinux et pare-feu.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="callout warn">
+        <h4>Réseau et périmètre</h4>
+        <p>Le serveur web est en <code>10.20.30.0/24</code> ; la passerelle est <code>10.20.30.1</code> et le DNS est <code>10.20.20.10</code>. Le serveur de sauvegarde est une machine physique AlmaLinux en <code>10.20.20.40/24</code>, administrée uniquement depuis PC-ADMIN <code>10.20.10.50</code>. Il n'a pas Internet sur le réseau final ; la politique de sauvegarde et de restauration est décrite au chapitre 7.</p>
+    </div>
+</div>
+
+<section class="major" id="s1">
+    <h2><span class="num">01</span>Contexte et objectifs</h2>
+    <p class="lead">L'Inventaire est une application web de gestion d'un atelier de fabrication de jeux de société. Elle comporte un intranet pour les employés et un extranet pour les partenaires. Les deux sites partagent une base MariaDB installée sur la même VM.</p>
+
+    <h3>1.1 Objectifs de sécurité</h3>
+    <p>La sécurité du serveur vise à protéger quatre propriétés : la <strong>disponibilité</strong> des sites, l'<strong>intégrité</strong> des données, la <strong>confidentialité</strong> des informations et la <strong>traçabilité</strong> des actions. Les principaux risques retenus sont :</p>
+    <ul>
+        <li>une intrusion par un service exposé ou un compte compromis ;</li>
+        <li>une mauvaise configuration du pare-feu ou de SELinux ;</li>
+        <li>une saturation du disque ou une séparation insuffisante des données ;</li>
+        <li>une faille non corrigée dans Apache, PHP, MariaDB ou le système ;</li>
+        <li>une modification non détectée de fichiers critiques ;</li>
+        <li>une perte de données faute de sauvegarde ou de restauration testée.</li>
+    </ul>
+
+    <h3>1.2 Principes directeurs</h3>
+    <div class="grid-2 compact">
+        <div class="stat">
+            <div class="label">Moindre privilège</div>
+            <div class="desc">Un compte dédié par usage, un compte applicatif MariaDB limité, un administrateur non-root avec sudo.</div>
+        </div>
+        <div class="stat">
+            <div class="label">Refuser par défaut</div>
+            <div class="desc">Le pare-feu et SELinux n'autorisent que ce qui est explicitement nécessaire.</div>
+        </div>
+        <div class="stat">
+            <div class="label">Défense en profondeur</div>
+            <div class="desc">Plusieurs couches indépendantes : réseau, système, service web, base, fichiers, sauvegardes.</div>
+        </div>
+        <div class="stat">
+            <div class="label">Tracer et tester</div>
+            <div class="desc">Journaux, audit, contrôle d'intégrité, veille des versions et restauration testée.</div>
+        </div>
+    </div>
+
+    <h3>1.3 Périmètre du document</h3>
+    <p>Le document couvre le serveur web, son système, ses services, la politique de sauvegarde de ses données et le plan de partitionnement du serveur de sauvegarde. Il ne traite pas en détail l'infrastructure réseau (switch, VLAN, routeur) ni le paramétrage complet de l'annuaire Active Directory ; l'intégration AD en place sur le serveur réel est résumée au chapitre 4.</p>
+    <p>Le serveur web réel est déjà installé et ne doit pas être réinstallé : les sections qui le concernent constituent le modèle de sécurité et de partitionnement de référence. Le serveur de sauvegarde, en revanche, est décrit avec les paramètres réels fournis le 16 décembre 2026 et reste à installer.</p>
+</section>
+
+<section class="major" id="s2">
+    <h2><span class="num">02</span>Architecture et principes de sécurité</h2>
+    <p class="lead">Le serveur web est une AlmaLinux 10.3 qui porte deux sites et leur base locale. Le serveur de sauvegarde est une machine physique AlmaLinux distincte, hors du chemin d'accès direct des utilisateurs.</p>
+
+    <div class="diagram">
+        <div class="diagram-row">
+            <div class="node dark">
+                <div class="node-title">SRV-LINUX — serveur web</div>
+                <div class="ip">10.20.30.10 · 10.20.30.20</div>
+                <ul>
+                    <li>Extranet partenaires — <code>10.20.30.10</code></li>
+                    <li>Intranet employés — <code>10.20.30.20</code></li>
+                    <li>Apache 2.4 + PHP-FPM 8.3</li>
+                    <li>MariaDB locale <code>127.0.0.1</code></li>
+                    <li>SELinux, firewalld, Fail2ban, auditd</li>
+                    <li>AIDE et contrôle des versions</li>
+                </ul>
+            </div>
+            <div class="arrow">
+                sauvegarde<br>périodique
+                <span class="line"></span>
+                archive<br>chiffrée ? <span class="small">(à prévoir)</span>
+            </div>
+            <div class="node">
+                <div class="node-title">Serveur de sauvegarde</div>
+                <div class="ip">10.20.20.40/24</div>
+                <ul>
+                    <li>Copies hors du serveur web</li>
+                    <li>Contrôle et rétention</li>
+                    <li>Test de restauration régulier</li>
+                    <li>Accès restreint</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <h3>2.1 Rôles et adresses</h3>
+    <table>
+        <thead><tr><th>Élément</th><th>Adresse / rôle</th><th>Sécurité</th></tr></thead>
+        <tbody>
+            <tr><td>Serveur web — extranet</td><td><code>10.20.30.10</code></td><td>HTTPS, accès limité au réseau local</td></tr>
+            <tr><td>Serveur web — intranet</td><td><code>10.20.30.20</code></td><td>HTTPS, accès limité au réseau local</td></tr>
+            <tr><td>Base de données</td><td><code>127.0.0.1:3306</code></td><td>Non exposée sur le réseau</td></tr>
+            <tr><td>Passerelle</td><td><code>10.20.30.1</code></td><td>Routage uniquement</td></tr>
+            <tr><td>DNS</td><td>DNS existant, conservé</td><td>Résolution interne</td></tr>
+            <tr><td>SRV-AD / DNS</td><td><code>srv-ad.inventaire.lan</code> — <code>10.20.20.10</code></td><td>LDAPS pour l'authentification</td></tr>
+            <tr><td>PC-ADMIN</td><td><code>10.20.10.50</code></td><td>Seule source SSH autorisée vers le serveur de sauvegarde</td></tr>
+            <tr><td>Serveur de sauvegarde</td><td><code>10.20.20.40/24</code></td><td>Copies isolées, accès restreint</td></tr>
+        </tbody>
+    </table>
+
+    <h3>2.2 Frontières de sécurité</h3>
+    <ol class="flow">
+        <li><strong>Réseau :</strong> seuls SSH, HTTP et HTTPS sont accessibles depuis <code>10.20.30.0/24</code>. Le port MariaDB n'est jamais ouvert.</li>
+        <li><strong>Système :</strong> SELinux en mode Enforcing confine Apache, PHP-FPM et MariaDB à leurs domaines respectifs.</li>
+        <li><strong>Web :</strong> HTTP redirige vers HTTPS, les en-têtes de sécurité réduisent la surface d'attaque, et l'application gère ses propres sessions et protections CSRF.</li>
+        <li><strong>Base :</strong> MariaDB écoute uniquement sur <code>127.0.0.1</code> et l'application utilise un compte à droits limités.</li>
+        <li><strong>Données :</strong> la base et l'application sont isolées dans des volumes distincts, avec des options de montage restrictives.</li>
+        <li><strong>Traçabilité :</strong> journald persistant, rsyslog, auditd, Fail2ban et AIDE permettent de comprendre et de détecter les incidents.</li>
+    </ol>
+</section>
+
+<section class="major" id="s3">
+    <h2><span class="num">03</span>Partitionnement et isolation des données</h2>
+    <p class="lead">Le disque fait 30 Go. Le plan retenu sépare la base MariaDB, le code de l'application et les fichiers temporaires du système et des répertoires utilisateurs.</p>
+
+    <table>
+        <thead><tr><th>Volume</th><th>Type</th><th>Taille</th><th>Point de montage</th><th>Options</th></tr></thead>
+        <tbody>
+            <tr><td><code>/boot/efi</code></td><td>vfat, hors LVM</td><td>512–600 Mio</td><td><code>/boot/efi</code></td><td>par défaut</td></tr>
+            <tr><td><code>/boot</code></td><td>ext4, hors LVM</td><td>1 Gio</td><td><code>/boot</code></td><td>par défaut</td></tr>
+            <tr><td>swap</td><td>LVM</td><td>2 Gio</td><td>swap</td><td>—</td></tr>
+            <tr><td>racine</td><td>LVM XFS</td><td>10 Gio</td><td><code>/</code></td><td>par défaut</td></tr>
+            <tr><td>var</td><td>LVM XFS</td><td>2 Gio</td><td><code>/var</code></td><td><code>nosuid,nodev</code></td></tr>
+            <tr><td>base de données</td><td>LVM XFS</td><td>7 Gio</td><td><code>/var/lib/mysql</code></td><td><code>noexec,nosuid,nodev,pquota</code></td></tr>
+            <tr><td>application</td><td>LVM XFS</td><td>2 Gio</td><td><code>/var/www/inventaire</code></td><td><code>noexec,nosuid,nodev</code></td></tr>
+            <tr><td>home</td><td>LVM ext4</td><td>1 Gio</td><td><code>/home</code></td><td><code>nosuid,nodev</code></td></tr>
+            <tr><td>temp</td><td>LVM XFS</td><td>1 Gio</td><td><code>/tmp</code></td><td><code>noexec,nosuid,nodev</code></td></tr>
+        </tbody>
+    </table>
+
+    <div class="callout warn">
+        <h4>Un compromis sur un disque de 30 Go</h4>
+        <p>Le cours recommande une racine de 15 à 20 Gio pour un serveur standard. Avec un disque de 30 Go et des volumes séparés pour MariaDB et l'application, une racine de 10 Gio est un compromis. Si le disque peut être agrandi, porter la racine à 15 Gio et la base à 10 Gio est préférable. LVM permet d'étendre les volumes ultérieurement.</p>
+    </div>
+
+    <h3>3.1 Pourquoi séparer ces volumes ?</h3>
+    <ul>
+        <li><strong>Saturation maîtrisée :</strong> une base ou des journaux qui remplissent leur volume ne bloquent pas le système ni le site.</li>
+        <li><strong>Isolation du code et des données :</strong> le code PHP n'est pas mélangé aux fichiers de la base.</li>
+        <li><strong>Options de montage :</strong> <code>noexec</code> empêche l'exécution de binaires déposés dans le dossier web ou dans <code>/tmp</code> ; <code>nosuid</code> et <code>nodev</code> limitent l'élévation de privilèges et l'usage de fichiers de périphériques.</li>
+        <li><strong>Sauvegarde ciblée :</strong> la base et l'application peuvent être sauvegardées ou restaurées indépendamment.</li>
+    </ul>
+    <p>La séparation des volumes ne remplace pas les droits MariaDB, SELinux ou la protection des secrets : un serveur web compromis peut toujours se connecter à la base avec les identifiants de l'application. Elle limite en revanche les dégâts liés au système de fichiers et à la saturation.</p>
+
+    <h3>3.2 Points de vigilance</h3>
+    <ul>
+        <li>Les volumes <code>/var/lib/mysql</code> et <code>/var/www/inventaire</code> doivent être montés avant l'installation de la base et de l'application.</li>
+        <li><code>/var</code> ne doit pas rester à moins d'un gigaoctet : journaux et fichiers variables y résident.</li>
+        <li><code>/home</code> est dimensionné pour le compte d'administration ; il n'a pas besoin de plusieurs gigaoctets sur un serveur.</li>
+        <li>Sur AlmaLinux 10, <code>/tmp</code> n'est pas séparé par défaut : il faut prévoir son volume ou un tmpfs.</li>
+    </ul>
+
+    <h3>3.3 Quota XFS de la base de données</h3>
+    <p>Le volume dédié plafonne déjà les fichiers de MariaDB à 7 Gio. Un quota XFS de projet est ajouté sur <code>/var/lib/mysql</code> pour limiter la base indépendamment du propriétaire des fichiers et conserver une marge de sécurité :</p>
+    <table>
+        <thead><tr><th>Paramètre</th><th>Valeur</th></tr></thead>
+        <tbody>
+            <tr><td>Projet XFS</td><td><code>inventaire_mysql</code> (identifiant 1042)</td></tr>
+            <tr><td>Limite souple</td><td>6 Gio</td></tr>
+            <tr><td>Limite dure</td><td>6500 Mio</td></tr>
+            <tr><td>Période de grâce</td><td>7 jours</td></tr>
+            <tr><td>Option de montage</td><td><code>pquota</code></td></tr>
+        </tbody>
+    </table>
+    <p>Le quota n'est effectif que si le volume est monté avec l'option <code>pquota</code>. Le dépassement de la limite dure bloque les nouvelles écritures de MariaDB : il faut donc surveiller l'occupation et ajuster les limites ou agrandir le volume si nécessaire.</p>
+
+    <h3>3.4 Partitionnement du serveur de sauvegarde (30 Go)</h3>
+    <p>Le serveur de sauvegarde est une machine physique AlmaLinux avec un disque de 30 Go. Le plan réserve l'essentiel de l'espace aux archives, tout en séparant la base de test locale et les fichiers temporaires.</p>
+    <table>
+        <thead><tr><th>Volume</th><th>Type</th><th>Taille</th><th>Point de montage</th><th>Options</th></tr></thead>
+        <tbody>
+            <tr><td><code>/boot/efi</code></td><td>vfat, hors LVM</td><td>600 Mio</td><td><code>/boot/efi</code></td><td>par défaut</td></tr>
+            <tr><td><code>/boot</code></td><td>ext4, hors LVM</td><td>1 Gio</td><td><code>/boot</code></td><td>par défaut</td></tr>
+            <tr><td>swap</td><td>LVM</td><td>2 Gio</td><td>swap</td><td>—</td></tr>
+            <tr><td>racine</td><td>LVM XFS</td><td>8 Gio</td><td><code>/</code></td><td>par défaut</td></tr>
+            <tr><td>var</td><td>LVM XFS</td><td>1 Gio</td><td><code>/var</code></td><td><code>nosuid,nodev</code></td></tr>
+            <tr><td>base de test</td><td>LVM XFS</td><td>3 Gio</td><td><code>/var/lib/mysql</code></td><td><code>noexec,nosuid,nodev</code></td></tr>
+            <tr><td>archives</td><td>LVM XFS</td><td>9 Gio</td><td><code>/srv/backups</code></td><td><code>noexec,nosuid,nodev</code></td></tr>
+            <tr><td>home</td><td>LVM ext4</td><td>1 Gio</td><td><code>/home</code></td><td><code>nosuid,nodev</code></td></tr>
+            <tr><td>temp</td><td>LVM XFS</td><td>1 Gio</td><td><code>/tmp</code></td><td><code>noexec,nosuid,nodev</code></td></tr>
+        </tbody>
+    </table>
+    <p>Total : environ 26,6 Gio, avec une marge sur 30 Go. Le disque reste serré pour 30 jours d'archives : surveiller <code>/srv/backups</code> et agrandir le disque ou le volume si la base grossit. <code>/var/lib/mysql</code> sert uniquement à la base de test <code>inventaire_restauration_test</code>, supprimée après chaque test.</p>
+</section>
+
+<section class="major" id="s4">
+    <h2><span class="num">04</span>Durcissement du serveur web</h2>
+    <p class="lead">Le serveur combine plusieurs couches : SELinux, pare-feu, durcissement SSH, Fail2ban, réduction des services et configuration TLS stricte.</p>
+
+    <h3>4.1 SELinux</h3>
+    <ul>
+        <li>Mode <strong>Enforcing</strong>, y compris après redémarrage.</li>
+        <li>Apache/PHP-FPM ne peut écrire que dans <code>/var/www/inventaire/storage</code> (contexte <code>httpd_sys_rw_content_t</code>) ; le reste du code reste en lecture seule.</li>
+        <li>Le booléen <code>httpd_can_network_connect_db</code> autorise PHP-FPM à joindre MariaDB sur <code>127.0.0.1</code>.</li>
+        <li>Un refus SELinux se diagnostique par le journal d'audit ; il ne faut pas désactiver SELinux pour le contourner.</li>
+    </ul>
+
+    <h3>4.2 Pare-feu</h3>
+    <table>
+        <thead><tr><th>Service</th><th>Source autorisée</th><th>Remarque</th></tr></thead>
+        <tbody>
+            <tr><td>HTTPS (443)</td><td><code>10.20.30.0/24</code></td><td>Site extranet et intranet</td></tr>
+            <tr><td>HTTP (80)</td><td><code>10.20.30.0/24</code></td><td>Redirige vers HTTPS</td></tr>
+            <tr><td>SSH (22)</td><td><code>10.20.30.0/24</code> et <code>10.20.20.40</code></td><td>Administration et sauvegarde</td></tr>
+            <tr><td>MariaDB (3306)</td><td>Aucune source réseau</td><td>Écoute uniquement sur <code>127.0.0.1</code></td></tr>
+        </tbody>
+    </table>
+    <p>Les services par défaut inutiles (Cockpit, DHCPv6 client, mDNS, Samba, NFS, MySQL, VNC) sont retirés de la zone. Les connexions refusées sont journalisées (<code>LogDenied=all</code>). Le filtrage sortant n'est pas restreint dans cette version ; c'est une limite présentée au chapitre 8.</p>
+
+    <h3>4.3 SSH et compte d'administration</h3>
+    <ul>
+        <li>Connexion <strong>root refusée</strong> dès lors qu'un compte d'administration non-root dispose de sa clé publique ; l'administration se fait avec ce compte membre du groupe <code>wheel</code>, via <code>sudo</code>.</li>
+        <li>Authentification par clé privilégiée ; l'authentification par mot de passe est désactivée.</li>
+        <li>Options de durcissement : <code>MaxAuthTries 3</code>, pas de redirection X11, délai de grâce et keepalive limités, mots de passe vides refusés.</li>
+        <li>Le pare-feu limite les sources SSH au réseau d'administration et au serveur de sauvegarde.</li>
+    </ul>
+    <div class="callout info">
+        <h4>Sécurité de l'accès administratif</h4>
+        <p>Lors d'une modification de SSH ou du pare-feu, il faut garder une seconde session ouverte et vérifier la nouvelle configuration avant de fermer la première. En cas de doute, la console de la VM reste l'accès de secours.</p>
+    </div>
+
+    <h3>4.4 Fail2ban</h3>
+    <ul>
+        <li>Surveillance de SSH via le journal systemd.</li>
+        <li>Bannissement pendant 1 heure après 5 échecs en 10 minutes.</li>
+        <li>Le réseau d'administration <code>10.20.30.0/24</code> et la boucle locale sont exclus pour éviter de s'enfermer dehors.</li>
+        <li>L'application possède en plus son propre blocage des tentatives de connexion (5 essais en 15 minutes).</li>
+    </ul>
+
+    <h3>4.5 Surface applicative</h3>
+    <ul>
+        <li>HTTPS obligatoire, redirection HTTP vers HTTPS, TLS 1.2/1.3, en-têtes de sécurité.</li>
+        <li>Le serveur réel utilise deux copies du code : <code>/var/www/intranet</code> et <code>/var/www/extranet</code>, chacune avec son propre <code>app/config/env.php</code>. Ne jamais copier un <code>env.php</code> de développement vers ces répertoires.</li>
+        <li>Seuls les dossiers publics <code>public_intranet</code> et <code>public_extranet</code> sont exposés ; <code>app/</code>, <code>database/</code>, <code>storage/</code> et <code>docs/</code> restent hors DocumentRoot.</li>
+        <li>Assets Tailwind, police Inter, JavaScript et CSS servis localement : le fonctionnement des sites ne dépend pas d'un CDN.</li>
+        <li>Les journaux applicatifs sont séparés des journaux système et font l'objet d'une rotation.</li>
+    </ul>
+
+    <h3>4.6 Authentification AD / LDAPS</h3>
+    <p>L'application réelle est configurée en <code>APP_ENV=prod</code> avec <code>AUTH_MODE=ldap</code> ; le mode local est refusé en production par le code.</p>
+    <ul>
+        <li>Domaine AD : <code>inventaire.lan</code> ; contrôleur de domaine : <code>srv-ad.inventaire.lan</code> (<code>10.20.20.10</code>).</li>
+        <li>Annuaire interrogé en LDAPS sur le port 636 ; le certificat de l'autorité de certification AD est installé dans <code>/etc/pki/ca-trust/source/anchors/inventaire-ca.crt</code>.</li>
+        <li>Les employés s'authentifient sur l'intranet ; les partenaires s'authentifient sur l'extranet.</li>
+        <li>Les OU de l'AD portent un préfixe underscore : <code>_Accueil</code>, <code>_Assemblage</code>, <code>_Reserve</code>, <code>_Admin</code> et <code>_Externe</code>. Les groupes associés sont <code>GG_acc</code>, <code>GG_ass</code>, <code>GG_res</code>, <code>GG_adm</code> et <code>GG_externe</code>.</li>
+        <li>Une connexion employé de l'Accueil et une connexion partenaire Externe ont été testées avec succès.</li>
+    </ul>
+</section>
+
+<section class="major" id="s5">
+    <h2><span class="num">05</span>Mises à jour, versions et intégrité</h2>
+    <p class="lead">Un serveur non mis à jour est un serveur exposé. Le dispositif combine des mises à jour de sécurité automatiques, un contrôle quotidien des versions et une vérification périodique de l'intégrité des fichiers.</p>
+
+    <h3>5.1 Mises à jour</h3>
+    <ul>
+        <li>Le système est mis à jour avant l'installation ; le serveur installe Apache 2.4, PHP-FPM 8.3 et MariaDB (flux 10.11 sur AlmaLinux 9).</li>
+        <li>Les mises à jour de sécurité sont appliquées automatiquement par <code>dnf-automatic</code> (<code>upgrade_type = security</code>, <code>apply_updates = yes</code>).</li>
+        <li>Les mises à jour de noyau sont installées comme nouveaux noyaux ; un redémarrage reste nécessaire pour les activer.</li>
+        <li>Sur un serveur de production, il est recommandé de tester les mises à jour sur une VM identique avant de les appliquer, et de planifier les redémarrages.</li>
+    </ul>
+
+    <h3>5.2 Contrôle quotidien des versions</h3>
+    <p>Un contrôle planifié quotidiennement consigne dans un journal dédié :</p>
+    <div class="grid-2 compact">
+        <ul>
+            <li>la version d'AlmaLinux et du noyau ;</li>
+            <li>les versions de <code>httpd</code>, <code>php</code>, <code>php-fpm</code>, <code>mariadb-server</code> ;</li>
+            <li>les versions des composants de sécurité (<code>firewalld</code>, <code>fail2ban</code>, <code>aide</code>, <code>audit</code>) ;</li>
+        </ul>
+        <ul>
+            <li>les mises à jour disponibles et les correctifs de sécurité ;</li>
+            <li>le besoin d'un redémarrage complet ;</li>
+            <li>l'état des montages séparés et de la base AIDE.</li>
+        </ul>
+    </div>
+    <p>Le contrôle n'applique pas les mises à jour : il fournit un état consultable. Les mises à jour de sécurité restent du ressort de <code>dnf-automatic</code>.</p>
+
+    <h3>5.3 Contrôle d'intégrité avec AIDE</h3>
+    <p>AIDE (<em>Advanced Intrusion Detection Environment</em>) enregistre une empreinte des fichiers importants juste après l'installation, puis la compare périodiquement à l'état courant.</p>
+    <table>
+        <thead><tr><th>Élément</th><th>Valeur</th></tr></thead>
+        <tbody>
+            <tr><td>Base de référence</td><td><code>/var/lib/aide/aide.db.gz</code></td></tr>
+            <tr><td>Configuration</td><td><code>/etc/aide-inventaire.conf</code></td></tr>
+            <tr><td>Périmètre</td><td><code>/etc</code>, <code>/boot</code>, binaires et bibliothèques système, <code>/usr/local</code>, <code>/var/www/inventaire</code>, fichier d'identifiants</td></tr>
+            <tr><td>Exclusions</td><td>Journaux applicatifs, fichiers temporaires, <code>/etc/mtab</code></td></tr>
+            <tr><td>Fréquence</td><td>Contrôle hebdomadaire</td></tr>
+            <tr><td>Journal</td><td><code>/var/log/inventaire-aide.log</code></td></tr>
+        </tbody>
+    </table>
+    <p>Les modifications légitimes (mise à jour de paquets, changement de configuration) déclenchent des écarts : ils doivent être expliqués, puis la base de référence doit être mise à jour après validation. Une copie de la base doit être conservée hors de la machine.</p>
+
+    <h3>5.4 Synthèse des contrôles</h3>
+    <table>
+        <thead><tr><th>Contrôle</th><th>Fréquence</th><th>Objectif</th></tr></thead>
+        <tbody>
+            <tr><td>Mises à jour de sécurité</td><td>Automatique</td><td>Réduire les vulnérabilités connues</td></tr>
+            <tr><td>Versions et redémarrage</td><td>Quotidienne</td><td>Savoir si le serveur est à jour</td></tr>
+            <tr><td>Quota XFS de la base</td><td>Permanent</td><td>Plafonner les données et garder une marge</td></tr>
+            <tr><td>Intégrité AIDE</td><td>Hebdomadaire</td><td>Détecter une modification non autorisée</td></tr>
+            <tr><td>Test de restauration</td><td>Hebdomadaire</td><td>Vérifier que la sauvegarde est utilisable</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="major" id="s6">
+    <h2><span class="num">06</span>Journalisation et détection</h2>
+    <p class="lead">La traçabilité permet de comprendre une panne, de prouver une action et de détecter une intrusion. Plusieurs mécanismes complémentaires sont activés.</p>
+
+    <table>
+        <thead><tr><th>Événement</th><th>Support</th><th>Intérêt</th></tr></thead>
+        <tbody>
+            <tr><td>Connexions SSH, sudo</td><td>journald, <code>/var/log/secure</code></td><td>Identifier les accès et les élévations de privilèges</td></tr>
+            <tr><td>Refus du pare-feu</td><td>Journal noyau, <code>LogDenied=all</code></td><td>Voir les tentatives bloquées</td></tr>
+            <tr><td>Accès web et erreurs</td><td>Journaux Apache des deux sites</td><td>Détecter les requêtes suspectes et les erreurs</td></tr>
+            <tr><td>Erreurs PHP</td><td>Journaux de l'application et PHP-FPM</td><td>Diagnostiquer les dysfonctionnements</td></tr>
+            <tr><td>Modifications critiques</td><td>auditd</td><td>Comptes, sudo, configurations, secrets</td></tr>
+            <tr><td>Bannissements</td><td>Fail2ban</td><td>Suivre les attaques par force brute</td></tr>
+            <tr><td>Intégrité des fichiers</td><td>AIDE</td><td>Détecter une altération</td></tr>
+        </tbody>
+    </table>
+
+    <h3>6.1 Journalisation</h3>
+    <ul>
+        <li><strong>journald</strong> est configuré en mode persistant : les messages survivent aux redémarrages.</li>
+        <li><strong>rsyslog</strong> conserve les fichiers texte classiques, dont <code>/var/log/secure</code> pour l'authentification.</li>
+        <li><strong>auditd</strong> surveille les comptes, les groupes, sudo, les configurations des services, la clé TLS, <code>env.php</code> et le fichier d'identifiants.</li>
+        <li><strong>logrotate</strong> fait tourner les journaux applicatifs et les journaux des contrôles de sécurité.</li>
+    </ul>
+
+    <h3>6.2 Détection et limites</h3>
+    <p>Fail2ban bloque les tentatives répétées, AIDE signale les modifications de fichiers et le contrôle des versions indique les correctifs disponibles. En revanche, il n'y a pas de plateforme de journaux centralisée, pas de WAF et pas de système de détection réseau (IDS) : les journaux restent sur la VM. Pour un serveur critique, l'envoi vers un serveur de journaux distant et une supervision active seraient à ajouter.</p>
+</section>
+
+<section class="major" id="s7">
+    <h2><span class="num">07</span>Sauvegarde et restauration</h2>
+    <p class="lead">La sauvegarde protège les données et la configuration du serveur web. Le serveur de sauvegarde est une machine physique AlmaLinux, administrée uniquement depuis PC-ADMIN <code>10.20.10.50</code>. Il est installé en deux temps : une préparation sur un réseau avec Internet, puis une finalisation sur le réseau définitif.</p>
+
+    <div class="grid-2">
+        <div class="stat">
+            <div class="label">Fréquence</div>
+            <div class="value">02:00</div>
+            <div class="desc">Sauvegarde complète chaque jour. Si la VM est éteinte, l'exécution manquée est rattrapée au démarrage.</div>
+        </div>
+        <div class="stat">
+            <div class="label">Rétention</div>
+            <div class="value">30 jours</div>
+            <div class="desc">Les copies plus anciennes sont supprimées automatiquement.</div>
+        </div>
+    </div>
+
+    <h3>7.1 Politique</h3>
+    <table>
+        <thead><tr><th>Élément</th><th>Valeur</th></tr></thead>
+        <tbody>
+            <tr><td>Serveur de sauvegarde</td><td><code>10.20.20.40/24</code></td></tr>
+            <tr><td>Source</td><td>SRV-LINUX <code>10.20.30.10</code>, SSH 22</td></tr>
+            <tr><td>Administration</td><td>PC-ADMIN <code>10.20.10.50</code> uniquement</td></tr>
+            <tr><td>Emplacement des copies</td><td><code>/srv/backups/inventaire</code>, accès root uniquement</td></tr>
+            <tr><td>Fréquence</td><td>Tous les jours à 02:00 ; sauvegarde manuelle possible</td></tr>
+            <tr><td>Rétention</td><td>30 jours</td></tr>
+            <tr><td>Test de restauration</td><td>Chaque dimanche à 04:00, dans une base de test locale et un dossier temporaire ; rapport dans <code>/var/log/inventaire-restore-test.log</code></td></tr>
+            <tr><td>RPO</td><td>24 heures</td></tr>
+            <tr><td>RTO</td><td>À mesurer lors d'un test complet sur VM isolée</td></tr>
+        </tbody>
+    </table>
+
+    <h3>7.2 Modèle et contenu</h3>
+    <ul>
+        <li>Le serveur de sauvegarde se connecte à SRV-LINUX avec une clé dédiée et un compte limité à une commande d'export ; SRV-LINUX ne peut pas modifier les copies.</li>
+        <li>Une archive contient le dump MariaDB (documents <code>LONGBLOB</code> inclus), les deux copies d'application <code>/var/www/intranet</code> et <code>/var/www/extranet</code>, leurs <code>env.php</code>, les configurations, les certificats (dont celui de l'AC AD) et les éléments de remise en service.</li>
+        <li>Les journaux applicatifs et l'image disque complète ne font pas partie de l'archive.</li>
+        <li>Chaque archive porte une empreinte SHA-256 vérifiée au moment du test de restauration.</li>
+        <li>Les copies sont en droits restrictifs sur le serveur de sauvegarde ; elles contiennent des secrets.</li>
+    </ul>
+
+    <div class="callout info">
+        <h4>Cible de test</h4>
+        <p>Le test hebdomadaire restaure la dernière archive dans une base MariaDB de test et un dossier temporaire sur le serveur de sauvegarde. Il vérifie l'empreinte, l'extraction, l'import et la présence de données, puis supprime la cible. La production n'est jamais modifiée par ce test.</p>
+    </div>
+
+    <h3>7.3 Récupération complète</h3>
+    <p>En cas de perte du serveur, la remise en service se fait sur une VM de test ou de remplacement, de préférence isolée. La démarche générale est la suivante :</p>
+    <ol>
+        <li>préparer une AlmaLinux de base avec les mêmes adresses dans un réseau isolé ;</li>
+        <li>récupérer la dernière archive et vérifier son empreinte ;</li>
+        <li>arrêter les services, restaurer les fichiers de l'application, les certificats et les configurations ;</li>
+        <li>recréer la base et le compte applicatif, puis importer le dump ;</li>
+        <li>restaurer les contextes SELinux, redémarrer les services et vérifier les deux sites, une commande, un document et une page de stock.</li>
+    </ol>
+    <p>Les sites et le certificat sont liés aux adresses <code>10.20.30.10</code> et <code>10.20.30.20</code> : une VM de remplacement avec d'autres adresses nécessite d'adapter les VirtualHosts et le certificat. Les identifiants applicatifs restaurés sont ceux présents dans la base au moment de la sauvegarde.</p>
+
+    <h3>7.4 Limites de la sauvegarde</h3>
+    <ul>
+        <li>Les archives ne sont pas chiffrées par défaut. Le chiffrement GPG est recommandé pour les données personnelles ; il n'est pas configuré faute de clé publique fournie. Le serveur de sauvegarde doit être protégé et réservé à cet usage.</li>
+        <li>Il n'y a pas de copie hors site automatique : une copie externe est recommandée.</li>
+        <li>Il n'y a pas de restauration à un instant précis (PITR) : une sauvegarde complète par jour.</li>
+        <li>La sauvegarde ne contient pas l'image système ni les comptes Linux : une réinstallation de base reste nécessaire.</li>
+        <li>Le réseau final n'a pas Internet et le switch ne laisse passer que les flux nécessaires : aucune copie hors site n'est possible.</li>
+        <li>Le serveur de sauvegarde est une machine physique ; il faut prévoir son accès physique et sa protection.</li>
+    </ul>
+</section>
+
+<section class="major" id="s8">
+    <h2><span class="num">08</span>Validation, limites et perspectives</h2>
+
+    <h3>8.1 Ce qui a été validé</h3>
+    <p>Les composants et la documentation ont fait l'objet de contrôles statiques : cohérence des liens, rendu des documents, vérification des fins de ligne et contrôle des fichiers de configuration. <strong>Aucune VM n'a été lancée pour exécuter l'installation ou la sauvegarde</strong> : les tests d'exécution restent à réaliser sur les VM.</p>
+
+    <h3>8.2 Points à vérifier sur la VM</h3>
+    <ul class="checklist">
+        <li>Les trois volumes (<code>/var/lib/mysql</code>, <code>/var/www/inventaire</code>, <code>/tmp</code>) sont des points de montage distincts avec les options prévues.</li>
+        <li>Le compte d'administration non-root fonctionne par clé SSH et <code>sudo</code> ; la connexion root est refusée.</li>
+        <li>Le pare-feu n'expose que les services nécessaires et le port 3306 n'est pas accessible.</li>
+        <li>SELinux est en mode Enforcing et aucun refus inexpliqué n'apparaît dans le journal d'audit.</li>
+        <li>Fail2ban est actif et le bannissement est testé depuis une adresse hors du réseau exclu.</li>
+        <li>Le contrôle quotidien des versions produit son rapport.</li>
+        <li>Le quota XFS de la base est actif (<code>pquota</code> et projet <code>inventaire_mysql</code>).</li>
+        <li>La base AIDE est créée et le contrôle hebdomadaire est actif.</li>
+        <li>Une sauvegarde manuelle produit une archive valide et le test de restauration réussit.</li>
+        <li>Une restauration complète sur VM isolée permet d'accéder à l'intranet et à l'extranet.</li>
+        <li>Le serveur de sauvegarde est protégé et les copies sont conservées hors de SRV-LINUX.</li>
+    </ul>
+
+    <h3>8.3 Limites et perspectives</h3>
+    <ul>
+        <li><strong>Chiffrement au repos :</strong> non activé par défaut ; il est recommandé si la VM peut être volée ou si les disques sont externalisés.</li>
+        <li><strong>Journalisation centralisée :</strong> à prévoir pour conserver les journaux hors de la VM.</li>
+        <li><strong>Filtrage sortant :</strong> non restreint dans cette version ; à étudier pour un serveur très exposé.</li>
+        <li><strong>Intégration annuaire :</strong> l'authentification AD/LDAPS des employés et des partenaires est en place et a été testée sur le serveur réel ; le paramétrage détaillé de l'AD n'est pas décrit dans ce document.</li>
+        <li><strong>Sécurité physique :</strong> accès à la console, mot de passe UEFI/GRUB et protection de l'hyperviseur à définir.</li>
+        <li><strong>Supervision :</strong> une alerte active sur les journaux et les contrôles d'intégrité renforcerait la détection.</li>
+    </ul>
+
+    <h3>8.4 Conclusion</h3>
+    <p>Le serveur web combine une surface d'attaque réduite, une séparation des données, des mises à jour suivies, un contrôle d'intégrité et une politique de sauvegarde testée. Les points restant à faire sont principalement des vérifications d'exécution sur les VM et des choix d'exploitation (copie hors site, chiffrement, supervision centralisée).</p>
+</section>
+
+<section class="major" id="a1">
+    <h2><span class="num">Annexe A</span>Checklist de sécurité</h2>
+    <p class="lead">Cette liste reprend les attentes du cours et l'état prévu pour le serveur web de L'Inventaire. Les cases « à vérifier » doivent être confirmées sur la VM.</p>
+    <table>
+        <thead><tr><th>Domaine</th><th>Attendu</th><th>État prévu</th></tr></thead>
+        <tbody>
+            <tr><td>Mises à jour</td><td>Système à jour, correctifs de sécurité appliqués, redémarrage si nécessaire</td><td><span class="pill">Prévu</span> mises à jour automatiques + contrôle quotidien</td></tr>
+            <tr><td>Services</td><td>Seuls les services utiles sont actifs</td><td><span class="pill">Prévu</span> services inutiles désactivés</td></tr>
+            <tr><td>Comptes</td><td>Un compte par personne, pas de mot de passe vide, compte admin non-root</td><td><span class="pill amber">À vérifier</span> selon les comptes de la VM</td></tr>
+            <tr><td>sudo</td><td>Droits limités, root non utilisé directement</td><td><span class="pill">Prévu</span> admin dans <code>wheel</code></td></tr>
+            <tr><td>SSH</td><td>Root refusé, clés, mots de passe désactivés, <code>sshd -T</code> vérifié</td><td><span class="pill">Prévu</span> à confirmer après pose de la clé admin</td></tr>
+            <tr><td>Pare-feu</td><td>Seuls SSH, HTTP et HTTPS sont ouverts, sources limitées</td><td><span class="pill">Prévu</span> réseau local + sauvegarde pour SSH</td></tr>
+            <tr><td>SELinux</td><td>Enforcing, aucun refus AVC inexpliqué</td><td><span class="pill">Prévu</span> à contrôler après installation</td></tr>
+            <tr><td>Fichiers et montages</td><td>Volumes séparés, <code>nosuid</code>, <code>nodev</code>, <code>noexec</code> ; SUID suivis</td><td><span class="pill">Prévu</span> plan 30 Go + AIDE</td></tr>
+            <tr><td>Quota base</td><td>Quota XFS de projet sur <code>/var/lib/mysql</code></td><td><span class="pill">Prévu</span> 6 Gio souple / 6,5 Gio dur</td></tr>
+            <tr><td>Journaux</td><td>journal persistant, rsyslog, auditd, rotation</td><td><span class="pill">Prévu</span></td></tr>
+            <tr><td>Détection</td><td>Fail2ban actif, AIDE initialisé</td><td><span class="pill">Prévu</span></td></tr>
+            <tr><td>Sauvegardes</td><td>Copie hors de la machine et restauration testée</td><td><span class="pill amber">À vérifier</span> test complet sur VM isolée</td></tr>
+            <tr><td>Chiffrement</td><td>Disques chiffrés si risque de vol physique</td><td><span class="pill red">Non prévu</span> dans cette version</td></tr>
+            <tr><td>Documentation</td><td>Configuration et changements tracés</td><td><span class="pill">Prévu</span> ce document et fiches associées</td></tr>
+        </tbody>
+    </table>
+</section>
+
+<section class="major" id="a2">
+    <h2><span class="num">Annexe B</span>Glossaire</h2>
+    <table>
+        <thead><tr><th>Terme</th><th>Définition</th></tr></thead>
+        <tbody>
+            <tr><td>LVM</td><td>Gestionnaire de volumes logiques : permet de créer et d'étendre des volumes sur un groupe de disques.</td></tr>
+            <tr><td>SELinux</td><td>Contrôle d'accès obligatoire d'AlmaLinux ; il ajoute des règles de type à celles des permissions Unix.</td></tr>
+            <tr><td>Fail2ban</td><td>Outil qui lit les journaux et bloque temporairement les adresses responsables de tentatives répétées.</td></tr>
+            <tr><td>AIDE</td><td>Outil de détection d'intrusion basé sur les empreintes des fichiers.</td></tr>
+            <tr><td>RPO</td><td><em>Recovery Point Objective</em> : perte de données maximale acceptable. Ici 24 h.</td></tr>
+            <tr><td>RTO</td><td><em>Recovery Time Objective</em> : délai cible de remise en service.</td></tr>
+            <tr><td>noexec</td><td>Option de montage interdisant l'exécution de binaires depuis le système de fichiers.</td></tr>
+            <tr><td>nosuid</td><td>Option de montage ignorant les bits SUID/SGID.</td></tr>
+            <tr><td>nodev</td><td>Option de montage ignorant les fichiers de périphériques.</td></tr>
+            <tr><td>LONGBLOB</td><td>Type MariaDB utilisé pour stocker le contenu binaire des documents joints.</td></tr>
+            <tr><td>HSTS</td><td>En-tête demandant au navigateur de toujours utiliser HTTPS pour le site.</td></tr>
+            <tr><td>dnf-automatic</td><td>Service qui applique périodiquement les mises à jour, éventuellement limitées aux correctifs de sécurité.</td></tr>
+        </tbody>
+    </table>
+</section>
