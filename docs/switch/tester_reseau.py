@@ -61,9 +61,11 @@ def postes(vlan):
 
 EXTERNE = [
     ('Passerelle', 'ping', '10.20.80.1', None, 'OK'),
+    ('DNS de SRV-AD', 'dns', 'extranet.inventaire.lan', EXTRA, 'OK'),
     ('Extranet en HTTPS', 'https', 'extranet.inventaire.lan', EXTRA, 'OK'),
     ('Intranet 443', 'tcp', INTRA, 443, 'Bloqué'),
-    ('SRV-AD : DNS 53', 'tcp', AD, 53, 'Bloqué'),
+    ('SRV-AD : DNS 53 (TCP)', 'tcp', AD, 53, 'OK'),
+    ('SRV-AD : LDAP 389', 'tcp', AD, 389, 'Bloqué'),
     ('SRV-AD : SMB 445', 'tcp', AD, 445, 'Bloqué'),
     ('Imprimante 9100', 'tcp', IMP, 9100, 'Bloqué'),
     ('SSH du switch', 'tcp', '10.20.80.1', 22, 'Bloqué'),
@@ -81,7 +83,7 @@ ETAPES = {
     '40': dict(port='1/5', nom='ACCUEIL', ip=None, tests=postes(40)),
     '50': dict(port='1/16', nom='ASSEMBLAGE', ip=None, tests=postes(50)),
     '60': dict(port='1/28', nom='RESERVE', ip=None, tests=postes(60)),
-    '80': dict(port='1/47', nom='EXTERNE', ip='10.20.80.50', tests=EXTERNE),
+    '80': dict(port='1/47', nom='EXTERNE', ip=None, tests=EXTERNE),
     '10': dict(port='1/3', nom='MGMT', ip='10.20.10.50', tests=ADMIN),
 }
 

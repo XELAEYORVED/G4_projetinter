@@ -40,7 +40,7 @@ flowchart LR
 
 ## 4. DHCP
 
-Le serveur DHCP est dans le VLAN 20, les clients dans d'autres VLAN : le switch relaie les demandes vers `10.20.20.10` (`ip helper address`). Il y a **une étendue par VLAN** qui utilise le DHCP.
+Le serveur DHCP est dans le VLAN 20, les clients dans d'autres VLAN : le switch relaie les demandes vers `10.20.20.10` avec `ip helper address`. Il y a **une étendue par VLAN** qui utilise le DHCP.
 
 | VLAN | Nom | Plage | Passerelle | DNS | Domaine |
 |---|---|---|---|---|---|
