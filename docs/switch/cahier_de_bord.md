@@ -236,6 +236,7 @@ Tous les résultats sont conformes à l'attendu. Les compteurs confirment les r�
   - `boot.cfg` et `config_finale_switch.txt` remplacés par cette version. Ce n'est plus une copie exacte du fichier du switch : c'est la configuration à recharger après la remise à zéro.
   - Remise à zéro par la console : `rm /flash/working/boot.cfg`, `rm /flash/certified/boot.cfg`, `rm /flash/network/userTable5` (comptes) et `rm /flash/network/lockoutSetting` (blocage après 5 échecs), puis `reload`. Sans configuration, le switch cherche la sienne par DHCP sur les VLAN 1 et 127 : c'est normal, et cela s'arrête dès qu'on se connecte à la console.
   - Vérifié après le redémarrage : connexion par la console avec `admin` / `switch`, seul le VLAN 1 existe, aucune adresse IP à part `127.0.0.1`, nom `vxTarget`. `show running-directory` indique `NOT SYNCHRONIZED`, normal puisqu'il n'y a plus de `boot.cfg` : ne pas faire `write memory`, pour laisser le switch à l'état d'usine.
+  - Schéma réseau mis à jour avec la configuration de référence : SRV-BACKUP sur le port 1/4, DHCP et DNS du VLAN 80, 26 règles ACL. Il n'y a plus qu'un seul schéma des VLAN, `schema_reseau.svg`, affiché dans `schema_reseau.md` à la place du doublon en Mermaid. Le schéma des flux reste en Mermaid, avec les flux de SRV-BACKUP et le DNS du partenaire.
 
 ## Modèle d'entrée
 

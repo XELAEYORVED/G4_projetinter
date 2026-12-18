@@ -61,7 +61,7 @@ Les 32 postes reçoivent leur adresse par DHCP. Les 7 imprimantes ont une adress
 | SRV-BACKUP | 20 | 10.20.20.40 | AlmaLinux | Sauvegardes (PC séparé des serveurs sauvegardés) |
 | SRV-LINUX | 30 | 10.20.30.10 | Linux | Extranet PHP |
 | SRV-LINUX | 30 | 10.20.30.20 | Linux | Intranet PHP (deuxième adresse de la même carte) |
-| PC-CLIENT | 80 | 10.20.80.50 | au choix | Partenaire externe |
+| PC-CLIENT | 80 | DHCP (.100 à .200) | au choix | Partenaire externe |
 | ACC-IMP-01 | 70 | 10.20.70.11 | | Imprimante réseau, Accueil |
 | ACC-IMP-02 | 70 | 10.20.70.12 | | Imprimante réseau, Accueil |
 | ACC-IMP-03 | 70 | 10.20.70.13 | | Imprimante réseau, Accueil |
