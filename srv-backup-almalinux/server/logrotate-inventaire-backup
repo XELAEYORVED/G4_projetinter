@@ -1,0 +1,16 @@
+# =====================================================================
+# L'Inventaire — rotation des journaux du serveur de sauvegarde
+# Installé dans /etc/logrotate.d/inventaire-backup
+# =====================================================================
+/var/log/inventaire-backup-prepare.log
+/var/log/inventaire-backup-finalize.log
+/var/log/inventaire-restore-test.log {
+    weekly
+    rotate 8
+    missingok
+    notifempty
+    compress
+    delaycompress
+    copytruncate
+    su root root
+}

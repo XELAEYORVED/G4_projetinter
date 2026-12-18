@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# =====================================================================
+# L'Inventaire — récupération d'une sauvegarde depuis SRV-LINUX
+# Généré par prepare-backup-server.sh — ne pas modifier à la main.
+# =====================================================================
+
+set -Eeuo pipefail
+umask 077
+
+SOURCE_HOST="@SOURCE_HOST@"
+SOURCE_USER="@SOURCE_USER@"
+SSH_PORT="@SSH_PORT@"
+KEY_FILE="@KEY_FILE@"
+BACKUP_DIR="@BACKUP_DIR@"
+RETENTION_DAYS="@RETENTION_DAYS@"
+
+log() { printf '[inventaire-backup] %s\n' "$*"; }
+die() { printf '[inventaire-backup] ERREUR : %s\n' "$*" >&2; exit 1; }
+
+STAMP="$(date +%Y%m%d-%H%M%S)"
+OUT="$BACKUP_DIR/inventaire-$STAMP.tar.gz"
+PART="$BACKUP_DIR/.inventaire-$STAMP.tar.gz.part"
+LIST="$BACKUP_DIR/.inventaire-$STAMP.list"
+
+cleanup() {
+    rm -f -- "$PART" "$LIST"
+}
+trap cleanup EXIT
+trap 'die "Commande échouée (code $?) à la ligne $LINENO."' ERR
+
+[[ "${EUID:-$(id -u)}" -eq 0 ]] || die "Ce script doit être exécuté en root."
+[[ -d "$BACKUP_DIR" ]] || die "Dossier de sauvegarde absent : $BACKUP_DIR"
+[[ -s "$KEY_FILE" ]] || die "Clé privée SSH absente : $KEY_FILE"
+command -v ssh >/dev/null 2>&1 || die "client ssh introuvable."
+command -v tar >/dev/null 2>&1 || die "tar introuvable."
+command -v sha256sum >/dev/null 2>&1 || die "sha256sum introuvable."
+
+log "Sauvegarde de $SOURCE_HOST via $SOURCE_USER@$SOURCE_HOST:$SSH_PORT..."
+if ! ssh \
+    -i "$KEY_FILE" \
+    -p "$SSH_PORT" \
+    -o BatchMode=yes \
+    -o IdentitiesOnly=yes \
+    -o StrictHostKeyChecking=accept-new \
+    -o ConnectTimeout=15 \
+    "$SOURCE_USER@$SOURCE_HOST" > "$PART"; then
+    die "Connexion SSH ou export distant en échec."
+fi
+
+[[ -s "$PART" ]] || die "Archive vide reçue de SRV-LINUX."
+tar -tzf "$PART" > "$LIST" 2>/dev/null || die "Le flux reçu n'est pas une archive tar.gz valide."
+
+for required in \
+    database.sql \
+    manifest.txt \
+    var/www/intranet/app/config/env.php \
+    var/www/extranet/app/config/env.php; do
+    if ! grep -Fxq "$required" "$LIST"; then
+        die "Membre obligatoire absent de l'archive : $required"
+    fi
+done
+
+mv -- "$PART" "$OUT"
+chmod 600 "$OUT"
+( cd "$BACKUP_DIR" && sha256sum "$(basename "$OUT")" > "$(basename "$OUT").sha256" )
+chmod 600 "$OUT.sha256"
+
+find "$BACKUP_DIR" -maxdepth 1 -type f \
+    \( -name 'inventaire-*.tar.gz' -o -name 'inventaire-*.tar.gz.sha256' \) \
+    -mtime +"$RETENTION_DAYS" -delete
+
+log "Sauvegarde enregistrée : $OUT ($(stat -c '%s' "$OUT") octets)"
+log "Empreinte SHA-256 : $OUT.sha256"

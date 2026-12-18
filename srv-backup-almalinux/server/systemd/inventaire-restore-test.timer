@@ -1,0 +1,12 @@
+[Unit]
+Description=L'Inventaire — test de restauration hebdomadaire (dimanche 04:00)
+Documentation=file:/root/srv-backup-almalinux/docs/README.md
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00
+Persistent=true
+AccuracySec=1m
+Unit=inventaire-restore-test.service
+
+[Install]
+WantedBy=timers.target

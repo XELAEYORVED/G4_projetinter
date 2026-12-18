@@ -1,0 +1,13 @@
+[Unit]
+Description=L'Inventaire — sauvegarde de SRV-LINUX
+Documentation=file:/root/srv-backup-almalinux/docs/README.md
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/inventaire-backup-pull
+User=root
+Nice=10
+IOSchedulingClass=best-effort
+TimeoutStartSec=2h

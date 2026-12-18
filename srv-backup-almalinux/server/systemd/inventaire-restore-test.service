@@ -1,0 +1,13 @@
+[Unit]
+Description=L'Inventaire — test de restauration sur base locale de test
+Documentation=file:/root/srv-backup-almalinux/docs/README.md
+Wants=mariadb.service
+After=mariadb.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/inventaire-restore-test
+User=root
+Nice=10
+IOSchedulingClass=best-effort
+TimeoutStartSec=1h
