@@ -15,6 +15,7 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 | Relais DHCP | Fait, testé dans les VLAN 40, 50, 60 et 80 (VLAN 80 depuis le 16/12) |
 | Accès administrateur sécurisé | Fait : mot de passe d'usine changé, SSH testé |
 | Redémarrage | Testé, la configuration revient seule. Horloge réglée par NTP depuis le 15/12 |
+| Remise à zéro (demande du professeur) | Faite le 18/12 : configuration effacée, mot de passe d'usine `admin` / `switch` (entrée 23) |
 | ACL | Actives, enregistrées et certifiées. Testées le 15/12 depuis chaque VLAN (entrée 20). Reste : flux de SRV-LINUX vers SRV-AD, accès de PC-ADMIN à SRV-LINUX |
 | Schéma réseau et export de la configuration | Fait : `schema_reseau.md`, `config_finale_switch.txt` et configuration de référence `boot.cfg` (relevée le 18/12, entrée 23) |
 | Sécurisation | Faite, testée, enregistrée et certifiée (entrée 21). Hors champ : mise à jour d'AOS |
@@ -233,6 +234,8 @@ Tous les résultats sont conformes à l'attendu. Les compteurs confirment les r�
   - Configuration relevée par la console avec `show configuration snapshot all`.
   - Limites ramenées à deux appareils sur les ports 1/1, 1/2 et 1/4, et à un seul sur les ports 1/3 et 1/5 à 1/48. Seule l'adresse de PC-ADMIN (port 1/3) est gardée. Le reste est repris tel quel : 26 règles ACL, relais DHCP des VLAN 40, 50, 60 et 80, NTP.
   - `boot.cfg` et `config_finale_switch.txt` remplacés par cette version. Ce n'est plus une copie exacte du fichier du switch : c'est la configuration à recharger après la remise à zéro.
+  - Remise à zéro par la console : `rm /flash/working/boot.cfg`, `rm /flash/certified/boot.cfg`, `rm /flash/network/userTable5` (comptes) et `rm /flash/network/lockoutSetting` (blocage après 5 échecs), puis `reload`. Sans configuration, le switch cherche la sienne par DHCP sur les VLAN 1 et 127 : c'est normal, et cela s'arrête dès qu'on se connecte à la console.
+  - Vérifié après le redémarrage : connexion par la console avec `admin` / `switch`, seul le VLAN 1 existe, aucune adresse IP à part `127.0.0.1`, nom `vxTarget`. `show running-directory` indique `NOT SYNCHRONIZED`, normal puisqu'il n'y a plus de `boot.cfg` : ne pas faire `write memory`, pour laisser le switch à l'état d'usine.
 
 ## Modèle d'entrée
 
