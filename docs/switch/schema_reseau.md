@@ -1,8 +1,9 @@
 # Schéma réseau : L'Inventaire
 
+Auteur : Nicolas Nauts, groupe 4.
 Version du 18 décembre 2026, conforme à la configuration de référence ([config_finale_switch.txt](config_finale_switch.txt)).
 
-Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switch](config_switch.md), [cahier de bord](cahier_de_bord.md).
+Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switch](config_switch.md), [cahier de bord](cahier_de_bord_switch.md).
 
 ## Comment lire le schéma
 
@@ -16,6 +17,8 @@ Documents liés : [plan d'adressage](plan_adressage.md), [configuration du switc
 ## Schéma des VLAN
 
 ![Schéma des VLAN](schema_reseau.svg)
+
+Le même schéma est exporté en PNG pour le dossier et la présentation : [schema_reseau.png](schema_reseau.png).
 
 ## Flux autorisés entre les VLAN
 

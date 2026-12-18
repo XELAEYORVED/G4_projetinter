@@ -1,5 +1,7 @@
 # Résultats des tests réseau
 
+Auteur : Nicolas Nauts, groupe 4.
+
 Ajoutés par `tester_reseau.py`, depuis un Mac branché tour à tour sur chaque VLAN. Lecture des résultats : voir le début du script.
 
 ## 15/12/2026 09:01 · VLAN 80 EXTERNE, port 1/47, Mac en `10.20.80.50`

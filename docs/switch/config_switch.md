@@ -1,6 +1,7 @@
 # Configuration du switch : OS6450-P48L
 
-Version du 18 décembre 2026 : sécurisation (étape 8), réseau visiteurs et serveur de sauvegarde (étape 9). Les tests restants sont indiqués aux étapes 7 et 9.
+Auteur : Nicolas Nauts, groupe 4.
+Version du 18 décembre 2026 : sécurisation (étape 8), réseau visiteurs et serveur de sauvegarde (étape 9), réglages de test (étape 10, retirés de la référence). Les tests restants sont indiqués aux étapes 7 et 9.
 La configuration de référence du switch est dans [boot.cfg](boot.cfg) : elle a été relevée sur le switch le 18 décembre, puis les limites d'appareils par port ont été ramenées à celles de ce document (voir l'étape 9).
 Syntaxe vérifiée dans le guide CLI officiel AOS 6.7.1 (OmniSwitch 6250/6350/6450). Le switch est en AOS 6.6.5.77.R02, une version un peu plus ancienne : en cas d'erreur, vérifier la commande concernée.
 
@@ -407,9 +408,20 @@ Pendant les tests, tous les ports étaient passés à trois appareils, dont le p
 | VLAN 80 : `extranet.inventaire.lan` par le DNS de SRV-AD | `10.20.30.10`. Conforme |
 | VLAN 80 : intranet, LDAP et SMB de SRV-AD, imprimante, SSH du switch | Bloqués. Conforme |
 | VLAN 80 : extranet en HTTPS | Pas de réponse : la règle `r_ext_extra` laisse passer, mais le serveur Linux ne répond pas (route par défaut de la VM). À refaire |
-| SRV-BACKUP | Pas encore testé (PC pas encore branché) |
+| SRV-BACKUP | Pas encore testé le 16/12. Vérifié le 18/12 : la sauvegarde de 8 h 54 s'est connectée en SSH à `10.20.30.10` (voir `docs/linux/cahier_de_bord_srv_backup.md`) |
+| VLAN 80 : extranet en HTTPS, refait le 16/12 à 13 h 49 | Page de l'extranet affichée, connexion d'un partenaire par l'AD. Conforme |
 
 26 règles ACL en tout. Puis `write memory` et `copy working certified`.
+
+## Étape 10 : trois appareils par port, pour les tests (17 décembre)
+
+Pour les tests de la démonstration, avec le Mac et des VM en mode pont sur le même câble, tous les ports cuivre (1/1 à 1/48) ont accepté **3 appareils** au lieu de 1 ou 2. Sur chaque port :
+
+`port-security 1/x maximum 3`
+
+La commande n'est volontairement pas dans un bloc de code : `restaurer_switch.py` ne la renvoie pas.
+
+Ce réglage a été enregistré pendant les tests (relevé du 18 décembre, entrée 24 du cahier de bord), avec les appareils de test retenus sur leur port. Il **ne fait pas partie de la configuration de référence** : dans `boot.cfg`, les ports 1/1, 1/2 et 1/4 acceptent 2 appareils, tous les autres 1, et seul PC-ADMIN est attaché en dur (entrée 25 du cahier de bord).
 
 ## Restaurer la configuration
 

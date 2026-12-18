@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif">
 <rect width="1200" height="760" fill="#ffffff"/>
 <text x="35" y="42" font-size="22" font-weight="700" fill="#0f172a">Réseau du labo : L'Inventaire</text>
+<text x="1165" y="42" font-size="13" fill="#64748b" text-anchor="end">Nicolas Nauts · groupe 4</text>
 <text x="35" y="66" font-size="13" fill="#64748b">10.20.0.0/16 · un /24 par VLAN · le switch SW-L3 route entre les VLAN et filtre avec ses ACL</text>
 <line x1="165.0" y1="240" x2="165.0" y2="325" stroke="#475569" stroke-width="3"/>
 <rect x="149.7" y="271.5" width="30.6" height="22" rx="11" fill="#ffffff" stroke="#475569" stroke-width="1.5"/>
@@ -13,14 +14,14 @@
 <text x="49" y="196" font-size="13" fill="#334155">Administre le switch (SSH)</text>
 <text x="49" y="220" font-size="13" fill="#334155">et les serveurs</text>
 <line x1="455.0" y1="240" x2="455.0" y2="325" stroke="#2563eb" stroke-width="3"/>
-<rect x="418.0" y="271.5" width="74.0" height="22" rx="11" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+<rect x="420.0" y="271.5" width="70.0" height="22" rx="11" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
 <text x="455.0" y="287.0" font-size="12" font-weight="600" fill="#2563eb" text-anchor="middle">1/1 · 1/4</text>
 <rect x="325" y="90" width="260" height="150" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
 <path d="M325 100 a10 10 0 0 1 10 -10 h240 a10 10 0 0 1 10 10 v24 h-260 z" fill="#2563eb"/>
 <text x="339" y="113" font-size="14" font-weight="700" fill="#ffffff">VLAN 20 · SERVEURS</text>
 <text x="339" y="148" font-size="13" fill="#64748b" font-family="Menlo, Consolas, monospace">10.20.20.0/24 · passerelle .1</text>
 <text x="339" y="172" font-size="13" font-weight="700" fill="#0f172a">SRV-AD  10.20.20.10</text>
-<text x="339" y="196" font-size="13" fill="#334155">Windows Server : AD · DNS · DHCP</text>
+<text x="339" y="196" font-size="13" fill="#334155">Windows Server : AD, DNS, DHCP</text>
 <text x="339" y="220" font-size="13" font-weight="700" fill="#0f172a">SRV-BACKUP  10.20.20.40</text>
 <line x1="745.0" y1="240" x2="745.0" y2="325" stroke="#d97706" stroke-width="3"/>
 <rect x="729.7" y="271.5" width="30.6" height="22" rx="11" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
@@ -39,9 +40,9 @@
 <path d="M905 100 a10 10 0 0 1 10 -10 h240 a10 10 0 0 1 10 10 v24 h-260 z" fill="#dc2626"/>
 <text x="919" y="113" font-size="14" font-weight="700" fill="#ffffff">VLAN 80 · EXTERNE</text>
 <text x="919" y="148" font-size="13" fill="#64748b" font-family="Menlo, Consolas, monospace">10.20.80.0/24 · passerelle .1</text>
-<text x="919" y="172" font-size="13" font-weight="700" fill="#0f172a">PC-CLIENT (partenaire simulé)</text>
-<text x="919" y="196" font-size="13" fill="#334155">DHCP : .100 à .200</text>
-<text x="919" y="220" font-size="13" fill="#334155">Extranet et DNS seulement</text>
+<text x="919" y="172" font-size="13" font-weight="700" fill="#0f172a">PC-CLIENT  DHCP .100 à .200</text>
+<text x="919" y="196" font-size="13" fill="#334155">Simule un partenaire</text>
+<text x="919" y="220" font-size="13" fill="#334155">Accès à l'extranet seulement</text>
 <line x1="165.0" y1="435" x2="165.0" y2="520" stroke="#059669" stroke-width="3"/>
 <rect x="124.5" y="466.5" width="81.0" height="22" rx="11" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
 <text x="165.0" y="482.0" font-size="12" font-weight="600" fill="#059669" text-anchor="middle">1/5 – 1/15</text>
@@ -94,5 +95,5 @@
 <text x="870.5" y="391" font-size="12" font-weight="700" fill="#38bdf8" letter-spacing="0.5">ADMINISTRATION</text>
 <text x="870.5" y="412" font-size="13" fill="#e2e8f0">SSH depuis PC-ADMIN seulement</text>
 <text x="35" y="722" font-size="12.5" fill="#64748b">Réseau local isolé : pas de routeur, pas d'accès Internet. Tous les ports sont non tagués : une machine = un VLAN.</text>
-<text x="35" y="742" font-size="12.5" fill="#64748b">Ports SFP+ 1/49 et 1/50 : VLAN 999, désactivés. Les 48 ports cuivre sont tous attribués.</text>
+<text x="35" y="742" font-size="12.5" fill="#64748b">Ports SFP+ 1/49 et 1/50 : VLAN 999, désactivés. SRV-BACKUP (port 1/4) récupère chaque nuit les sauvegardes de SRV-LINUX en SSH.</text>
 </svg>

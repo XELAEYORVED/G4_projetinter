@@ -1,4 +1,5 @@
 """Teste les flux entre les VLAN depuis le Mac, branché tour à tour sur plusieurs ports du switch.
+Auteur : Nicolas Nauts, groupe 4.
 
   python3 tester_reseau.py liste      affiche les étapes, les ports et les tests à faire sur SRV-LINUX
   python3 tester_reseau.py 40         configure le Mac pour le VLAN 40 et lance ses tests (idem 50, 60, 80, 10)

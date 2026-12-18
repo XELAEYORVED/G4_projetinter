@@ -1,4 +1,5 @@
 """Restaure la configuration du switch à partir de config_switch.md.
+Auteur : Nicolas Nauts, groupe 4.
 
   python3 restaurer_switch.py             affiche les commandes, n'envoie rien
   python3 restaurer_switch.py --envoyer   les envoie par la console

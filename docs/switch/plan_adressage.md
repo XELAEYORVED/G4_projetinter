@@ -1,5 +1,7 @@
 # Plan d'adressage : L'Inventaire
 
+Auteur : Nicolas Nauts, groupe 4.
+
 Version du 16 décembre 2026, mise à jour avec `materiel.csv` et `employes.csv`, le DHCP du réseau visiteurs (VLAN 80) et le serveur de sauvegarde.
 
 ## Principes

@@ -272,7 +272,7 @@ En production, `APP_ENV=prod` + `AUTH_MODE=local` est **refusé** au démarrage,
 | `docs/ windowserv/` | Windows Server / AD : configuration, organigramme, script de création des comptes (`create_user.ps1`) |
 | `docs/switch/` | configuration du switch, plan d'adressage, schéma réseau, tests, cahier de bord |
 | `docs/csv/` | données de départ fournies par le client (pièces, modèles, employés, matériel) |
-| `docs/journal_ia_nicolas.md`, `docs/switch/journal_ia.md` | journaux d'utilisation de l'IA |
+| `docs/journal_ia_nicolas.md` | journal d'utilisation de l'IA de Nicolas (switch et site web) |
 
 ---
 
