@@ -185,7 +185,7 @@ Si tu demandes plus que possible, le message indique **le maximum** (« … au m
 # 3. Switch (réseau)
 
 **Matériel :** Alcatel-Lucent **OS6450-P48L** (AOS 6.6.5), nom **SW-L3**. Il est la **passerelle** (`.1`) de chaque VLAN, route entre les VLAN et filtre le trafic avec des **ACL** (26 règles).
-Documents complets : `docs/switch/` (`config_switch.md`, `plan_adressage.md`, `cahier_de_bord.md`).
+Documents complets : `docs/switch/` (`config_switch.md`, `plan_adressage.md`, `cahier_de_bord_switch.md`).
 
 ## 3.1 Les VLAN et les ports
 
@@ -255,16 +255,16 @@ Tester ensuite avec `python3 docs/switch/tester_reseau.py` depuis un poste de ch
 
 # 4. Serveur Linux : web, base de données et sauvegardes
 
-**SRV-LINUX** : AlmaLinux, VLAN 30, **deux adresses** sur la même carte (10.20.30.10 extranet, 10.20.30.20 intranet).
-Il porte **Apache + PHP 8.3** (les deux sites) et **MariaDB 10.11** (la base `inventaire`).
+**SRV-LINUX** : AlmaLinux 10.3 (VM), VLAN 30, **deux adresses** sur la même carte (10.20.30.10 extranet, 10.20.30.20 intranet).
+Il porte **Apache + PHP 8.4 (PHP-FPM)** (les deux sites) et **MariaDB 10.11** (la base `inventaire`).
 Document complet : `docs/installation-serveur.md`.
 
 ## 4.1 Se connecter
 Depuis **PC-ADMIN uniquement** (les autres sont bloqués par le switch) :
 ```bash
-ssh admin-linux@10.20.30.10
+ssh adminweb@10.20.30.10
 ```
-(`root` ne peut pas se connecter en SSH : on utilise `sudo`.)
+(`root` ne peut pas se connecter en SSH : on utilise `sudo`. Seuls les membres du groupe `wheel` sont acceptés, avec une clé SSH.)
 
 ## 4.2 Le serveur web (Apache + PHP)
 
@@ -305,48 +305,39 @@ SELECT date_action, action, cible, adresse_ip FROM journal ORDER BY id_journal D
 
 ## 4.4 Les sauvegardes (SRV-BACKUP)
 
-**Principe (plan réseau de l'équipe) :** un PC AlmaLinux séparé, **SRV-BACKUP (10.20.20.40)**, va **lui-même** chercher les sauvegardes sur SRV-LINUX en SSH. C'est toujours lui qui se connecte, **jamais l'inverse** : si l'extranet est piraté, l'attaquant ne peut pas atteindre ni effacer les copies.
+**SRV-BACKUP (10.20.20.40)** est une VM AlmaLinux du VLAN 20 (port 1/4). Il va **lui-même** chercher la sauvegarde sur SRV-LINUX en SSH : c'est toujours lui qui se connecte, **jamais l'inverse**. Si l'extranet est piraté, l'attaquant ne peut ni atteindre ni effacer les copies.
+Documentation complète : `srv-backup-almalinux/docs/` (branche `srv-backup`).
 
-**Ce qu'il faut sauvegarder :**
+**Comment ça marche**
 
-| Quoi | Pourquoi |
+| Quoi | Détail |
 |---|---|
-| La base `inventaire` | Commandes, stock, journal… **et les documents** (ils sont stockés dans la base) |
-| `/var/www/*/app/config/env.php` | Les réglages des deux sites |
-| `/etc/httpd/conf.d/inventaire.conf`, `/etc/my.cnf.d/` | La configuration des services |
+| Sauvegarde complète | **Chaque nuit à 2 h** (timer `inventaire-backup.timer`). Si la VM était éteinte, la sauvegarde est faite au démarrage suivant |
+| Test de restauration | **Chaque dimanche à 4 h** (timer `inventaire-restore-test.timer`) : restaure la dernière archive dans une base de test, vérifie les tables, puis l'efface. La production n'est jamais touchée |
+| Emplacement | `/srv/backups/inventaire/inventaire-AAAAMMJJ-HHMMSS.tar.gz`, avec un fichier `.sha256` (empreinte) par archive |
+| Contenu | La base `inventaire` (**documents compris**, ils sont dans la base), le code et les `env.php` des deux sites, les configurations Apache, PHP, MariaDB, SSH et pare-feu, les certificats |
+| Conservation | **30 jours** : les archives plus anciennes sont supprimées après chaque sauvegarde réussie. Le client demandait 1 an : **à régler** (changer `RETENTION_DAYS` ou copier les archives ailleurs) |
+| Accès à SRV-LINUX | Compte `inventaire-backup`, clé SSH dédiée, utilisable seulement depuis `10.20.20.40` et seulement pour la commande d'export |
 
-> **À faire valider par l'équipe Linux** : le dépôt ne contient pas encore de script de sauvegarde, et SRV-BACKUP n'était pas encore testé au 16/12. Les commandes ci-dessous sont la procédure proposée.
+> Les archives contiennent des secrets (base, `env.php`, clés TLS) : elles sont réservées à `root` (dossier en `700`). Ne pas les copier sur une clé USB ou un partage sans les chiffrer.
 
-**Sauvegarde manuelle, depuis SRV-BACKUP :**
+**Commandes courantes (sur SRV-BACKUP, en `root`) :**
 ```bash
-DATE=$(date +%F)
-mkdir -p /sauvegardes/$DATE
-# 1. la base (copie cohérente même pendant l'utilisation)
-ssh admin-linux@10.20.30.10 "sudo mariadb-dump --single-transaction --routines inventaire" | gzip > /sauvegardes/$DATE/inventaire.sql.gz
-# 2. les configurations
-rsync -a --rsync-path="sudo rsync" admin-linux@10.20.30.10:/etc/httpd/conf.d/ /sauvegardes/$DATE/httpd/
-rsync -a --rsync-path="sudo rsync" admin-linux@10.20.30.10:/var/www/intranet/app/config/env.php /sauvegardes/$DATE/env-intranet.php
-rsync -a --rsync-path="sudo rsync" admin-linux@10.20.30.10:/var/www/extranet/app/config/env.php /sauvegardes/$DATE/env-extranet.php
+systemctl list-timers 'inventaire-*'                       # prochaines sauvegarde et test
+systemctl start inventaire-backup.service                  # sauvegarde manuelle tout de suite
+journalctl -u inventaire-backup.service -n 50 --no-pager   # résultat de la dernière sauvegarde
+ls -lht /srv/backups/inventaire/ | head                    # dernières archives
+systemctl start inventaire-restore-test.service            # test de restauration à la main
+cat /var/log/inventaire-restore-test.log                   # résultat du test
 ```
 
-**Automatique, chaque nuit à 2 h** : mettre ces commandes dans un script (`/usr/local/bin/sauvegarde_inventaire.sh`) et l'ajouter avec `crontab -e` :
-```
-0 2 * * * /usr/local/bin/sauvegarde_inventaire.sh
-```
-Prérequis : une **clé SSH** de SRV-BACKUP autorisée sur SRV-LINUX, et `sudo` sans mot de passe pour `mariadb-dump` et `rsync` uniquement.
-
-**Restaurer la base** (après une panne) :
+**Vérifier une archive :**
 ```bash
-gunzip -c /sauvegardes/AAAA-MM-JJ/inventaire.sql.gz | ssh admin-linux@10.20.30.10 "sudo mariadb inventaire"
-```
-Puis vérifier : connexion à l'intranet, la dernière commande est présente.
-
-**Durée de conservation :** le client a demandé de garder **1 an** de données. Supprimer les sauvegardes plus anciennes :
-```bash
-find /sauvegardes -maxdepth 1 -type d -mtime +365 -exec rm -rf {} +
+cd /srv/backups/inventaire && sha256sum -c inventaire-AAAAMMJJ-HHMMSS.tar.gz.sha256
 ```
 
-**Vérifier régulièrement** qu'une sauvegarde **se restaure** (sur une base de test) : une sauvegarde jamais testée n'est pas une sauvegarde.
+**Restaurer après une panne :** la procédure complète (copie de l'archive, arrêt des services, restauration des fichiers puis de la base, vérifications) est dans `srv-backup-almalinux/docs/03-restauration.md`. Elle se fait sur une VM de test ou de remplacement, **jamais** sur la production en marche, et jamais avec les adresses `10.20.30.10`/`.20` tant que l'ancien serveur est branché.
+Après une restauration : connexion à l'intranet, la dernière commande est présente.
 
 ## 4.5 Dépannage rapide
 
@@ -359,6 +350,8 @@ find /sauvegardes -maxdepth 1 -type d -mtime +365 -exec rm -rf {} +
 | `SQLSTATE[HY000] [2002]` | MariaDB arrêté ou SELinux | `systemctl status mariadb`, `getsebool httpd_can_network_connect_db` |
 | Document de plus de 2 Mo refusé | Limite d'envoi de PHP | `php -i \| grep upload_max_filesize` (doit valoir 10M) |
 | Le partenaire n'atteint pas l'extranet | Route par défaut de la VM (relevé au test du 16/12) | `ip route` sur SRV-LINUX : passerelle 10.20.30.1 |
+| « Impossible de se connecter » en tapant l'adresse sans `https://` | Pas de redirection de HTTP vers HTTPS sur le serveur | Toujours taper `https://` |
+| Pas de nouvelle archive sur SRV-BACKUP | Lien du port 1/2 ou 1/4 coupé, ou SRV-LINUX éteint (cas du 16/12 : délai SSH dépassé) | `journalctl -u inventaire-backup.service`, puis `ping 10.20.30.10` |
 
 ---
 
@@ -394,7 +387,7 @@ Document complet : `docs/ windowserv/window_server.md`.
 5. Le profil itinérant : `\\SRV-AD\Profiles$\%username%` (onglet **Profil**).
 6. Sa fiche doit aussi exister dans l'application (table `employe`) avec le **même identifiant**.
 
-> Pour créer beaucoup de comptes d'un coup : le script PowerShell `docs/ windowserv/create_user.ps1` (à partir d'un fichier `employe.txt`).
+> Pour créer beaucoup de comptes d'un coup : le script PowerShell `docs/ windowserv/create_user.ps1`. Il lit `employe.txt` (colonnes séparées par `;`) et demande le mot de passe initial au lancement.
 
 **Changer quelqu'un d'équipe**
 1. **Déplacer** le compte dans la nouvelle OU (clic droit → Déplacer).
@@ -423,6 +416,8 @@ Une étendue par VLAN de postes. Les adresses fixes (`.1` à `.99`) sont hors de
 | 60 Réserve | 10.20.60.100 à .200 | 10.20.60.1 | 10.20.20.10 |
 | 80 Externe | 10.20.80.100 à .200 | 10.20.80.1 | 10.20.20.10 |
 
+Durée des baux : 9 h pour les postes, 4 h pour le VLAN 80. Il n'y a **pas** de DHCP dans les VLAN 10, 20, 30 et 70 (adresses fixes).
+
 Voir les baux : **Outils → DHCP → IPv4 → Étendue → Baux d'adresses**.
 
 ## 5.4 DNS
@@ -433,11 +428,12 @@ Zone `inventaire.lan`, enregistrements utilisés par les sites :
 | `intranet.inventaire.lan` | 10.20.30.20 |
 | `extranet.inventaire.lan` | 10.20.30.10 |
 | `srv-ad.inventaire.lan` | 10.20.20.10 (utilisé pour LDAPS) |
+| `srv-backup.inventaire.lan` | 10.20.20.40 (à ajouter sur SRV-AD : présent dans l'export du package, pas encore sur le serveur au 18/12) |
 
 ## 5.5 Partages, profils et GPO
-- **Fiches de fabrication** : `C:\Partages\FichesFabrication` → l'atelier (`GL_atl_rw`) modifie, l'accueil (`GL_acc_r`) lit.
+- **Fiches de fabrication** : partage `\\SRV-AD\FichesFrabication` (nom réel, avec la faute) → l'atelier (`GL_ass_rw`) et l'administration (`GL_adm_rw`) modifient, l'accueil (`GL_acc_r`) lit.
 - **Profils itinérants** : `\\SRV-AD\Profiles$` → chaque employé retrouve son bureau sur n'importe quel poste partagé.
-- **GPO `Background`** : fond d'écran commun sur les OU des départements.
+- **GPO `Background`** : fond d'écran commun (`\\srv-ad\FichesFrabication\ITM.jpg`). Au 18/12, elle n'est liée qu'à l'OU `_Accueil` : la lier aussi à `_Assemblage` et `_Reserve` pour qu'elle s'applique partout.
 
 ## 5.6 LDAPS (connexion sécurisée de l'application)
 L'application vérifie les mots de passe sur **`ldaps://srv-ad.inventaire.lan:636`** (chiffré).
@@ -451,4 +447,4 @@ Si le certificat de l'autorité (`inventaire-SRV-AD-CA`) est renouvelé, il faut
 | Adresse reçue | `ipconfig /all` | IP dans la plage du VLAN, DNS 10.20.20.10 |
 | DNS | `nslookup intranet.inventaire.lan` | 10.20.30.20 |
 | Domaine | `nltest /dsgetdc:inventaire.lan` | SRV-AD |
-| GPO | `gpresult /r` | `Background` appliquée |
+| GPO | `gpresult /r` | `Background` appliquée (postes de l'accueil seulement, voir 5.5) |
